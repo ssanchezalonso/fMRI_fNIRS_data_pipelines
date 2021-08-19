@@ -21,10 +21,10 @@ export INPUT_BATCH_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_bat
 
 # -- Mapping file  
 # -- This required special attention to ensure that the correct T1w file is referenced from the sessions.txt 
-export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping.txt"
+export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_MOV.txt"
 
 # -- Sessions to run
-export SESSIONS="4CC349CETASK"
+export SESSIONS="2D4F1A3FMOV,E0AB0EE6TASK"
 
 # -- You will run everything locally
 export RUNTURNKEY_TYPE="local"
@@ -34,8 +34,10 @@ export RUNTURNKEY_TYPE="local"
 # -- and then executes the whole HCP minimal preprocessing pipeline
 # -- Why does the batch not overwrite?
 export RUNTURNKEY_STEPS="create_study,map_raw_data,import_dicom,create_session_info,setup_hcp,create_batch,hcp_pre_freesurfer,hcp_freesurfer,hcp_post_freesurfer,hcp_fmri_volume,hcp_fmri_surface"
+export RUNTURNKEY_STEPS="hcp_freesurfer"
+export RUNTURNKEY_STEPS="hcp_freesurfer"
+export RUNTURNKEY_STEPS="map_raw_data,import_dicom"
 
-RUNTURNKEY_STEPS="hcp_fmri_volume"
 
 qunex_container run_turnkey \
   --rawdatainput="${RAW_DATA}" \
@@ -50,11 +52,13 @@ qunex_container run_turnkey \
   --turnkeytype="${RUNTURNKEY_TYPE}" \
   --container="${QUNEX_CONTAINER}" \
   --overwrite="yes" \
-  --turnkeysteps="${RUNTURNKEY_STEPS}"
-  
-  
-error_run_turnkey_4CC349CETASK_2021-08-09_10.27.0560456151.log
-
+  --turnkeysteps="${RUNTURNKEY_STEPS}" 
+#  --parsessions="2" 
+#  --scheduler="SLURM,time=5:00:00,ntasks=1,cpus-per-task=1,mem-per-cpu=15000,partition=day"
 
   
+  # subjects submitted: 4CC349CETASK 
+  4F240048TASK 0CD703D8MOV 
+  2D4F1A3FMOV E0AB0EE6TASK
+
 
