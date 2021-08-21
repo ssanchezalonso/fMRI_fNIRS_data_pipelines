@@ -25,8 +25,8 @@ export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_m
 
 # -- Sessions to run
 #export SESSIONS="0CD703D8MOV, 2D4F1A3FMOV, 322873DBMOV, 4CC349CEMOV, 4F240048MOV, 6318F835MOV, 74A071C7MOV, 79D18573MOV, 7DCC3558MOV, 7E280E50MOV, 8FE71FB4MOV, 909B4DFCMOV, 911334BCMOV, A1D54FA7MOV, A5132BBBMOV, CF4DF134MOV, D42AAB7FMOV, E0AB0EE6MOV, fNIRS001MOV"
-export SESSIONS="2D4F1A3FTASK, 322873DBTASK, 4CC349CETASK, 4F240048TASK, 6318F835TASK, 74A071C7TASK, 79D18573TASK, 7DCC3558TASK, 7E280E50TASK, 8FE71FB4TASK, 909B4DFCTASK, 911334BCTASK, 9ACD9827TASK, A5132BBBTASK, CF4DF134TASK, D42AAB7FTASK, E0AB0EE6TASK"
-
+#export SESSIONS="2D4F1A3FTASK, 322873DBTASK, 4CC349CETASK, 4F240048TASK, 6318F835TASK, 74A071C7TASK, 79D18573TASK, 7DCC3558TASK, 7E280E50TASK, 8FE71FB4TASK, 909B4DFCTASK, 911334BCTASK, 9ACD9827TASK, A5132BBBTASK, CF4DF134TASK, D42AAB7FTASK, E0AB0EE6TASK"
+export SESSIONS="4F240048TASK"
 # -- You will run everything locally
 
 export RUNTURNKEY_TYPE="local"
@@ -36,7 +36,7 @@ export RUNTURNKEY_TYPE="local"
 # -- and then executes the whole HCP minimal preprocessing pipeline
 # -- Why does the batch not overwrite?
 #export RUNTURNKEY_STEPS="create_study,map_raw_data,import_dicom,create_session_info,setup_hcp,create_batch,hcp_pre_freesurfer,hcp_freesurfer,hcp_post_freesurfer,hcp_fmri_volume,hcp_fmri_surface"
-export RUNTURNKEY_STEPS="hcp_pre_freesurfer"
+export RUNTURNKEY_STEPS="hcp_freesurfer"
 
 
 qunex_container run_turnkey \
@@ -54,10 +54,40 @@ qunex_container run_turnkey \
   --overwrite="yes" \
   --turnkeysteps="${RUNTURNKEY_STEPS}"\
   --parsessions="2" 
-#  --scheduler="SLURM --time=23:59:00 --ntasks=1 --nodes=1 --mem-per-cpu=15000 --partition=day --job-name=fnirs_test"
+  --scheduler="SLURM, time=23:59:00, ntasks=1, nodes=1, mem-per-cpu=15000, partition=day, job-name=fnirs_test"
 
+
+export RUNTURNKEY_STEPS="run_qc"
+qunex_container run_turnkey \
+  --rawdatainput="${RAW_DATA}" \
+  --batchfile="${INPUT_BATCH_FILE}" \
+  --mappingfile="${INPUT_MAPPING_FILE}" \
+  --workingdir="${WORK_DIR}" \
+  --projectname="${STUDY_NAME}" \
+  --path="${WORK_DIR}/${STUDY_NAME}" \
+  --sessions="${SESSIONS}" \
+  --sessionids="${SESSIONS}" \
+  --sessionsfoldername="sessions" \
+  --turnkeytype="${RUNTURNKEY_TYPE}" \
+  --container="${QUNEX_CONTAINER}" \
+  --overwrite="yes" \
+  --turnkeysteps="${RUNTURNKEY_STEPS}"\
+  --parsessions="2" 
+  --sessionsfolder='${WORK_DIR}/${STUDY_NAME}/sessions' \ 
+  --modality='T2w' 
+  
+  
+export RUNTURNKEY_STEPS="run_qc"
+qunex_container run_turnkey \ 
+ --sessionsfolder='/home/ss2569/project/Studies/fMRI_fNIRS/sessions' \ 
+ --sessions="${SESSIONS}" \ 
+ --scenetemplatefolder='<path_for_the_template_folder>' \ 
+ --modality='T2w' \ 
+ --overwrite='yes'
 
 "SLURM,time=04-00:00:00,ntasks=2,cpus-per-task=1,mem-per-cpu=16000,partition=pi_anticevic_z,account=anticevic_z"
+SLURM, time=23:59:00, ntasks=1, nodes=1, mem-per-cpu=15000, partition=day, job-name=fnirs_test
+SLURM, time=23:59:00, ntasks=1, nodes=1, mem-per-cpu=15000, partition=day, job-name=fnirs_test
 
 #!/bin/bash
 #SBATCH --partition=day
@@ -68,12 +98,16 @@ qunex_container run_turnkey \
 #SBATCH --mail-type=ALL
 #SBATCH --mail-user=sara.sanchez.alonso@yale.edu
 
-${HBNCode}/ProcessingHBN.sh \
+
   
 # subjects submitted: 4CC349CETASK 
 4F240048TASK 0CD703D8MOV 
   
   
+
+ 
+ 
+ 
 # Print same file name across several folders:
 ls -ltr */session.txt | grep "session_hcp.txt" >> test2.txt
 ls -ltr */session_hcp.txt
@@ -183,7 +217,203 @@ curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experimen
 
 
 
+# -- How to submit jobs with scheduler (remember that access to the container is already set up on bash profile on QuNex environment setup)
 
+# -- Set the name of the study
+export STUDY_NAME="fMRI_fNIRS"
+
+# -- Set your working directory
+export WORK_DIR="/home/ss2569/project/Studies"
+
+# -- Location of previously prepared data
+export RAW_DATA="${WORK_DIR}/${STUDY_NAME}/sessions/inbox/MR"
+
+# -- Batch parameters file          
+export INPUT_BATCH_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_batch.txt"
+
+# -- Mapping file   
+#export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/"
+
+# -- Sessions to run
+export SESSIONS="4CC349CETASK,4F240048TASK,0CD703D8MOV,2D4F1A3FMOV,322873DBMOV,4CC349CEMOV,4F240048MOV,74A071C7MOV,6318F835MOV,79D18573MOV,7DCC3558MOV,7E280E50MOV,8FE71FB4MOV,909B4DFCMOV,911334BCMOV,A1D54FA7MOV,A5132BBBMOV,D42AAB7FMOV,CF4DF134MOV,E0AB0EE6MOV,fNIRS001MOV,2D4F1A3FTASK,322873DBTASK,74A071C7TASK,6318F835TASK,79D18573TASK,7DCC3558TASK,7E280E50TASK,909B4DFCTASK,8FE71FB4TASK,911334BCTASK,9ACD9827TASK,A5132BBBTASK,D42AAB7FTASK,CF4DF134TASK,E0AB0EE6TASK"
+
+# -- You will run everything on the local file system as opposed to pulling data from a database (e.g. XNAT system)
+export RUNTURNKEY_TYPE="local"
+
+export RUNTURNKEY_STEPS="hcp_freesurfer,hcp_post_freesurfer"
+
+qunex_container run_turnkey \
+  --rawdatainput="${RAW_DATA}" \
+  --batchfile="${INPUT_BATCH_FILE}" \
+  --mappingfile="${INPUT_MAPPING_FILE}" \
+  --workingdir="${WORK_DIR}" \
+  --projectname="${STUDY_NAME}" \
+  --path="${WORK_DIR}/${STUDY_NAME}" \
+  --sessions="${SESSIONS}" \
+  --sessionids="${SESSIONS}" \
+  --sessionsfoldername="sessions" \
+  --turnkeytype="${RUNTURNKEY_TYPE}" \
+  --container="${QUNEX_CONTAINER}" \
+  --turnkeysteps="${RUNTURNKEY_STEPS}" \
+  --overwrite="yes" \
+  --parsessions="4" \
+  --scheduler="SLURM,time=23:59:00,ntasks=2,cpus-per-task=1,mem-per-cpu=12000,partition=day"
+  
+  
+
+[Sara@Grace processing]$ qunex_container run_turnkey \
+>   --rawdatainput="${RAW_DATA}" \
+>   --batchfile="${INPUT_BATCH_FILE}" \
+>   --mappingfile="${INPUT_MAPPING_FILE}" \
+>   --workingdir="${WORK_DIR}" \
+>   --projectname="${STUDY_NAME}" \
+>   --path="${WORK_DIR}/${STUDY_NAME}" \
+>   --sessions="${SESSIONS}" \
+>   --sessionids="${SESSIONS}" \
+>   --sessionsfoldername="sessions" \
+>   --turnkeytype="${RUNTURNKEY_TYPE}" \
+>   --container="${QUNEX_CONTAINER}" \
+>   --turnkeysteps="${RUNTURNKEY_STEPS}" \
+>   --overwrite="yes" \
+>   --parsessions="4" \
+>   --scheduler="SLURM,time=23:59:00,ntasks=2,cpus-per-task=1,mem-per-cpu=12000,partition=day"
+
+--> QuNex will run the command over 36 sessions. It will utilize:
+
+    Scheduled jobs: 9 
+    Maximum sessions run in parallel for a job: 4.
+    Maximum elements run in parallel for a session: 1.
+    Up to 4 processes will be utilized for a job.
+
+    Job #1 will run sessions: 4CC349CETASK,4F240048TASK,0CD703D8MOV,2D4F1A3FMOV
+    Job #2 will run sessions: 322873DBMOV,4CC349CEMOV,4F240048MOV,74A071C7MOV
+    Job #3 will run sessions: 6318F835MOV,79D18573MOV,7DCC3558MOV,7E280E50MOV
+    Job #4 will run sessions: 8FE71FB4MOV,909B4DFCMOV,911334BCMOV,A1D54FA7MOV
+    Job #5 will run sessions: A5132BBBMOV,D42AAB7FMOV,CF4DF134MOV,E0AB0EE6MOV
+    Job #6 will run sessions: fNIRS001MOV,2D4F1A3FTASK,322873DBTASK,74A071C7TASK
+    Job #7 will run sessions: 6318F835TASK,79D18573TASK,7DCC3558TASK,7E280E50TASK
+    Job #8 will run sessions: 909B4DFCTASK,8FE71FB4TASK,911334BCTASK,9ACD9827TASK
+    Job #9 will run sessions: A5132BBBTASK,D42AAB7FTASK,CF4DF134TASK,E0AB0EE6TASK
+
+Submitting:
+------------------------------
+#!/bin/sh
+#SBATCH --ntasks=2
+#SBATCH --mem-per-cpu=12000
+#SBATCH --partition=day
+#SBATCH --cpus-per-task=1
+#SBATCH --time=23:59:00
+#SBATCH --job-name=schedule
+
+singularity exec /home/ss2569/software/Singularity/qunex_suite-0.90.10.sif bash /home/ss2569/tmpwH6jWj
+
+
+Submitting:
+------------------------------
+#!/bin/sh
+#SBATCH --ntasks=2
+#SBATCH --mem-per-cpu=12000
+#SBATCH --partition=day
+#SBATCH --cpus-per-task=1
+#SBATCH --time=23:59:00
+#SBATCH --job-name=schedule
+
+singularity exec /home/ss2569/software/Singularity/qunex_suite-0.90.10.sif bash /home/ss2569/tmppPQvPr
+
+
+Submitting:
+------------------------------
+#!/bin/sh
+#SBATCH --ntasks=2
+#SBATCH --mem-per-cpu=12000
+#SBATCH --partition=day
+#SBATCH --cpus-per-task=1
+#SBATCH --time=23:59:00
+#SBATCH --job-name=schedule
+
+singularity exec /home/ss2569/software/Singularity/qunex_suite-0.90.10.sif bash /home/ss2569/tmpmSASgd
+
+
+Submitting:
+------------------------------
+#!/bin/sh
+#SBATCH --ntasks=2
+#SBATCH --mem-per-cpu=12000
+#SBATCH --partition=day
+#SBATCH --cpus-per-task=1
+#SBATCH --time=23:59:00
+#SBATCH --job-name=schedule
+
+singularity exec /home/ss2569/software/Singularity/qunex_suite-0.90.10.sif bash /home/ss2569/tmpbLPCUm
+
+
+Submitting:
+------------------------------
+#!/bin/sh
+#SBATCH --ntasks=2
+#SBATCH --mem-per-cpu=12000
+#SBATCH --partition=day
+#SBATCH --cpus-per-task=1
+#SBATCH --time=23:59:00
+#SBATCH --job-name=schedule
+
+singularity exec /home/ss2569/software/Singularity/qunex_suite-0.90.10.sif bash /home/ss2569/tmp2IUI5w
+
+
+Submitting:
+------------------------------
+#!/bin/sh
+#SBATCH --ntasks=2
+#SBATCH --mem-per-cpu=12000
+#SBATCH --partition=day
+#SBATCH --cpus-per-task=1
+#SBATCH --time=23:59:00
+#SBATCH --job-name=schedule
+
+singularity exec /home/ss2569/software/Singularity/qunex_suite-0.90.10.sif bash /home/ss2569/tmpW2q5KK
+
+
+Submitting:
+------------------------------
+#!/bin/sh
+#SBATCH --ntasks=2
+#SBATCH --mem-per-cpu=12000
+#SBATCH --partition=day
+#SBATCH --cpus-per-task=1
+#SBATCH --time=23:59:00
+#SBATCH --job-name=schedule
+
+singularity exec /home/ss2569/software/Singularity/qunex_suite-0.90.10.sif bash /home/ss2569/tmpUFQZzX
+
+
+Submitting:
+------------------------------
+#!/bin/sh
+#SBATCH --ntasks=2
+#SBATCH --mem-per-cpu=12000
+#SBATCH --partition=day
+#SBATCH --cpus-per-task=1
+#SBATCH --time=23:59:00
+#SBATCH --job-name=schedule
+
+singularity exec /home/ss2569/software/Singularity/qunex_suite-0.90.10.sif bash /home/ss2569/tmp8Q1W3G
+
+
+Submitting:
+------------------------------
+#!/bin/sh
+#SBATCH --ntasks=2
+#SBATCH --mem-per-cpu=12000
+#SBATCH --partition=day
+#SBATCH --cpus-per-task=1
+#SBATCH --time=23:59:00
+#SBATCH --job-name=schedule
+
+
+
+# --- Running QC
+export RUNTURNKEY_STEPS="run_qc_t1w,run_qc_t2w"
+This is in the help for run_turnkey
 
 
 
