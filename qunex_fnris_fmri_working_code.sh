@@ -35,9 +35,7 @@ export RUNTURNKEY_TYPE="local"
 # -- The sequence below first prepares the data 
 # -- and then executes the whole HCP minimal preprocessing pipeline
 # -- Why does the batch not overwrite?
-#export RUNTURNKEY_STEPS="create_study,map_raw_data,import_dicom,create_session_info,setup_hcp,create_batch,hcp_pre_freesurfer,hcp_freesurfer,hcp_post_freesurfer,hcp_fmri_volume,hcp_fmri_surface"
-export RUNTURNKEY_STEPS="hcp_freesurfer"
-
+export RUNTURNKEY_STEPS="create_study,map_raw_data,import_dicom,create_session_info,setup_hcp,create_batch,hcp_pre_freesurfer,hcp_freesurfer,hcp_post_freesurfer,hcp_fmri_volume,hcp_fmri_surface"
 
 qunex_container run_turnkey \
   --rawdatainput="${RAW_DATA}" \
@@ -235,12 +233,14 @@ export INPUT_BATCH_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_bat
 #export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/"
 
 # -- Sessions to run
-export SESSIONS="4CC349CETASK,4F240048TASK,0CD703D8MOV,2D4F1A3FMOV,322873DBMOV,4CC349CEMOV,4F240048MOV,74A071C7MOV,6318F835MOV,79D18573MOV,7DCC3558MOV,7E280E50MOV,8FE71FB4MOV,909B4DFCMOV,911334BCMOV,A1D54FA7MOV,A5132BBBMOV,D42AAB7FMOV,CF4DF134MOV,E0AB0EE6MOV,fNIRS001MOV,2D4F1A3FTASK,322873DBTASK,74A071C7TASK,6318F835TASK,79D18573TASK,7DCC3558TASK,7E280E50TASK,909B4DFCTASK,8FE71FB4TASK,911334BCTASK,9ACD9827TASK,A5132BBBTASK,D42AAB7FTASK,CF4DF134TASK,E0AB0EE6TASK"
+#export SESSIONS="4CC349CETASK,4F240048TASK,0CD703D8MOV,2D4F1A3FMOV,322873DBMOV,4CC349CEMOV,4F240048MOV,74A071C7MOV,6318F835MOV,79D18573MOV,7DCC3558MOV,7E280E50MOV,8FE71FB4MOV,909B4DFCMOV,911334BCMOV,A1D54FA7MOV,A5132BBBMOV,D42AAB7FMOV,CF4DF134MOV,E0AB0EE6MOV,fNIRS001MOV,2D4F1A3FTASK,322873DBTASK,74A071C7TASK,6318F835TASK,79D18573TASK,7DCC3558TASK,7E280E50TASK,909B4DFCTASK,8FE71FB4TASK,911334BCTASK,9ACD9827TASK,A5132BBBTASK,D42AAB7FTASK,CF4DF134TASK,E0AB0EE6TASK"
+export SESSIONS="8FE71FB4TASK,4CC349CEMOV,322873DBTASK,0CD703D8MOV,4F240048MOV,909B4DFCMOV,D42AAB7FMOV,7DCC3558TASK,D42AAB7FTASK,2D4F1A3FTASK,79D18573TASK,911334BCTASK,CF4DF134MOV,4F240048TASK,79D18573MOV"
 
 # -- You will run everything on the local file system as opposed to pulling data from a database (e.g. XNAT system)
 export RUNTURNKEY_TYPE="local"
+#export RUNTURNKEY_STEPS="create_study,map_raw_data,import_dicom,create_session_info,setup_hcp,create_batch,hcp_pre_freesurfer,hcp_freesurfer,hcp_post_freesurfer,hcp_fmri_volume,hcp_fmri_surface"
 
-export RUNTURNKEY_STEPS="hcp_freesurfer,hcp_post_freesurfer"
+export RUNTURNKEY_STEPS="fmri_volume"
 
 qunex_container run_turnkey \
   --rawdatainput="${RAW_DATA}" \
@@ -256,11 +256,11 @@ qunex_container run_turnkey \
   --container="${QUNEX_CONTAINER}" \
   --turnkeysteps="${RUNTURNKEY_STEPS}" \
   --overwrite="yes" \
-  --parsessions="4" \
+  --parsessions="3" \
   --scheduler="SLURM,time=23:59:00,ntasks=2,cpus-per-task=1,mem-per-cpu=12000,partition=day"
   
   
-
+# -- copy and paste from terminal
 [Sara@Grace processing]$ qunex_container run_turnkey \
 >   --rawdatainput="${RAW_DATA}" \
 >   --batchfile="${INPUT_BATCH_FILE}" \
