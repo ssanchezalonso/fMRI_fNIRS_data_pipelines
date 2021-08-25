@@ -232,9 +232,9 @@ export SESSIONS="322873DBMOV, 4CC349CETASK, 6318F835MOV, 6318F835TASK, 8FE71FB4M
 # -- You will run everything on the local file system as opposed to pulling data from a database (e.g. XNAT system)
 export RUNTURNKEY_TYPE="local"
 #export RUNTURNKEY_STEPS="create_study,map_raw_data,import_dicom,create_session_info,setup_hcp,create_batch,hcp_pre_freesurfer,hcp_freesurfer,hcp_post_freesurfer,hcp_fmri_volume,hcp_fmri_surface"
-#export RUNTURNKEY_STEPS="run_qc_t1w,run_qc_t2w, run_qc_bold"
+#export RUNTURNKEY_STEPS="run_qc_t1w,run_qc_t2w, run_qc_bold, map_hcp_data, create_bold_brain_masks compute_bold_stats create_stats_report "
 
-export RUNTURNKEY_STEPS="run_qc_bold"
+export RUNTURNKEY_STEPS="create_stats_report"
 
 qunex_container run_turnkey \
   --rawdatainput="${RAW_DATA}" \
