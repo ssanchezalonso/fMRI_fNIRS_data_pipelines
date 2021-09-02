@@ -42,7 +42,7 @@ export RUNTURNKEY_TYPE="local"
                      #dwi_seed_tractography_dense run_qc_custom map_hcp_data create_bold_brain_masks compute_bold_stats create_stats_report 
                      #extract_nuisance_signal preprocess_bold preprocess_conc general_plot_bold_timeseries bold_parcellation parcellate_bold 
                      #compute_bold_fc_seed compute_bold_fc_gbc run_qc_bold_fc 
-#å
+#
 qunex_container run_turnkey \
   --rawdatainput="${RAW_DATA}" \
   --batchfile="${INPUT_BATCH_FILE}" \
@@ -227,14 +227,16 @@ export INPUT_BATCH_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_bat
 
 # -- Sessions to run
 #export SESSIONS="4CC349CETASK,4F240048TASK,0CD703D8MOV,2D4F1A3FMOV,322873DBMOV,4CC349CEMOV,4F240048MOV,74A071C7MOV,6318F835MOV,79D18573MOV,7DCC3558MOV,7E280E50MOV,8FE71FB4MOV,909B4DFCMOV,911334BCMOV,A1D54FA7MOV,A5132BBBMOV,D42AAB7FMOV,CF4DF134MOV,E0AB0EE6MOV,fNIRS001MOV,2D4F1A3FTASK,322873DBTASK,74A071C7TASK,6318F835TASK,79D18573TASK,7DCC3558TASK,7E280E50TASK,909B4DFCTASK,8FE71FB4TASK,911334BCTASK,9ACD9827TASK,A5132BBBTASK,D42AAB7FTASK,CF4DF134TASK,E0AB0EE6TASK"
-export SESSIONS="322873DBMOV, 4CC349CETASK, 6318F835MOV, 6318F835TASK, 8FE71FB4MOV, 909B4DFCTASK, A5132BBBMOV, A5132BBBTASK, fNIRS001MOV"
+#export SESSIONS="0CD703D8MOV, 2D4F1A3FMOV, 2D4F1A3FTASK, 322873DBMOV, 322873DBTASK, 4CC349CEMOV, 4CC349CETASK, 4F240048MOV, 4F240048TASK, 6318F835MOV, 6318F835TASK, 74A071C7MOV, 74A071C7TASK, 79D18573MOV, 79D18573TASK, 7DCC3558MOV, 7DCC3558TASK, 7E280E50MOV, 7E280E50TASK, 8FE71FB4MOV, 8FE71FB4TASK, 909B4DFCMOV, 909B4DFCTASK, 911334BCMOV, 911334BCTASK, 9ACD9827TASK, A1D54FA7MOV, A5132BBBMOV, A5132BBBTASK, CF4DF134MOV, D42AAB7FMOV, D42AAB7FTASK, E0AB0EE6TASK, fNIRS001MOV"
+export SESSIONS="2D4F1A3FTASK"
+
 
 # -- You will run everything on the local file system as opposed to pulling data from a database (e.g. XNAT system)
 export RUNTURNKEY_TYPE="local"
 #export RUNTURNKEY_STEPS="create_study,map_raw_data,import_dicom,create_session_info,setup_hcp,create_batch,hcp_pre_freesurfer,hcp_freesurfer,hcp_post_freesurfer,hcp_fmri_volume,hcp_fmri_surface"
-#export RUNTURNKEY_STEPS="run_qc_t1w,run_qc_t2w, run_qc_bold, map_hcp_data, create_bold_brain_masks compute_bold_stats create_stats_report "
+#export RUNTURNKEY_STEPS="run_qc_t1w,run_qc_t2w, run_qc_bold, map_hcp_data, create_bold_brain_masks compute_bold_stats create_stats_report preprocess_bold preprocess_conc"
 
-export RUNTURNKEY_STEPS="create_stats_report"
+export RUNTURNKEY_STEPS="preprocess_bold"
 
 qunex_container run_turnkey \
   --rawdatainput="${RAW_DATA}" \
@@ -250,10 +252,8 @@ qunex_container run_turnkey \
   --container="${QUNEX_CONTAINER}" \
   --turnkeysteps="${RUNTURNKEY_STEPS}" \
   --overwrite="yes" \
-  --parsessions="3" \
+  --parsessions="1" \
   --scheduler="SLURM,time=23:59:00,ntasks=2,cpus-per-task=1,mem-per-cpu=12000,partition=day"
-  
-  
   
   
   
@@ -413,10 +413,20 @@ export RUNTURNKEY_STEPS="run_qc_t1w,run_qc_t2w"
 This is in the help for qunex runTurnkey
 
 
+# --- create_conc session
+#export SESSIONS="2D4F1A3FTASK, 322873DBTASK, 4CC349CETASK, 4F240048TASK, 6318F835TASK, 74A071C7TASK, 79D18573TASK, 7DCC3558TASK, 7E280E50TASK, 8FE71FB4TASK, 909B4DFCTASK, 911334BCTASK, 9ACD9827TASK, A5132BBBTASK, CF4DF134TASK, D42AAB7FTASK, E0AB0EE6TASK"
+
+qunex create_conc sessionsfolder="/home/ss2569/project/Studies/fMRI_fNIRS/sessions" sessions="322873DBTASK" \
+       bolds="5" concname="_5" bold_tail="_Atlas.dtseries.nii"
+
+#2D4F1A3FTASK, 322873DBTASK, 4CC349CETASK, 4F240048TASK, 6318F835TASK, 74A071C7TASK, 79D18573TASK, 7DCC3558TASK, 7E280E50TASK, 8FE71FB4TASK, 909B4DFCTASK, 911334BCTASK, 9ACD9827TASK, A5132BBBTASK, CF4DF134TASK, D42AAB7FTASK, E0AB0EE6TASK
 
 
 
-
+# Kill all tmux sessions except for current one
+tmux kill-server # kills all sessions
+tmux kill-session -a # kills all sessions except current one (attached)
+tmux kill-session -t 13 # kills a specific session
 
 
 
