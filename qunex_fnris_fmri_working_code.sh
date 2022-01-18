@@ -5,7 +5,7 @@ PATH=${HOME}/qunex:${PATH}
 chmod a+x ${HOME}/qunex/qunex_container
 
 # -- Set the name of the study
-export STUDY_NAME="fMRI_fNIRS"
+export STUDY_NAME="fMRI_fNIRS" 
 
 # -- Set your working directory
 export WORK_DIR="${HOME}/project/Studies"
@@ -13,20 +13,25 @@ export WORK_DIR="${HOME}/project/Studies"
 # -- For Singularity define an absolute path to the image
 export QUNEX_CONTAINER=${HOME}/software/Singularity/qunex_suite-0.90.10.sif
 
-# -- Location of previously prepared data
-export RAW_DATA="${WORK_DIR}/${STUDY_NAME}/sessions/inbox/MR"
+# -- Set the Site folder for accessing raw data
+export SITE="Site-CBIC"
 
-# -- Batch parameters file          
+# -- Location of previously prepared data
+export RAW_DATA="${WORK_DIR}/${STUDY_NAME}/HBN/DataDrop/${SITE}"
+
+# -- Batch parameters file         
+# -- This file needs to be added after create_study is executed and after the study_name variable is used in QuNex to generate the folder structure using create_study 
 export INPUT_BATCH_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_batch.txt"
 
 # -- Mapping file  
 # -- This required special attention to ensure that the correct T1w file is referenced from the sessions.txt 
+# -- This file needs to be added after create_study is executed and after the study_name variable is used in QuNex to generate the folder structure using create_study
 export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_2D4F1A3FTASK.txt"
 
 # -- Sessions to run
 #export SESSIONS="0CD703D8MOV, 2D4F1A3FMOV, 322873DBMOV, 4CC349CEMOV, 4F240048MOV, 6318F835MOV, 74A071C7MOV, 79D18573MOV, 7DCC3558MOV, 7E280E50MOV, 8FE71FB4MOV, 909B4DFCMOV, 911334BCMOV, A1D54FA7MOV, A5132BBBMOV, CF4DF134MOV, D42AAB7FMOV, E0AB0EE6MOV, fNIRS001MOV"
 #export SESSIONS="2D4F1A3FTASK, 322873DBTASK, 4CC349CETASK, 4F240048TASK, 6318F835TASK, 74A071C7TASK, 79D18573TASK, 7DCC3558TASK, 7E280E50TASK, 8FE71FB4TASK, 909B4DFCTASK, 911334BCTASK, 9ACD9827TASK, A5132BBBTASK, CF4DF134TASK, D42AAB7FTASK, E0AB0EE6TASK"
-export SESSIONS="4F240048TASK"
+export SESSIONS="310884SSA"
 # -- You will run everything locally
 
 export RUNTURNKEY_TYPE="local"
@@ -50,15 +55,17 @@ qunex_container run_turnkey \
   --workingdir="${WORK_DIR}" \
   --projectname="${STUDY_NAME}" \
   --path="${WORK_DIR}/${STUDY_NAME}" \
-  --sessions="${SESSIONS}" \
-  --sessionids="${SESSIONS}" \
-  --sessionsfoldername="sessions" \
+  --sessions="${SESSIONS}" \  # A list of sessions to manually input and to run locally on the file, which will bypass the batch 
+  --sessionids="${SESSIONS}" \ # A list of sessions to select from the batch explicitly 
+  --sessionsfoldername="sessions" \ # flag not presentin run_turnkey because it is a generic qunex command that the entire suite reads irrespective of any one command
   --turnkeytype="${RUNTURNKEY_TYPE}" \
-  --container="${QUNEX_CONTAINER}" \
+  --container="${QUNEX_CONTAINER}" \ # flag not presentin run_turnkey because it is a generic qunex command that the entire suite reads irrespective of any one command
   --overwrite="yes" \
   --turnkeysteps="${RUNTURNKEY_STEPS}"\
   --parsessions="2" 
   --scheduler="SLURM, time=23:59:00, ntasks=1, nodes=1, mem-per-cpu=15000, partition=day, job-name=fnirs_test"
+  
+# -- Important to execute the following steps in all sessions together in order to create a unified batch file: create_study,map_raw_data,import_dicom,create_session_info,setup_hcp,create_batch
 
 
 export RUNTURNKEY_STEPS="run_qc"
@@ -85,8 +92,6 @@ qunex_container run_turnkey \
 4F240048TASK 0CD703D8MOV 
   
   
-
- 
 # Print same file name across several folders:
 ls -ltr */session.txt | grep "session_hcp.txt" >> test2.txt
 ls -ltr */session_hcp.txt
@@ -146,6 +151,26 @@ MappingFile='fMRI_fNIRS_mapping_templateTASK.txt'  # Copy from this file
 
 for x in "${Sessions[@]}"; do 
   cp "$MappingFile" "fMRI_fNIRS_mapping_$x.txt"
+done
+
+
+# Creating fidl files for all subjects
+Sessions=('2D4F1A3FTASK' '322873DBTASK' '4CC349CETASK' '6318F835TASK' '74A071C7TASK' '79D18573TASK' '7DCC3558TASK' '7E280E50TASK' '8FE71FB4TASK' '909B4DFCTASK' '911334BCTASK' '9ACD9827TASK' 'A5132BBBTASK' 'CF4DF134TASK' 'D42AAB7FTASK' 'E0AB0EE6TASK') # Items to copy
+MappingFile='4F240048TASK_AR_check.fidl'  # Copy from this file
+
+for x in "${Sessions[@]}"; do 
+  cp "$MappingFile" "$x"_AR_check.fidl
+done
+
+
+# Creating conc files for all subjects
+Sessions=('2D4F1A3FTASK' '322873DBTASK' '4CC349CETASK' '6318F835TASK' '74A071C7TASK' '79D18573TASK' '7DCC3558TASK' '7E280E50TASK' '8FE71FB4TASK' '909B4DFCTASK' '911334BCTASK' '9ACD9827TASK' 'A5132BBBTASK' 'CF4DF134TASK' 'D42AAB7FTASK' 'E0AB0EE6TASK') # Items to copy
+MappingFile='4F240048TASK_checkerboard.conc'  # Copy from this file
+
+for x in "${Sessions[@]}"; do 
+  #cp "$MappingFile" "$x"_checkerboard.conc
+  echo "number_of_files: 1" > "$x"_checkerboard.conc
+  echo "file:/home/ss2569/project/Studies/fMRI_fNIRS/sessions/$x/images/functional/bold5_Atlas.dtseries.nii" >> "$x"_checkerboard.conc
 done
 
 
@@ -216,7 +241,7 @@ export INPUT_BATCH_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_bat
 # -- Sessions to run
 #export SESSIONS="4CC349CETASK,4F240048TASK,0CD703D8MOV,2D4F1A3FMOV,322873DBMOV,4CC349CEMOV,4F240048MOV,74A071C7MOV,6318F835MOV,79D18573MOV,7DCC3558MOV,7E280E50MOV,8FE71FB4MOV,909B4DFCMOV,911334BCMOV,A1D54FA7MOV,A5132BBBMOV,D42AAB7FMOV,CF4DF134MOV,E0AB0EE6MOV,fNIRS001MOV,2D4F1A3FTASK,322873DBTASK,74A071C7TASK,6318F835TASK,79D18573TASK,7DCC3558TASK,7E280E50TASK,909B4DFCTASK,8FE71FB4TASK,911334BCTASK,9ACD9827TASK,A5132BBBTASK,D42AAB7FTASK,CF4DF134TASK,E0AB0EE6TASK"
 #export SESSIONS="0CD703D8MOV, 2D4F1A3FMOV, 2D4F1A3FTASK, 322873DBMOV, 322873DBTASK, 4CC349CEMOV, 4CC349CETASK, 4F240048MOV, 4F240048TASK, 6318F835MOV, 6318F835TASK, 74A071C7MOV, 74A071C7TASK, 79D18573MOV, 79D18573TASK, 7DCC3558MOV, 7DCC3558TASK, 7E280E50MOV, 7E280E50TASK, 8FE71FB4MOV, 8FE71FB4TASK, 909B4DFCMOV, 909B4DFCTASK, 911334BCMOV, 911334BCTASK, 9ACD9827TASK, A1D54FA7MOV, A5132BBBMOV, A5132BBBTASK, CF4DF134MOV, D42AAB7FMOV, D42AAB7FTASK, E0AB0EE6TASK, fNIRS001MOV"
-export SESSIONS="2D4F1A3FTASK"
+export SESSIONS="8FE71FB4TASK"
 
 
 # -- You will run everything on the local file system as opposed to pulling data from a database (e.g. XNAT system)
@@ -224,7 +249,7 @@ export RUNTURNKEY_TYPE="local"
 #export RUNTURNKEY_STEPS="create_study,map_raw_data,import_dicom,create_session_info,setup_hcp,create_batch,hcp_pre_freesurfer,hcp_freesurfer,hcp_post_freesurfer,hcp_fmri_volume,hcp_fmri_surface"
 #export RUNTURNKEY_STEPS="run_qc_t1w,run_qc_t2w, run_qc_bold, map_hcp_data, create_bold_brain_masks compute_bold_stats create_stats_report preprocess_bold preprocess_conc"
 
-export RUNTURNKEY_STEPS="preprocess_bold"
+export RUNTURNKEY_STEPS="create_stats_report"
 
 qunex_container run_turnkey \
   --rawdatainput="${RAW_DATA}" \
@@ -245,7 +270,7 @@ qunex_container run_turnkey \
   
   
   
-# -- copy and paste from terminal
+# -- This is a  copy and paste from terminal
 [Sara@Grace processing]$ qunex_container run_turnkey \
 >   --rawdatainput="${RAW_DATA}" \
 >   --batchfile="${INPUT_BATCH_FILE}" \
@@ -404,11 +429,8 @@ This is in the help for qunex runTurnkey
 # --- create_conc session
 #export SESSIONS="2D4F1A3FTASK, 322873DBTASK, 4CC349CETASK, 4F240048TASK, 6318F835TASK, 74A071C7TASK, 79D18573TASK, 7DCC3558TASK, 7E280E50TASK, 8FE71FB4TASK, 909B4DFCTASK, 911334BCTASK, 9ACD9827TASK, A5132BBBTASK, CF4DF134TASK, D42AAB7FTASK, E0AB0EE6TASK"
 
-qunex create_conc sessionsfolder="/home/ss2569/project/Studies/fMRI_fNIRS/sessions" sessions="322873DBTASK" \
+qunex create_conc sessionsfolder="/home/ss2569/project/Studies/fMRI_fNIRS/sessions" sessions="8FE71FB4TASK" \
        bolds="5" concname="_5" bold_tail="_Atlas.dtseries.nii"
-
-#2D4F1A3FTASK, 322873DBTASK, 4CC349CETASK, 4F240048TASK, 6318F835TASK, 74A071C7TASK, 79D18573TASK, 7DCC3558TASK, 7E280E50TASK, 8FE71FB4TASK, 909B4DFCTASK, 911334BCTASK, 9ACD9827TASK, A5132BBBTASK, CF4DF134TASK, D42AAB7FTASK, E0AB0EE6TASK
-
 
 
 # Kill all tmux sessions except for current one
@@ -418,78 +440,115 @@ tmux kill-session -t 13 # kills a specific session
 
 
 
-# --- Running PREPROCESS_CONC with qunex_container
+# --- Running PREPROCESS_CONC with qunex_container.
+# No need for day node, just log into Grace and run the code. If you don't want to use the scheduler, just remove the scheduler
+# function, the only difference is that you need to run sshcpuday and then run the code
 
-# -- Set the name of the study
-export STUDY_NAME="fMRI_fNIRS"
+# -- Check results in /home/ss2569/project/Studies/fMRI_fNIRS/sessions/4F240048TASK/images/functional
+# -- Add to path
+PATH=${HOME}/qunex:${PATH}
 
-# -- Set your working directory
-export WORK_DIR="/home/ss2569/project/Studies"
+# -- Make executable
+chmod a+x ${HOME}/qunex/qunex_container
 
-# -- Location of previously prepared data
-export RAW_DATA="${WORK_DIR}/${STUDY_NAME}/sessions/inbox/MR"
-
-# -- Batch parameters file          
-export INPUT_BATCH_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_batch.txt"
-
-# -- Mapping file   
-#export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/"
-
-# -- Sessions to run
-#export SESSIONS="4CC349CETASK,4F240048TASK,0CD703D8MOV,2D4F1A3FMOV,322873DBMOV,4CC349CEMOV,4F240048MOV,74A071C7MOV,6318F835MOV,79D18573MOV,7DCC3558MOV,7E280E50MOV,8FE71FB4MOV,909B4DFCMOV,911334BCMOV,A1D54FA7MOV,A5132BBBMOV,D42AAB7FMOV,CF4DF134MOV,E0AB0EE6MOV,fNIRS001MOV,2D4F1A3FTASK,322873DBTASK,74A071C7TASK,6318F835TASK,79D18573TASK,7DCC3558TASK,7E280E50TASK,909B4DFCTASK,8FE71FB4TASK,911334BCTASK,9ACD9827TASK,A5132BBBTASK,D42AAB7FTASK,CF4DF134TASK,E0AB0EE6TASK"
-#export SESSIONS="0CD703D8MOV, 2D4F1A3FMOV, 2D4F1A3FTASK, 322873DBMOV, 322873DBTASK, 4CC349CEMOV, 4CC349CETASK, 4F240048MOV, 4F240048TASK, 6318F835MOV, 6318F835TASK, 74A071C7MOV, 74A071C7TASK, 79D18573MOV, 79D18573TASK, 7DCC3558MOV, 7DCC3558TASK, 7E280E50MOV, 7E280E50TASK, 8FE71FB4MOV, 8FE71FB4TASK, 909B4DFCMOV, 909B4DFCTASK, 911334BCMOV, 911334BCTASK, 9ACD9827TASK, A1D54FA7MOV, A5132BBBMOV, A5132BBBTASK, CF4DF134MOV, D42AAB7FMOV, D42AAB7FTASK, E0AB0EE6TASK, fNIRS001MOV"
-
-
-export SESSIONS="2D4F1A3FTASK"
-qunex_container preprocess_conc 
---sessions="/home/ss2569/project/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_batch.txt" \
---sessionsfolder="2D4F1A3FTASK" \
---overwrite="no" \
---parsessions="1" \
---bolds="checkerboard" \
---event_file="checkerboard" \
---glm_name=-"check" \
---bold_actions="s,r,c" \
---bold_nuisance="e" \
---mov_bad="none" \
---event_string="checkerboard:boynton" \
---glm_matrix="both" \
---glm_residuals="save" \
---nprocess="0" \
---pignore="hipass=keep|regress=keep|lopass=keep"
---scheduler="SLURM,time=23:59:00,ntasks=2,cpus-per-task=1,mem-per-cpu=12000,partition=day"
+# -- For Singularity define an absolute path to the image
+export QUNEX_CONTAINER=${HOME}/software/Singularity/qunex_suite-0.90.10.sif
 
 
 
+#export SESSIONS="2D4F1A3FTASK 322873DBTASK 4CC349CETASK 4F240048TASK 6318F835TASK 74A071C7TASK 79D18573TASK 7DCC3558TASK 7E280E50TASK s8FE71FB4TASK 909B4DFCTASK 911334BCTASK 9ACD9827TASK A1D54FA7TASK A5132BBBTASK CF4DF134TASK D42AAB7FTASK E0AB0EE6TASK"
 
-# -- Trying to run with turnkey command (Remember you need to be on day node)
-# -- Set the name of the study
-export STUDY_NAME="fMRI_fNIRS"
+qunex_container  preprocess_conc \
+  --sessions="/home/ss2569/project/Studies/fMRI_fNIRS/processing/fMRI_fNIRS_batch.txt" \
+  --sessionsfolder="/home/ss2569/project/Studies/fMRI_fNIRS/sessions" \
+  --overwrite="no" \
+  --bolds="checkerboard" \
+  --event_file="AR_check" \
+  --glm_name="_task_ch" \
+  --bold_actions="s,r,c" \
+  --bold_nuisance="e" \
+  --mov_bad="none" \
+  --image_target="dtseries" \
+  --event_string="checkerboard:boynton" \
+  --glm_matrix="both" \
+  --glm_residuals="save" \
+  --nprocess="0" \
+  --pignore="hipass=keep|regress=keep|lopass=keep" \
+  --bold_prefix="AR_check" \
+  --container="$QUNEX_CONTAINER" \
+  --parsessions="1" \
+  --sessionids="8FE71FB4TASK"\
+  --scheduler="SLURM,time=23:59:00,ntasks=1,cpus-per-task=1,mem-per-cpu=8000,partition=day" 
+  
 
-# -- Set your working directory
-export WORK_DIR="/home/ss2569/project/Studies"
+# -----Move Bcoeff.dtseries to a single folder, download them and do qualitative QC
 
-# -- Location of previously prepared data
-export RAW_DATA="${WORK_DIR}/${STUDY_NAME}/sessions/inbox/MR"
+SESSIONS="2D4F1A3FTASK 322873DBTASK 4CC349CETASK 4F240048TASK 6318F835TASK 74A071C7TASK 79D18573TASK 7DCC3558TASK 7E280E50TASK 8FE71FB4TASK 909B4DFCTASK 911334BCTASK 9ACD9827TASK A5132BBBTASK CF4DF134TASK D42AAB7FTASK E0AB0EE6TASK"
 
-# -- Batch parameters file          
-export INPUT_BATCH_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_batch.txt"
+# CF4DF134TASK needs to be analyzed again
 
-# -- Mapping file   
-#export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/"
+SESSIONS="8FE71FB4TASK"
 
-# -- Sessions to run
-#export SESSIONS="4CC349CETASK,4F240048TASK,0CD703D8MOV,2D4F1A3FMOV,322873DBMOV,4CC349CEMOV,4F240048MOV,74A071C7MOV,6318F835MOV,79D18573MOV,7DCC3558MOV,7E280E50MOV,8FE71FB4MOV,909B4DFCMOV,911334BCMOV,A1D54FA7MOV,A5132BBBMOV,D42AAB7FMOV,CF4DF134MOV,E0AB0EE6MOV,fNIRS001MOV,2D4F1A3FTASK,322873DBTASK,74A071C7TASK,6318F835TASK,79D18573TASK,7DCC3558TASK,7E280E50TASK,909B4DFCTASK,8FE71FB4TASK,911334BCTASK,9ACD9827TASK,A5132BBBTASK,D42AAB7FTASK,CF4DF134TASK,E0AB0EE6TASK"
-#export SESSIONS="0CD703D8MOV, 2D4F1A3FMOV, 2D4F1A3FTASK, 322873DBMOV, 322873DBTASK, 4CC349CEMOV, 4CC349CETASK, 4F240048MOV, 4F240048TASK, 6318F835MOV, 6318F835TASK, 74A071C7MOV, 74A071C7TASK, 79D18573MOV, 79D18573TASK, 7DCC3558MOV, 7DCC3558TASK, 7E280E50MOV, 7E280E50TASK, 8FE71FB4MOV, 8FE71FB4TASK, 909B4DFCMOV, 909B4DFCTASK, 911334BCMOV, 911334BCTASK, 9ACD9827TASK, A1D54FA7MOV, A5132BBBMOV, A5132BBBTASK, CF4DF134MOV, D42AAB7FMOV, D42AAB7FTASK, E0AB0EE6TASK, fNIRS001MOV"
-export SESSIONS="2D4F1A3FTASK"
+StudyFolder="/home/ss2569/project/Studies/fMRI_fNIRS"
+for SESSION in ${SESSIONS}; do 
+cp ${StudyFolder}/sessions/${SESSION}/images/functional/bold_Atlas_conc_AR_checkAR_check_s_res-e_task_ch_Bcoeff.dtseries.nii ${StudyFolder}/analysis/bold5_task/${SESSION}_bold5_task_Atlas_conc_AR_checkAR_check_s_res-e_task_ch_Bcoeff.dtseries.nii; 
+done
 
 
-# -- You will run everything on the local file system as opposed to pulling data from a database (e.g. XNAT system)
-export RUNTURNKEY_TYPE="local"
-#export RUNTURNKEY_STEPS="create_study,map_raw_data,import_dicom,create_session_info,setup_hcp,create_batch,hcp_pre_freesurfer,hcp_freesurfer,hcp_post_freesurfer,hcp_fmri_volume,hcp_fmri_surface"
-#export RUNTURNKEY_STEPS="run_qc_t1w,run_qc_t2w, run_qc_bold, map_hcp_data, create_bold_brain_masks compute_bold_stats create_stats_report preprocess_bold preprocess_conc"
+# --- Running PALM
+# Step 1: Create flist file
+subject id:S001
+    glm:/data/studies/Stroop/sessions/S001/images/bold_conc_Stroop_A_s_res-eA_Bcoeff.dtseries.nii  
+    
+# Extract glm volumes
+# /home/ss2569/project/Studies/fMRI_fNIRS/sessions/inbox/
+qunex general_extract_glm_volumes \
+     --flist=check_glm.list\
+     --effects="checkerboard" \
+     --saveoption="by_session"
 
-export RUNTURNKEY_STEPS="preprocess_conc"
+/home/ss2569/project/Studies/fMRI_fNIR/sessions/6318F835TASK/images/functional
+  
+  
+qunex create_ws_palm_design \
+    --factors='1,1' \
+    --nsubjects=16 \
+    --root=checkerboard
+    
+qunex create_ws_palm_design     --factors='1,2'     --nsubjects=16     --root=checkerboard
+
+
+qunex run_palm \
+    --image=check_glm.dtseries.nii \
+    --design="name:checkerboard" \
+    --args="n:10|T|T2DHEC:2:0.5:26|C:3.1|accel:tail" \
+    --root=palm/checkerboard_anova
+
+qunex_container \
+  --container="${QUNEX_CONTAINER}" \
+  --bash_pre='cd; echo Hello world > hello.txt' \
+  --scheduler="SLURM, time=23:59:00, ntasks=1, nodes=1, mem-per-cpu=15000, partition=day, job-name=test"
+
+qunex run_palm \
+    --image="/home/ss2569/project/Studies/fMRI_fNIRS/analysis/check_glm.dtseries.nii" \
+    --design="name:checkerboard" \
+    --args="n:10|T|T2DHEC:2:0.5:26|C:3.1|accel:tail" \
+    --root="/home/ss2569/project/Studies/fMRI_fNIRS/analysis/palm"
+    
+    
+   
+qunex run_palm \
+    --image="/home/ss2569/project/Studies/fMRI_fNIRS/analysis/check_glm.dtseries.nii" \
+    --design="name:checkerboard" \
+    --args="n:1|accel:tail" \
+    --overwrite="yes" \
+    --root="/home/ss2569/project/Studies/fMRI_fNIRS/analysis/palm"
+    
+    
+# -- Re-testing code
+
+
+export RUNTURNKEY_STEPS="create_stats_report"
 
 qunex_container run_turnkey \
   --rawdatainput="${RAW_DATA}" \
@@ -504,20 +563,8 @@ qunex_container run_turnkey \
   --turnkeytype="${RUNTURNKEY_TYPE}" \
   --container="${QUNEX_CONTAINER}" \
   --turnkeysteps="${RUNTURNKEY_STEPS}" \
-  --overwrite="yes" \
+  --overwrite="no" \
   --parsessions="1" \
-  --bolds="checkerboard" \
-  --event_file="checkerboard" \
-  --glm_name=-"check" \
-  --bold_actions="s,r,c" \
-  --bold_nuisance="e" \
-  --mov_bad="none" \
-  --event_string="checkerboard:boynton" \
-  --glm_matrix="both" \
-  --glm_residuals="save" \
-  --nprocess="0" \
-  --pignore="hipass=keep|regress=keep|lopass=keep"
   --scheduler="SLURM,time=23:59:00,ntasks=2,cpus-per-task=1,mem-per-cpu=12000,partition=day"
-  
   
 
