@@ -11,7 +11,7 @@ qunex create_study $STUDY_NAME
 PATH=${HOME}/qunex:${PATH}
 
 # -- Make executable
-chmod a+x ${HOME}/qunex/qunex_container
+chmod a+x ${HOME}/qunex/qunex_container  #  /gpfs/loomis/project/aslin/ss2569/Studies
 
 # -- Set the name of the study
 export STUDY_NAME="fMRI_fNIRS_rerun" 
