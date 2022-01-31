@@ -1,115 +1,25 @@
-# -- Add to path
-PATH=${HOME}/qunex:${PATH}
-
-# -- Make executable
-chmod a+x ${HOME}/qunex/qunex_container
-
-# -- Set the name of the study
-export STUDY_NAME="fMRI_fNIRS" 
-
-# -- Set your working directory
-export WORK_DIR="${HOME}/project/Studies"
-
-# -- For Singularity define an absolute path to the image
-export QUNEX_CONTAINER=${HOME}/software/Singularity/qunex_suite-0.90.10.sif
-
-# -- Set the Site folder for accessing raw data
-export SITE="Site-CBIC"
-
-# -- Location of previously prepared data
-export RAW_DATA="${WORK_DIR}/${STUDY_NAME}/HBN/DataDrop/${SITE}"
-
-# -- Batch parameters file         
-# -- This file needs to be added after create_study is executed and after the study_name variable is used in QuNex to generate the folder structure using create_study 
-export INPUT_BATCH_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_batch.txt"
-
-# -- Mapping file  
-# -- This required special attention to ensure that the correct T1w file is referenced from the sessions.txt 
-# -- This file needs to be added after create_study is executed and after the study_name variable is used in QuNex to generate the folder structure using create_study
-export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_2D4F1A3FTASK.txt"
-
-# -- Sessions to run
-#export SESSIONS="0CD703D8MOV, 2D4F1A3FMOV, 322873DBMOV, 4CC349CEMOV, 4F240048MOV, 6318F835MOV, 74A071C7MOV, 79D18573MOV, 7DCC3558MOV, 7E280E50MOV, 8FE71FB4MOV, 909B4DFCMOV, 911334BCMOV, A1D54FA7MOV, A5132BBBMOV, CF4DF134MOV, D42AAB7FMOV, E0AB0EE6MOV, fNIRS001MOV"
-#export SESSIONS="2D4F1A3FTASK, 322873DBTASK, 4CC349CETASK, 4F240048TASK, 6318F835TASK, 74A071C7TASK, 79D18573TASK, 7DCC3558TASK, 7E280E50TASK, 8FE71FB4TASK, 909B4DFCTASK, 911334BCTASK, 9ACD9827TASK, A5132BBBTASK, CF4DF134TASK, D42AAB7FTASK, E0AB0EE6TASK"
-export SESSIONS="310884SSA"
-# -- You will run everything locally
-
-export RUNTURNKEY_TYPE="local"
-
-# -- List the processing steps (QuNex commands) you want to run
-# -- The sequence below first prepares the data 
-# -- and then executes the whole HCP minimal preprocessing pipeline
-# -- Why does the batch not overwrite?
-#export RUNTURNKEY_STEPS="create_study,map_raw_data,import_dicom,create_session_info,setup_hcp,create_batch,hcp_pre_freesurfer,hcp_freesurfer,hcp_post_freesurfer,hcp_fmri_volume,hcp_fmri_surface"
-                     #run_qc_t1w run_qc_t2w run_qc_myelin hcp_fmri_volume hcp_fmri_surface run_qc_bold hcpd run_qc_dwi dwi_legacy run_qc_dwi_legacy dwi_eddy_qc run_qc_dwi_eddy 
-                     #dwi_dtifit run_qc_dwi_dtifit dwi_bedpostx_gpu run_qc_dwi_process run_qc_dwi_bedpostx dwi_pre_tractography dwi_parcellate 
-                     #dwi_seed_tractography_dense run_qc_custom map_hcp_data create_bold_brain_masks compute_bold_stats create_stats_report 
-                     #extract_nuisance_signal preprocess_bold preprocess_conc general_plot_bold_timeseries bold_parcellation parcellate_bold 
-                     #compute_bold_fc_seed compute_bold_fc_gbc run_qc_bold_fc 
-#
-qunex_container run_turnkey \
-  --rawdatainput="${RAW_DATA}" \
-  --batchfile="${INPUT_BATCH_FILE}" \
-  --mappingfile="${INPUT_MAPPING_FILE}" \
-  --workingdir="${WORK_DIR}" \
-  --projectname="${STUDY_NAME}" \
-  --path="${WORK_DIR}/${STUDY_NAME}" \
-  --sessions="${SESSIONS}" \  # A list of sessions to manually input and to run locally on the file, which will bypass the batch 
-  --sessionids="${SESSIONS}" \ # A list of sessions to select from the batch explicitly 
-  --sessionsfoldername="sessions" \ # flag not presentin run_turnkey because it is a generic qunex command that the entire suite reads irrespective of any one command
-  --turnkeytype="${RUNTURNKEY_TYPE}" \
-  --container="${QUNEX_CONTAINER}" \ # flag not presentin run_turnkey because it is a generic qunex command that the entire suite reads irrespective of any one command
-  --overwrite="yes" \
-  --turnkeysteps="${RUNTURNKEY_STEPS}"\
-  --parsessions="2" 
-  --scheduler="SLURM, time=23:59:00, ntasks=1, nodes=1, mem-per-cpu=15000, partition=day, job-name=fnirs_test"
-  
-# -- Important to execute the following steps in all sessions together in order to create a unified batch file: create_study,map_raw_data,import_dicom,create_session_info,setup_hcp,create_batch
+# --------------------------------------------
+# -------- MISCELLANEOUS COMMANDS -------------
+# --------------------------------------------
 
 
-export RUNTURNKEY_STEPS="run_qc"
-qunex_container run_turnkey \
-  --rawdatainput="${RAW_DATA}" \
-  --batchfile="${INPUT_BATCH_FILE}" \
-  --mappingfile="${INPUT_MAPPING_FILE}" \
-  --workingdir="${WORK_DIR}" \
-  --projectname="${STUDY_NAME}" \
-  --path="${WORK_DIR}/${STUDY_NAME}" \
-  --sessions="${SESSIONS}" \
-  --sessionids="${SESSIONS}" \
-  --sessionsfoldername="sessions" \
-  --turnkeytype="${RUNTURNKEY_TYPE}" \
-  --container="${QUNEX_CONTAINER}" \
-  --overwrite="yes" \
-  --turnkeysteps="${RUNTURNKEY_STEPS}"\
-  --parsessions="2" 
-  --sessionsfolder='${WORK_DIR}/${STUDY_NAME}/sessions' \ 
-  --modality='T2w' 
-
-  
-# subjects submitted: 4CC349CETASK 
-4F240048TASK 0CD703D8MOV 
-  
-  
-# Print same file name across several folders:
+# -- Print same file name across several folders:
 ls -ltr */session.txt | grep "session_hcp.txt" >> test2.txt
 ls -ltr */session_hcp.txt
 
 
-#showing word count of files
+# -- showing word count of files
 ls -ltr */session.txt | wc
  
-# use of grep command on local directory
+# -- use of grep command on local directory
 ls -ltr | grep "MOV"
 
 # Transfer content of several files into single file
 cat */session.txt > sessionconc.txt
 
 
-# Create mapping files
-cat *MOV/session.txt > sessionconcMOV.txt
-cat *TASK/session.txt > sessionconcTASK.txt
 
+# -- How to create mapping files across subjects
 # I didn't end up using the code below since I did it manually
 awk '/subject/||/ABCD_T1w_MPR_vNav/||/ABCD_fMRI_DistortionMap_PA/||/ABCD_fMRI_DistortionMap_AP/||/ABCD_fMRI_Rest/||/ABCD_fMRI_Despicable_Me/||/ABCD_fMRI_The_Present/||/ABCD_T2w_SPC_vNav/ {print}' sessionconcMOV.txt
 
@@ -153,6 +63,13 @@ for x in "${Sessions[@]}"; do
 done
 
 
+# Create mapping files
+cat *MOV/session.txt > sessionconcMOV.txt
+cat *TASK/session.txt > sessionconcTASK.txt
+
+
+
+#-- How to create fidl files for all subjects
 # Creating fidl files for all subjects
 Sessions=('2D4F1A3FTASK' '322873DBTASK' '4CC349CETASK' '6318F835TASK' '74A071C7TASK' '79D18573TASK' '7DCC3558TASK' '7E280E50TASK' '8FE71FB4TASK' '909B4DFCTASK' '911334BCTASK' '9ACD9827TASK' 'A5132BBBTASK' 'CF4DF134TASK' 'D42AAB7FTASK' 'E0AB0EE6TASK') # Items to copy
 MappingFile='4F240048TASK_AR_check.fidl'  # Copy from this file
@@ -173,7 +90,8 @@ for x in "${Sessions[@]}"; do
 done
 
 
-# Transferring data from XNAT
+
+#-- Transferring data from XNAT
 tmux
 ssh transfer
 
@@ -217,6 +135,97 @@ curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experimen
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01521/scans/ALL/files\?format=zip --output CF4DF134TASK.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02050/scans/ALL/files\?format=zip --output D42AAB7FTASK.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01546/scans/ALL/files\?format=zip --output E0AB0EE6TASK.zip
+
+
+# --------------------------------------------
+# ------------- HCP PIPELINES ----------------
+# --------------------------------------------
+
+# -- Add to path
+PATH=${HOME}/qunex:${PATH}
+
+# -- Make executable
+chmod a+x ${HOME}/qunex/qunex_container
+
+# -- Set the name of the study
+export STUDY_NAME="fMRI_fNIRS" 
+
+# -- Set your working directory
+export WORK_DIR="${HOME}/project/Studies"
+
+# -- For Singularity define an absolute path to the image
+export QUNEX_CONTAINER=${HOME}/software/Singularity/qunex_suite-0.90.10.sif
+
+# -- Set the Site folder for accessing raw data
+export SITE="Site-CBIC"
+
+# -- Location of previously prepared data
+export RAW_DATA="${WORK_DIR}/${STUDY_NAME}/HBN/DataDrop/${SITE}"
+
+# -- Batch parameters file         
+# -- This file needs to be added after create_study is executed and after the study_name variable is used in QuNex to generate the folder structure using create_study 
+export INPUT_BATCH_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_batch.txt"
+
+# -- Mapping file  
+# -- This required special attention to ensure that the correct T1w file is referenced from the sessions.txt 
+# -- This file needs to be added after create_study is executed and after the study_name variable is used in QuNex to generate the folder structure using create_study
+export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_2D4F1A3FTASK.txt"
+
+# -- Sessions to run
+#export SESSIONS="0CD703D8MOV, 2D4F1A3FMOV, 322873DBMOV, 4CC349CEMOV, 4F240048MOV, 6318F835MOV, 74A071C7MOV, 79D18573MOV, 7DCC3558MOV, 7E280E50MOV, 8FE71FB4MOV, 909B4DFCMOV, 911334BCMOV, A1D54FA7MOV, A5132BBBMOV, CF4DF134MOV, D42AAB7FMOV, E0AB0EE6MOV, fNIRS001MOV"
+#export SESSIONS="2D4F1A3FTASK, 322873DBTASK, 4CC349CETASK, 4F240048TASK, 6318F835TASK, 74A071C7TASK, 79D18573TASK, 7DCC3558TASK, 7E280E50TASK, 8FE71FB4TASK, 909B4DFCTASK, 911334BCTASK, 9ACD9827TASK, A5132BBBTASK, CF4DF134TASK, D42AAB7FTASK, E0AB0EE6TASK"
+export SESSIONS="310884SSA"
+# -- You will run everything locally
+
+export RUNTURNKEY_TYPE="local"
+
+# -- List the processing steps (QuNex commands) you want to run
+# -- The sequence below first prepares the data 
+# -- and then executes the whole HCP minimal preprocessing pipeline
+# -- Why does the batch not overwrite?
+#export RUNTURNKEY_STEPS="create_study,map_raw_data,import_dicom,create_session_info,setup_hcp,create_batch,hcp_pre_freesurfer,hcp_freesurfer,hcp_post_freesurfer,hcp_fmri_volume,hcp_fmri_surface"
+
+qunex_container run_turnkey \
+  --rawdatainput="${RAW_DATA}" \
+  --batchfile="${INPUT_BATCH_FILE}" \
+  --mappingfile="${INPUT_MAPPING_FILE}" \
+  --workingdir="${WORK_DIR}" \
+  --projectname="${STUDY_NAME}" \
+  --path="${WORK_DIR}/${STUDY_NAME}" \
+  --sessions="${SESSIONS}" \  # A list of sessions to manually input and to run locally on the file, which will bypass the batch 
+  --sessionids="${SESSIONS}" \ # A list of sessions to select from the batch explicitly 
+  --sessionsfoldername="sessions" \ # flag not presentin run_turnkey because it is a generic qunex command that the entire suite reads irrespective of any one command
+  --turnkeytype="${RUNTURNKEY_TYPE}" \
+  --container="${QUNEX_CONTAINER}" \ # flag not presentin run_turnkey because it is a generic qunex command that the entire suite reads irrespective of any one command
+  --overwrite="yes" \
+  --turnkeysteps="${RUNTURNKEY_STEPS}"\
+  --parsessions="2" 
+  --scheduler="SLURM, time=23:59:00, ntasks=1, nodes=1, mem-per-cpu=15000, partition=day, job-name=fnirs_test"
+  
+# -- Important to execute the following steps in all sessions together in order to create a unified batch file: create_study,map_raw_data,import_dicom,create_session_info,setup_hcp,create_batch
+
+
+export RUNTURNKEY_STEPS="run_qc"
+qunex_container run_turnkey \
+  --rawdatainput="${RAW_DATA}" \
+  --batchfile="${INPUT_BATCH_FILE}" \
+  --mappingfile="${INPUT_MAPPING_FILE}" \
+  --workingdir="${WORK_DIR}" \
+  --projectname="${STUDY_NAME}" \
+  --path="${WORK_DIR}/${STUDY_NAME}" \
+  --sessions="${SESSIONS}" \
+  --sessionids="${SESSIONS}" \
+  --sessionsfoldername="sessions" \
+  --turnkeytype="${RUNTURNKEY_TYPE}" \
+  --container="${QUNEX_CONTAINER}" \
+  --overwrite="yes" \
+  --turnkeysteps="${RUNTURNKEY_STEPS}"\
+  --parsessions="2" 
+  --sessionsfolder='${WORK_DIR}/${STUDY_NAME}/sessions' \ 
+  --modality='T2w' 
+
+
+
 
 
 
@@ -317,110 +326,20 @@ Submitting:
 singularity exec /home/ss2569/software/Singularity/qunex_suite-0.90.10.sif bash /home/ss2569/tmpwH6jWj
 
 
-Submitting:
-------------------------------
-#!/bin/sh
-#SBATCH --ntasks=2
-#SBATCH --mem-per-cpu=12000
-#SBATCH --partition=day
-#SBATCH --cpus-per-task=1
-#SBATCH --time=23:59:00
-#SBATCH --job-name=schedule
-
-singularity exec /home/ss2569/software/Singularity/qunex_suite-0.90.10.sif bash /home/ss2569/tmppPQvPr
 
 
-Submitting:
-------------------------------
-#!/bin/sh
-#SBATCH --ntasks=2
-#SBATCH --mem-per-cpu=12000
-#SBATCH --partition=day
-#SBATCH --cpus-per-task=1
-#SBATCH --time=23:59:00
-#SBATCH --job-name=schedule
 
-singularity exec /home/ss2569/software/Singularity/qunex_suite-0.90.10.sif bash /home/ss2569/tmpmSASgd
-
-
-Submitting:
-------------------------------
-#!/bin/sh
-#SBATCH --ntasks=2
-#SBATCH --mem-per-cpu=12000
-#SBATCH --partition=day
-#SBATCH --cpus-per-task=1
-#SBATCH --time=23:59:00
-#SBATCH --job-name=schedule
-
-singularity exec /home/ss2569/software/Singularity/qunex_suite-0.90.10.sif bash /home/ss2569/tmpbLPCUm
-
-
-Submitting:
-------------------------------
-#!/bin/sh
-#SBATCH --ntasks=2
-#SBATCH --mem-per-cpu=12000
-#SBATCH --partition=day
-#SBATCH --cpus-per-task=1
-#SBATCH --time=23:59:00
-#SBATCH --job-name=schedule
-
-singularity exec /home/ss2569/software/Singularity/qunex_suite-0.90.10.sif bash /home/ss2569/tmp2IUI5w
-
-
-Submitting:
-------------------------------
-#!/bin/sh
-#SBATCH --ntasks=2
-#SBATCH --mem-per-cpu=12000
-#SBATCH --partition=day
-#SBATCH --cpus-per-task=1
-#SBATCH --time=23:59:00
-#SBATCH --job-name=schedule
-
-singularity exec /home/ss2569/software/Singularity/qunex_suite-0.90.10.sif bash /home/ss2569/tmpW2q5KK
-
-
-Submitting:
-------------------------------
-#!/bin/sh
-#SBATCH --ntasks=2
-#SBATCH --mem-per-cpu=12000
-#SBATCH --partition=day
-#SBATCH --cpus-per-task=1
-#SBATCH --time=23:59:00
-#SBATCH --job-name=schedule
-
-singularity exec /home/ss2569/software/Singularity/qunex_suite-0.90.10.sif bash /home/ss2569/tmpUFQZzX
-
-
-Submitting:
-------------------------------
-#!/bin/sh
-#SBATCH --ntasks=2
-#SBATCH --mem-per-cpu=12000
-#SBATCH --partition=day
-#SBATCH --cpus-per-task=1
-#SBATCH --time=23:59:00
-#SBATCH --job-name=schedule
-
-singularity exec /home/ss2569/software/Singularity/qunex_suite-0.90.10.sif bash /home/ss2569/tmp8Q1W3G
-
-
-Submitting:
-------------------------------
-#!/bin/sh
-#SBATCH --ntasks=2
-#SBATCH --mem-per-cpu=12000
-#SBATCH --partition=day
-#SBATCH --cpus-per-task=1
-#SBATCH --time=23:59:00
-#SBATCH --job-name=schedule
 
 
 
 # --- Running QC
+                     #run_qc_t1w run_qc_t2w run_qc_myelin hcp_fmri_volume hcp_fmri_surface run_qc_bold hcpd run_qc_dwi dwi_legacy run_qc_dwi_legacy dwi_eddy_qc run_qc_dwi_eddy 
+                     #dwi_dtifit run_qc_dwi_dtifit dwi_bedpostx_gpu run_qc_dwi_process run_qc_dwi_bedpostx dwi_pre_tractography dwi_parcellate 
+                     #dwi_seed_tractography_dense run_qc_custom map_hcp_data create_bold_brain_masks compute_bold_stats create_stats_report 
+                     #extract_nuisance_signal preprocess_bold preprocess_conc general_plot_bold_timeseries bold_parcellation parcellate_bold 
+                     #compute_bold_fc_seed compute_bold_fc_gbc run_qc_bold_fc 
+
+
 export RUNTURNKEY_STEPS="run_qc_t1w,run_qc_t2w"
 This is in the help for qunex runTurnkey
 

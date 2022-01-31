@@ -1,3 +1,17 @@
+# -- Steps to set up QuNex environment the first time you use it
+# -- Go to your HOME FOLDER
+cd $HOME
+
+# -- Create the qunex subfolder
+mkdir qunex
+
+# -- Go into the newly created folder
+cd qunex
+
+# -- Login into the Docker repository for QuNex. Where you replace <username> with your username. You can get it, or change it at https://gitlab.qunex.yale.edu/-/profile/ account. 
+docker login gitlab.qunex.yale.edu:5002 -u sara.sanchez.alonso@yale.edu
+
+
 
 # This is how you would manually create a new study off the singularity shell (not to be confused with the singularity container that can be scheduled through the scheduler flag)
 export STUDY_NAME="fMRI_fNIRS_rerun" 
@@ -5,6 +19,10 @@ export WORK_DIR="${HOME}/project/Studies"
 cd $WORK_DIR
 ls
 qunex create_study $STUDY_NAME
+
+
+# -- MAPPING FILE: Note that the mapping files will have to be creating for each subject individually if they name of the runs in XNAT is not the same across participants. Be very careful when entering the input mapping file to make sure you are using the correct mapping file. the command create_session_info will use the information in the file session.txt and from there the mapping file will be created for each subject. 
+# -- BATCH FILE: A new batch file is created by default when running the function create_batch. Some parameters will have to be set manually before running the pipelines. For example, if there is no Sbref available, this will have to be specified in the batch file. 
 
 
 # -- Add to path # To run this commands, you do not need to be on a day/week node because you are using the scheduler
@@ -51,9 +69,9 @@ export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_m
 #export SESSIONS="2D4F1A3FTASK, 322873DBTASK, 4CC349CETASK, 4F240048TASK, 6318F835TASK, 74A071C7TASK, 79D18573TASK, 7DCC3558TASK, 7E280E50TASK, 8FE71FB4TASK, 909B4DFCTASK, 911334BCTASK, 9ACD9827TASK, A5132BBBTASK, CF4DF134TASK, D42AAB7FTASK, E0AB0EE6TASK"
 export SESSIONS="2D4F1A3FTASK"
 #2D4F1A3FTASK
-#4F240048TASK -- problematic subject
-#CF4DF134TASK
-#0CD703D8MOV
+#4F240048TASK 
+#CF4DF134TASK -- mapped correctly
+#0CD703D8MOV -- mapped correctly 
 #2D4F1A3FMOV
 
 # -- You will run everything locally
@@ -74,7 +92,7 @@ export RUNTURNKEY_TYPE="local"
 
 #export RUNTURNKEY_STEPS="create_study"   # This is the first run_turnkey step that needs to be executed prior to continuing. After this step is done, the XNAT raw data needs to be populated and the mapping file and the batch file need to be prepared prior to continuing with map_raw_data
 
-export RUNTURNKEY_STEPS="hcp_post_freesurfer" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
+export RUNTURNKEY_STEPS="setup_hcp" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
 
 
 # -- Note to self: This step can follow a run_turnkey command that uses create_study, either directly from the command line (see top of code) or through the contained via the scheduler flag. 
