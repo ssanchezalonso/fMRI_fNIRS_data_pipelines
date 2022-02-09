@@ -50,9 +50,45 @@ cd $WORK_DIR
 ls
 qunex create_study $STUDY_NAME
 
+# List of functions to be run with QuNex
+create_study  # Setup study and create folder structure. It should be done only once at the start of the study
+map_raw_data  # 
+import_dicom  # Onboard DICOM data. It may take up to one hour
+create_session_info  # Prepare data for HCP pipelines
+setup_hcp  # Prepare data for HCP pipelines
+create_batch  # # Prepare data for HCP pipelines. It needs batch file
+hcp_pre_freesurfer  # HCP preprocessing
+hcp_freesurfer # HCP preprocessing, takes about 24 hrs
+hcp_post_freesurfer  # HCP preprocessing
+hcp_fmri_volume  # HCP preprocessing
+hcp_fmri_surface  # HCP preprocessing
+run_qc_t1w # Qualitative QC of T1
+run_qc_t2w  # Qualitative QC of T2
+run_qc_bold  # Qualitative QC of BOLD runs
+map_hcp_data
+create_bold_brain_masks #  Quantitative QC
+compute_bold_stats  # Quantitative QC
+create_stats_report #  Quantitative QC
+extract_nuisance_signal #  Quantitative QC
+'----> Perform visual QC of structural and functional images before proceeding'
+'----> Generate event (fidl) and summary (conc) files before proceeding. They are stored in sessions/inbox. These files are created manually. Check code.'
+preprocess_bold #  first level single-subject GLM
+preprocess_conc #  first level single-subject GLM
+'----> Generate list files before proceeding. This file has to be created manually.'
+general_extract_glm_volumes  # Extract whole-brain effects of interest
+run_palm  # Perform group level CIFTI or volume-based analyses via PALM
+mask_map, join_maps # Threshold,  combine and prepare maps for visualization
+general_find_peaks  # Identify cluster peaks and get their information
+
+
 
 # -- MAPPING FILE: Note that the mapping files will have to be creating for each subject individually if they name of the runs in XNAT is not the same across participants. Be very careful when entering the input mapping file to make sure you are using the correct mapping file. the command create_session_info will use the information in the file session.txt and from there the mapping file will be created for each subject. The session txt file is created when running the import_dicom function 
+
 # -- BATCH FILE: A new batch file is created by default when running the function create_batch. Some parameters will have to be set manually before running the pipelines. For example, if there is no Sbref available, this will have to be specified in the batch file. 
+
+# -- CONC and FIDL FILES: Which BOLD images and in what order they were acquired during task performance. This information is provided using .conc files. The second piece of information is the exact timing and duration of events that are to be modeled in the task GLM analysis. This information is provided in .fidl files. .conc and .fidl files have to be created manually and for each session separately. For the specific format of both files see the specification of fidl and conc files.
+
+# -- LIST FILES:A .list file should contain information on the session id for each session included in the analysis, followed by the directory to the file with GLM estimates for that session. List files (*.list) are similar to conc files in that they list the files that are related to a single analysis. Whereas conc files list only one type of image files that are to be concatenated, list files enumerate different types of files necessary for a specific analysis grouped by sessions (or subjects). To ease generation of .list files, a create_list QuNex command is available. The command can be called with a set of parameters that allow flexible generation of .list files for a specific set of sessions and the desired set of files
 
 
 # -- Add to path # To run this commands, you do not need to be on a day/week node because you are using the scheduler
@@ -92,15 +128,15 @@ export INPUT_BATCH_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_bat
 # -- Mapping file  
 # -- This required special attention to ensure that the correct T1w file is referenced from the sessions.txt 
 # -- This file needs to be added after create_study is executed and after the study_name variable is used in QuNex to generate the folder structure using create_study
-export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_2D4F1A3FTASK_rerun.txt"
+export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_CF4DF134TASKrerun.txt"
 
 # -- Sessions to run
 #export SESSIONS="0CD703D8MOV, 2D4F1A3FMOV, 322873DBMOV, 4CC349CEMOV, 4F240048MOV, 6318F835MOV, 74A071C7MOV, 79D18573MOV, 7DCC3558MOV, 7E280E50MOV, 8FE71FB4MOV, 909B4DFCMOV, 911334BCMOV, A1D54FA7MOV, A5132BBBMOV, CF4DF134MOV, D42AAB7FMOV, E0AB0EE6MOV, fNIRS001MOV"
 #export SESSIONS="2D4F1A3FTASK, 322873DBTASK, 4CC349CETASK, 4F240048TASK, 6318F835TASK, 74A071C7TASK, 79D18573TASK, 7DCC3558TASK, 7E280E50TASK, 8FE71FB4TASK, 909B4DFCTASK, 911334BCTASK, 9ACD9827TASK, A5132BBBTASK, CF4DF134TASK, D42AAB7FTASK, E0AB0EE6TASK"
-export SESSIONS="2D4F1A3FTASK"
-#2D4F1A3FTASK -- 
+export SESSIONS="2D4F1A3FTASK, 4F240048TASK, CF4DF134TASK, 0CD703D8MOV, 2D4F1A3FMOV"
+#2D4F1A3FTASK -- mapped correctly, up to create batch 
 #4F240048TASK -- mapped correctly, up to create batch 
-#CF4DF134TASK -- mapped correctly, fmri volume done
+#CF4DF134TASK -- mapped correctly, fmri surface done
 #0CD703D8MOV -- mapped correctly, up to create batch 
 #2D4F1A3FMOV -- mapped correctly, up to create batch 
 
@@ -122,7 +158,7 @@ export RUNTURNKEY_TYPE="local"
 
 #export RUNTURNKEY_STEPS="create_study"   # This is the first run_turnkey step that needs to be executed prior to continuing. After this step is done, the XNAT raw data needs to be populated and the mapping file and the batch file need to be prepared prior to continuing with map_raw_data
 
-export RUNTURNKEY_STEPS="create_session_info" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
+export RUNTURNKEY_STEPS="hcp_post_freesurfer" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
 
 
 # -- Note to self: This step can follow a run_turnkey command that uses create_study, either directly from the command line (see top of code) or through the contained via the scheduler flag. 
@@ -147,8 +183,7 @@ qunex_container run_turnkey \
   --overwrite="yes" \
   --turnkeysteps="${RUNTURNKEY_STEPS}" \
   --parsessions="1" \
-  --scheduler="SLURM,time=8:00:00,ntasks=1,cpus-per-task=1,mem-per-cpu=8000,partition=day"
-  #--scheduler="SLURM,time=23:59:00,ntasks=1,cpus-per-task=1,mem-per-cpu=8000,partition=day"
+  --scheduler="SLURM,time=23:59:00,ntasks=1,cpus-per-task=1,mem-per-cpu=8000,partition=day"
 
 
   
