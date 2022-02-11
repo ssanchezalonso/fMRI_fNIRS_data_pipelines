@@ -90,35 +90,39 @@ general_find_peaks  # Identify cluster peaks and get their information
 
 # -- LIST FILES:A .list file should contain information on the session id for each session included in the analysis, followed by the directory to the file with GLM estimates for that session. List files (*.list) are similar to conc files in that they list the files that are related to a single analysis. Whereas conc files list only one type of image files that are to be concatenated, list files enumerate different types of files necessary for a specific analysis grouped by sessions (or subjects). To ease generation of .list files, a create_list QuNex command is available. The command can be called with a set of parameters that allow flexible generation of .list files for a specific set of sessions and the desired set of files
 
-
+# -- The following commands (commented out), only need to be run once to make the file executable
 # -- Add to path # To run this commands, you do not need to be on a day/week node because you are using the scheduler
-PATH=${HOME}/qunex:${PATH}
+# PATH=${HOME}/qunex:${PATH}
 
 # -- Make executable
-chmod a+x ${HOME}/qunex/qunex_container  #  /gpfs/loomis/project/aslin/ss2569/Studies
-
-# -- Set the name of the study
-export STUDY_NAME="fMRI_fNIRS_rerun" 
-
-# -- Set your working directory
-export WORK_DIR="${HOME}/project/Studies"
+# chmod a+x ${HOME}/qunex/qunex_container  #  /gpfs/loomis/project/aslin/ss2569/Studies
 
 # -- For Singularity define an absolute path to the image
-export QUNEX_CONTAINER=${HOME}/software/Singularity/qunex_suite-0.90.10.sif
+# export QUNEX_CONTAINER=${HOME}/software/Singularity/qunex_suite-0.90.10.sif
 
-# -- Location of previously prepared data
-export RAW_DATA="${WORK_DIR}/${STUDY_NAME}/sessions/inbox/MR"
 
 # -- After running create_study, make sure that the following curl calls are executed to populate the raw data folder: 
 # Transferring data from XNAT
 # tmux
 # ssh transfer
-# cd /home/ss2569/project/Studies/fMRI_fNIRS_rerun/sessions/inbox/MR
+# cd /home/ss2569/project/Studies/fMRI_fNIRS_rerun2/sessions/inbox/MR
 # curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01521/scans/ALL/files\?format=zip --output CF4DF134TASK.zip
 # curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01974/scans/ALL/files\?format=zip --output 2D4F1A3FTASK.zip
 # curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02020/scans/ALL/files\?format=zip --output 0CD703D8MOV.zip
 # curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01843/scans/ALL/files\?format=zip --output 2D4F1A3FMOV.zip
 # curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01791/scans/ALL/files\?format=zip --output 4F240048TASK.zip
+
+
+# -- Set the name of the study
+ export STUDY_NAME="fMRI_fNIRS_rerun" 
+
+
+# -- Set your working directory
+ export WORK_DIR="${HOME}/project/Studies"
+ 
+ 
+# -- Location of previously prepared data
+export RAW_DATA="${WORK_DIR}/${STUDY_NAME}/sessions/inbox/MR"
 
 
 # -- Batch parameters file         
@@ -128,12 +132,14 @@ export INPUT_BATCH_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_bat
 # -- Mapping file  
 # -- This required special attention to ensure that the correct T1w file is referenced from the sessions.txt 
 # -- This file needs to be added after create_study is executed and after the study_name variable is used in QuNex to generate the folder structure using create_study
-export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_CF4DF134TASKrerun.txt"
+export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_CF4DF134TASK_rerun.txt"
 
 # -- Sessions to run
 #export SESSIONS="0CD703D8MOV, 2D4F1A3FMOV, 322873DBMOV, 4CC349CEMOV, 4F240048MOV, 6318F835MOV, 74A071C7MOV, 79D18573MOV, 7DCC3558MOV, 7E280E50MOV, 8FE71FB4MOV, 909B4DFCMOV, 911334BCMOV, A1D54FA7MOV, A5132BBBMOV, CF4DF134MOV, D42AAB7FMOV, E0AB0EE6MOV, fNIRS001MOV"
 #export SESSIONS="2D4F1A3FTASK, 322873DBTASK, 4CC349CETASK, 4F240048TASK, 6318F835TASK, 74A071C7TASK, 79D18573TASK, 7DCC3558TASK, 7E280E50TASK, 8FE71FB4TASK, 909B4DFCTASK, 911334BCTASK, 9ACD9827TASK, A5132BBBTASK, CF4DF134TASK, D42AAB7FTASK, E0AB0EE6TASK"
 export SESSIONS="2D4F1A3FTASK, 4F240048TASK, CF4DF134TASK, 0CD703D8MOV, 2D4F1A3FMOV"
+
+
 #2D4F1A3FTASK -- mapped correctly, up to create batch 
 #4F240048TASK -- mapped correctly, up to create batch 
 #CF4DF134TASK -- mapped correctly, fmri surface done
@@ -158,7 +164,7 @@ export RUNTURNKEY_TYPE="local"
 
 #export RUNTURNKEY_STEPS="create_study"   # This is the first run_turnkey step that needs to be executed prior to continuing. After this step is done, the XNAT raw data needs to be populated and the mapping file and the batch file need to be prepared prior to continuing with map_raw_data
 
-export RUNTURNKEY_STEPS="hcp_post_freesurfer" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
+export RUNTURNKEY_STEPS="hcp_fmri_volume" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
 
 
 # -- Note to self: This step can follow a run_turnkey command that uses create_study, either directly from the command line (see top of code) or through the contained via the scheduler flag. 
