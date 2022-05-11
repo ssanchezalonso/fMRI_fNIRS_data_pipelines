@@ -28,7 +28,7 @@ squeue -u ss2569
 # ----------- QUNEX COMMANDS ----------
 # ------------------------------------
 
-# -- Steps to set up QuNex environment the first time you use it
+# -- Steps to set up QuNex environment the FIRST TIME you use it
 # -- Go to your HOME FOLDER
 cd $HOME
 
@@ -82,7 +82,7 @@ general_find_peaks  # Identify cluster peaks and get their information
 
 
 
-# -- MAPPING FILE: Note that the mapping files will have to be creating for each subject individually if they name of the runs in XNAT is not the same across participants. Be very careful when entering the input mapping file to make sure you are using the correct mapping file. the command create_session_info will use the information in the file session.txt and from there the mapping file will be created for each subject. The session txt file is created when running the import_dicom function 
+# -- MAPPING FILE: Note that the mapping files will have to be creating for each subject individually if the name of the runs in XNAT is not the same across participants. Be very careful when entering the input mapping file to make sure you are using the correct mapping file. the command create_session_info will use the information in the file session.txt and from there the mapping file will be created for each subject. The session txt file is created when running the import_dicom function 
 
 # -- BATCH FILE: A new batch file is created by default when running the function create_batch. Some parameters will have to be set manually before running the pipelines. For example, if there is no Sbref available, this will have to be specified in the batch file. 
 
@@ -102,10 +102,10 @@ general_find_peaks  # Identify cluster peaks and get their information
 
 
 # -- After running create_study, make sure that the following curl calls are executed to populate the raw data folder: 
-# Transferring data from XNAT
+# Transferring data from XNAT: On XNAT, add the MR Sessions tab. Edit columns such that you have the following columns: MR ID, Date, Subject, Session (i.e., Subject Accession Number). Use several tmux windows to speed up the process
 # tmux
 # ssh transfer
-# cd /home/ss2569/project/Studies/fMRI_fNIRS_rerun2/sessions/inbox/MR
+# cd /home/ss2569/project/Studies/fMRI_fNIRS/sessions/inbox/MR
 # curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01521/scans/ALL/files\?format=zip --output CF4DF134TASK.zip
 # curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01974/scans/ALL/files\?format=zip --output 2D4F1A3FTASK.zip
 # curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02020/scans/ALL/files\?format=zip --output 0CD703D8MOV.zip
@@ -132,19 +132,20 @@ export INPUT_BATCH_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_bat
 # -- Mapping file  
 # -- This required special attention to ensure that the correct T1w file is referenced from the sessions.txt 
 # -- This file needs to be added after create_study is executed and after the study_name variable is used in QuNex to generate the folder structure using create_study
-export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_CF4DF134TASK_rerun.txt"
+#export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_2D4F1A3FTASK_rerun.txt"
 
 # -- Sessions to run
 #export SESSIONS="0CD703D8MOV, 2D4F1A3FMOV, 322873DBMOV, 4CC349CEMOV, 4F240048MOV, 6318F835MOV, 74A071C7MOV, 79D18573MOV, 7DCC3558MOV, 7E280E50MOV, 8FE71FB4MOV, 909B4DFCMOV, 911334BCMOV, A1D54FA7MOV, A5132BBBMOV, CF4DF134MOV, D42AAB7FMOV, E0AB0EE6MOV, fNIRS001MOV"
 #export SESSIONS="2D4F1A3FTASK, 322873DBTASK, 4CC349CETASK, 4F240048TASK, 6318F835TASK, 74A071C7TASK, 79D18573TASK, 7DCC3558TASK, 7E280E50TASK, 8FE71FB4TASK, 909B4DFCTASK, 911334BCTASK, 9ACD9827TASK, A5132BBBTASK, CF4DF134TASK, D42AAB7FTASK, E0AB0EE6TASK"
 export SESSIONS="2D4F1A3FTASK, 4F240048TASK, CF4DF134TASK, 0CD703D8MOV, 2D4F1A3FMOV"
+#export SESSIONS="2D4F1A3FTASK"
 
 
-#2D4F1A3FTASK -- mapped correctly, up to create batch 
-#4F240048TASK -- mapped correctly, up to create batch 
-#CF4DF134TASK -- mapped correctly, fmri surface done
-#0CD703D8MOV -- mapped correctly, up to create batch 
-#2D4F1A3FMOV -- mapped correctly, up to create batch 
+#2D4F1A3FTASK --
+#4F240048TASK -- 
+#CF4DF134TASK --
+#0CD703D8MOV -- 
+#2D4F1A3FMOV -- 
 
 # -- You will run everything locally
 
@@ -164,7 +165,7 @@ export RUNTURNKEY_TYPE="local"
 
 #export RUNTURNKEY_STEPS="create_study"   # This is the first run_turnkey step that needs to be executed prior to continuing. After this step is done, the XNAT raw data needs to be populated and the mapping file and the batch file need to be prepared prior to continuing with map_raw_data
 
-export RUNTURNKEY_STEPS="hcp_fmri_surface" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
+export RUNTURNKEY_STEPS="hcp_post_freesurfer" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
 
 
 # -- Note to self: This step can follow a run_turnkey command that uses create_study, either directly from the command line (see top of code) or through the contained via the scheduler flag. 
@@ -222,10 +223,6 @@ qunex_container run_turnkey \
   #--scheduler="SLURM,time=23:59:00,ntasks=1,cpus-per-task=1,mem-per-cpu=8000,partition=day"
   --scheduler="SLURM,time=6:00:00,ntasks=1,cpus-per-task=1,mem-per-cpu=8000,partition=day"
 
-  
-# subjects submitted: 4CC349CETASK 
-4F240048TASK 0CD703D8MOV 
-  
   
 # Print same file name across several folders:
 ls -ltr */session.txt | grep "session_hcp.txt" >> test2.txt
@@ -312,47 +309,102 @@ done
 # Transferring data from XNAT
 tmux
 ssh transfer
+cd /home/ss2569/project/Studies/fMRI_fNIRS/sessions/inbox/MR
 
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02471/scans/ALL/files\?format=zip --output 09D5A7DETASK.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02020/scans/ALL/files\?format=zip --output 0CD703D8MOV.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02225/scans/ALL/files\?format=zip --output 0CD703D8TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02104/scans/ALL/files\?format=zip --output 2A780BC0TASK.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01843/scans/ALL/files\?format=zip --output 2D4F1A3FMOV.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01865/scans/ALL/files\?format=zip --output 322873DBMOV.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01792/scans/ALL/files\?format=zip --output 4CC349CEMOV.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01584/scans/ALL/files\?format=zip --output 4F240048MOV.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02073/scans/ALL/files\?format=zip --output 6318F835MOV.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01973/scans/ALL/files\?format=zip --output 74A071C7MOV.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01772/scans/ALL/files\?format=zip --output 79D18573MOV.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01805/scans/ALL/files\?format=zip --output 7DCC3558MOV.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01752/scans/ALL/files\?format=zip --output 7E280E50MOV.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01873/scans/ALL/files\?format=zip --output 8FE71FB4MOV.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01832/scans/ALL/files\?format=zip --output 909B4DFCMOV.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01835/scans/ALL/files\?format=zip --output 911334BCMOV.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01763/scans/ALL/files\?format=zip --output A1D54FA7MOV.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01830/scans/ALL/files\?format=zip --output A5132BBBMOV.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01588/scans/ALL/files\?format=zip --output CF4DF134MOV.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02039/scans/ALL/files\?format=zip --output D42AAB7FMOV.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01527/scans/ALL/files\?format=zip --output E0AB0EE6MOV.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01463/scans/ALL/files\?format=zip --output fNIRS001MOV.zip
-
-
-
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01974/scans/ALL/files\?format=zip --output 2D4F1A3FTASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01865/scans/ALL/files\?format=zip --output 322873DBMOV.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01866/scans/ALL/files\?format=zip --output 322873DBTASK.zip
+
+
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02647/scans/ALL/files\?format=zip --output 3FE06F21MOV.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02492/scans/ALL/files\?format=zip --output 3FE06F21TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02475/scans/ALL/files\?format=zip --output 464A8A6AMOV.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02367/scans/ALL/files\?format=zip --output 464A8A6ATASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01792/scans/ALL/files\?format=zip --output 4CC349CEMOV.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01602/scans/ALL/files\?format=zip --output 4CC349CETASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01584/scans/ALL/files\?format=zip --output 4F240048MOV.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01791/scans/ALL/files\?format=zip --output 4F240048TASK.zip
+
+
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02325/scans/ALL/files\?format=zip --output 517B0FF4MOV.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02438/scans/ALL/files\?format=zip --output 517B0FF4TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02073/scans/ALL/files\?format=zip --output 6318F835MOV.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02085/scans/ALL/files\?format=zip --output 6318F835TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02173/scans/ALL/files\?format=zip --output 66885593MOV.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02126/scans/ALL/files\?format=zip --output 66885593TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02673/scans/ALL/files\?format=zip --output 66C84E7DMOV.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02788/scans/ALL/files\?format=zip --output 66C84E7DTASK.zip
+
+
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02412/scans/ALL/files\?format=zip --output 69A93047MOV.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02433/scans/ALL/files\?format=zip --output 69A93047TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01973/scans/ALL/files\?format=zip --output 74A071C7MOV.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01934/scans/ALL/files\?format=zip --output 74A071C7TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02195/scans/ALL/files\?format=zip --output 77272AFAMOV.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02112/scans/ALL/files\?format=zip --output 77272AFATASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01772/scans/ALL/files\?format=zip --output 79D18573MOV.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01604/scans/ALL/files\?format=zip --output 79D18573TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02332/scans/ALL/files\?format=zip --output 79E1C3DCMOV.zip
+
+
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01805/scans/ALL/files\?format=zip --output 7DCC3558MOV.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01610/scans/ALL/files\?format=zip --output 7DCC3558TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01752/scans/ALL/files\?format=zip --output 7E280E50MOV.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01840/scans/ALL/files\?format=zip --output 7E280E50TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02336/scans/ALL/files\?format=zip --output 88452458MOV.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02220/scans/ALL/files\?format=zip --output 88452458TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01873/scans/ALL/files\?format=zip --output 8FE71FB4MOV.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01850/scans/ALL/files\?format=zip --output 8FE71FB4TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01832/scans/ALL/files\?format=zip --output 909B4DFCMOV.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01618/scans/ALL/files\?format=zip --output 909B4DFCTASK.zip
+
+
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01835/scans/ALL/files\?format=zip --output 911334BCMOV.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01744/scans/ALL/files\?format=zip --output 911334BCTASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02387/scans/ALL/files\?format=zip --output 9343ED99MOV.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02419/scans/ALL/files\?format=zip --output 9343ED99TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02170/scans/ALL/files\?format=zip --output 9ACD9827MOV.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01797/scans/ALL/files\?format=zip --output 9ACD9827TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02286/scans/ALL/files\?format=zip --output 9C60314AMOV.zip
+
+
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02522/scans/ALL/files\?format=zip --output 9C60314ATASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02874/scans/ALL/files\?format=zip --output 9F9FEE9DMOV.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02694/scans/ALL/files\?format=zip --output 9F9FEE9DTASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01763/scans/ALL/files\?format=zip --output A1D54FA7MOV.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02004/scans/ALL/files\?format=zip --output A1D54FA7TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01830/scans/ALL/files\?format=zip --output A5132BBBMOV.zip
+
+
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01783/scans/ALL/files\?format=zip --output A5132BBBTASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02879/scans/ALL/files\?format=zip --output A7320F89MOV.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02828/scans/ALL/files\?format=zip --output A7320F89TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02836/scans/ALL/files\?format=zip --output B03B899FMOV.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02783/scans/ALL/files\?format=zip --output B03B899FTASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01588/scans/ALL/files\?format=zip --output CF4DF134MOV.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01521/scans/ALL/files\?format=zip --output CF4DF134TASK.zip
+
+
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02245/scans/ALL/files\?format=zip --output D17FA3E9MOV.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02310/scans/ALL/files\?format=zip --output D17FA3E9TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02039/scans/ALL/files\?format=zip --output D42AAB7FMOV.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02050/scans/ALL/files\?format=zip --output D42AAB7FTASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02227/scans/ALL/files\?format=zip --output DB5C398BMOV.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02257/scans/ALL/files\?format=zip --output DB5C398BTASK.zip
+
+
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02281/scans/ALL/files\?format=zip --output DC485224MOV.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02199/scans/ALL/files\?format=zip --output DC485224TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01527/scans/ALL/files\?format=zip --output E0AB0EE6MOV.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01546/scans/ALL/files\?format=zip --output E0AB0EE6TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02490/scans/ALL/files\?format=zip --output E894F81EMOV.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02372/scans/ALL/files\?format=zip --output E894F81ETASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01706/scans/ALL/files\?format=zip --output fNIRS001MOV.zip
 
 
 
