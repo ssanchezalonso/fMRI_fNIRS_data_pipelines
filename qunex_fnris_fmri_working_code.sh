@@ -18,6 +18,31 @@ ls -ltr | grep "MOV"
 cat */session.txt > sessionconc.txt
 
 
+# Day node
+sshcpuday
+sshcpuweek
+ssh transfer
+
+
+# Git commands:
+git add ./*; git commit -m "added hbnasd working code"; git push 
+
+
+# Help command on QuNex
+qx <command name>
+qx import_dicom >> import_dicom.txt
+
+#To access QuNex on the shell and run commands interactively
+sshcpuday
+qrun
+    
+# To check partitions in use
+squeue -u ss2569
+
+# if you need to delete log files
+rm -r *.log
+    
+
 
 # ------------------------------------
 # ----------- QUNEX COMMANDS ----------
@@ -98,92 +123,105 @@ general_find_peaks  # Identify cluster peaks and get their information
 
 # -- After running create_study, make sure that the following curl calls are executed to populate the raw data folder: 
 # -- Note that you need to obtain the accession numbers from XNAT. To do this, go to Browse --> Data --> MR Sessions. From there, edit the columns and download the csv file
+# -- Add columns the following columns: MR ID, Date, Subject, Session (i.e., Subject Accession Number). Use several tmux windows to speed up the process
 tmux
 ssh transfer
 cd /home/ss2569/project/Studies/fMRI_fNIRS/sessions/inbox/MR
 
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02020/scans/ALL/files\?format=zip --output 0CD703D8MOV.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01843/scans/ALL/files\?format=zip --output 2D4F1A3FMOV.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01865/scans/ALL/files\?format=zip --output 322873DBMOV.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01792/scans/ALL/files\?format=zip --output 4CC349CEMOV.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01584/scans/ALL/files\?format=zip --output 4F240048MOV.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02073/scans/ALL/files\?format=zip --output 6318F835MOV.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01973/scans/ALL/files\?format=zip --output 74A071C7MOV.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01772/scans/ALL/files\?format=zip --output 79D18573MOV.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01805/scans/ALL/files\?format=zip --output 7DCC3558MOV.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01752/scans/ALL/files\?format=zip --output 7E280E50MOV.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01873/scans/ALL/files\?format=zip --output 8FE71FB4MOV.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01832/scans/ALL/files\?format=zip --output 909B4DFCMOV.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01835/scans/ALL/files\?format=zip --output 911334BCMOV.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01763/scans/ALL/files\?format=zip --output A1D54FA7MOV.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01830/scans/ALL/files\?format=zip --output A5132BBBMOV.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01588/scans/ALL/files\?format=zip --output CF4DF134MOV.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02039/scans/ALL/files\?format=zip --output D42AAB7FMOV.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01527/scans/ALL/files\?format=zip --output E0AB0EE6MOV.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01463/scans/ALL/files\?format=zip --output fNIRS001MOV.zip
-
-
-
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01974/scans/ALL/files\?format=zip --output 2D4F1A3FTASK.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01866/scans/ALL/files\?format=zip --output 322873DBTASK.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01602/scans/ALL/files\?format=zip --output 4CC349CETASK.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01791/scans/ALL/files\?format=zip --output 4F240048TASK.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02085/scans/ALL/files\?format=zip --output 6318F835TASK.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01934/scans/ALL/files\?format=zip --output 74A071C7TASK.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01604/scans/ALL/files\?format=zip --output 79D18573TASK.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01610/scans/ALL/files\?format=zip --output 7DCC3558TASK.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01840/scans/ALL/files\?format=zip --output 7E280E50TASK.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01850/scans/ALL/files\?format=zip --output 8FE71FB4TASK.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01618/scans/ALL/files\?format=zip --output 909B4DFCTASK.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01744/scans/ALL/files\?format=zip --output 911334BCTASK.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01797/scans/ALL/files\?format=zip --output 9ACD9827TASK.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02004/scans/ALL/files\?format=zip --output A1D54FA7TASK.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01783/scans/ALL/files\?format=zip --output A5132BBBTASK.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01521/scans/ALL/files\?format=zip --output CF4DF134TASK.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02050/scans/ALL/files\?format=zip --output D42AAB7FTASK.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01546/scans/ALL/files\?format=zip --output E0AB0EE6TASK.zip
-
-
-
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02471/scans/ALL/files\?format=zip --output 09D5A7DETASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02020/scans/ALL/files\?format=zip --output 0CD703D8MOV.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02225/scans/ALL/files\?format=zip --output 0CD703D8TASK.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02104/scans/ALL/files\?format=zip --output 2A780BC0TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01843/scans/ALL/files\?format=zip --output 2D4F1A3FMOV.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01974/scans/ALL/files\?format=zip --output 2D4F1A3FTASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01865/scans/ALL/files\?format=zip --output 322873DBMOV.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01866/scans/ALL/files\?format=zip --output 322873DBTASK.zip
+
+
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02647/scans/ALL/files\?format=zip --output 3FE06F21MOV.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02492/scans/ALL/files\?format=zip --output 3FE06F21TASK.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02475/scans/ALL/files\?format=zip --output 464A8A6AMOV.zip
-
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02367/scans/ALL/files\?format=zip --output 464A8A6ATASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01792/scans/ALL/files\?format=zip --output 4CC349CEMOV.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01602/scans/ALL/files\?format=zip --output 4CC349CETASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01584/scans/ALL/files\?format=zip --output 4F240048MOV.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01791/scans/ALL/files\?format=zip --output 4F240048TASK.zip
+
+
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02325/scans/ALL/files\?format=zip --output 517B0FF4MOV.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02438/scans/ALL/files\?format=zip --output 517B0FF4TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02073/scans/ALL/files\?format=zip --output 6318F835MOV.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02085/scans/ALL/files\?format=zip --output 6318F835TASK.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02173/scans/ALL/files\?format=zip --output 66885593MOV.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02126/scans/ALL/files\?format=zip --output 66885593TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02673/scans/ALL/files\?format=zip --output 66C84E7DMOV.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02788/scans/ALL/files\?format=zip --output 66C84E7DTASK.zip
+
 
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02412/scans/ALL/files\?format=zip --output 69A93047MOV.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02433/scans/ALL/files\?format=zip --output 69A93047TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01973/scans/ALL/files\?format=zip --output 74A071C7MOV.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01934/scans/ALL/files\?format=zip --output 74A071C7TASK.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02195/scans/ALL/files\?format=zip --output 77272AFAMOV.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02112/scans/ALL/files\?format=zip --output 77272AFATASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01772/scans/ALL/files\?format=zip --output 79D18573MOV.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01604/scans/ALL/files\?format=zip --output 79D18573TASK.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02332/scans/ALL/files\?format=zip --output 79E1C3DCMOV.zip
 
+
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01805/scans/ALL/files\?format=zip --output 7DCC3558MOV.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01610/scans/ALL/files\?format=zip --output 7DCC3558TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01752/scans/ALL/files\?format=zip --output 7E280E50MOV.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01840/scans/ALL/files\?format=zip --output 7E280E50TASK.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02336/scans/ALL/files\?format=zip --output 88452458MOV.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02220/scans/ALL/files\?format=zip --output 88452458TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01873/scans/ALL/files\?format=zip --output 8FE71FB4MOV.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01850/scans/ALL/files\?format=zip --output 8FE71FB4TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01832/scans/ALL/files\?format=zip --output 909B4DFCMOV.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01618/scans/ALL/files\?format=zip --output 909B4DFCTASK.zip
+
+
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01835/scans/ALL/files\?format=zip --output 911334BCMOV.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01744/scans/ALL/files\?format=zip --output 911334BCTASK.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02387/scans/ALL/files\?format=zip --output 9343ED99MOV.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02419/scans/ALL/files\?format=zip --output 9343ED99TASK.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02170/scans/ALL/files\?format=zip --output 9ACD9827MOV.zip
-
-
-
-
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01797/scans/ALL/files\?format=zip --output 9ACD9827TASK.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02286/scans/ALL/files\?format=zip --output 9C60314AMOV.zip
+
+
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02522/scans/ALL/files\?format=zip --output 9C60314ATASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02874/scans/ALL/files\?format=zip --output 9F9FEE9DMOV.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02694/scans/ALL/files\?format=zip --output 9F9FEE9DTASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01763/scans/ALL/files\?format=zip --output A1D54FA7MOV.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02004/scans/ALL/files\?format=zip --output A1D54FA7TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01830/scans/ALL/files\?format=zip --output A5132BBBMOV.zip
+
+
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01783/scans/ALL/files\?format=zip --output A5132BBBTASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02879/scans/ALL/files\?format=zip --output A7320F89MOV.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02828/scans/ALL/files\?format=zip --output A7320F89TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02836/scans/ALL/files\?format=zip --output B03B899FMOV.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02783/scans/ALL/files\?format=zip --output B03B899FTASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01588/scans/ALL/files\?format=zip --output CF4DF134MOV.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01521/scans/ALL/files\?format=zip --output CF4DF134TASK.zip
+
+
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02245/scans/ALL/files\?format=zip --output D17FA3E9MOV.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02310/scans/ALL/files\?format=zip --output D17FA3E9TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02039/scans/ALL/files\?format=zip --output D42AAB7FMOV.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02050/scans/ALL/files\?format=zip --output D42AAB7FTASK.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02227/scans/ALL/files\?format=zip --output DB5C398BMOV.zip
-
-
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02257/scans/ALL/files\?format=zip --output DB5C398BTASK.zip
+
+
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02281/scans/ALL/files\?format=zip --output DC485224MOV.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02199/scans/ALL/files\?format=zip --output DC485224TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01527/scans/ALL/files\?format=zip --output E0AB0EE6MOV.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01546/scans/ALL/files\?format=zip --output E0AB0EE6TASK.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02490/scans/ALL/files\?format=zip --output E894F81EMOV.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02372/scans/ALL/files\?format=zip --output E894F81ETASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01463/scans/ALL/files\?format=zip --output fNIRS001MOV.zip
 
 
 
@@ -222,10 +260,10 @@ ABCD_T2w_SPC_vNav
 awk '/subject/ {print}' sessionconcMOV_formatted.txt
 
 # Create multiple files with the same content and different names
-#Sessions=('0CD703D8MOV' '2D4F1A3FMOV' '322873DBMOV' '4CC349CEMOV' '4F240048MOV' '6318F835MOV' '74A071C7MOV' '79D18573MOV' '7DCC3558MOV' '7E280E50MOV' '8FE71FB4MOV' '909B4DFCMOV' '911334BCMOV' 'A1D54FA7MOV' 'A5132BBBMOV' 'CF4DF134MOV' 'D42AAB7FMOV' 'E0AB0EE6MOV' 'fNIRS001MOV') # Items to copy
-#MappingFile='fMRI_fNIRS_mapping_templateMOV.txt'  # Copy from this file
+Sessions=('0CD703D8MOV' '2D4F1A3FMOV' '322873DBMOV' '3FE06F21MOV' '464A8A6AMOV' '4CC349CEMOV' '4F240048MOV' '517B0FF4MOV' '6318F835MOV' '66885593MOV' '66C84E7DMOV' '69A93047MOV' '74A071C7MOV' '77272AFAMOV' '79D18573MOV' '79E1C3DCMOV' '7DCC3558MOV' '7E280E50MOV' '88452458MOV' '8FE71FB4MOV' '909B4DFCMOV' '911334BCMOV' '9343ED99MOV' '9ACD9827MOV' '9C60314AMOV' '9F9FEE9DMOV' 'A1D54FA7MOV' 'A5132BBBMOV' 'A7320F89MOV' 'B03B899FMOV' 'CF4DF134MOV' 'D17FA3E9MOV' 'D42AAB7FMOV' 'DB5C398BMOV' 'DC485224MOV' 'E0AB0EE6MOV' 'E894F81EMOV' 'fNIRS001MOV') # Items to copy
+MappingFile='fMRI_fNIRS_mapping_templateMOV.txt'  # Copy from this file
 
-Sessions=('2D4F1A3FTASK' '322873DBTASK' '4CC349CETASK' '4F240048TASK' '6318F835TASK' '74A071C7TASK' '79D18573TASK' '7DCC3558TASK' '7E280E50TASK' '8FE71FB4TASK' '909B4DFCTASK' '911334BCTASK' '9ACD9827TASK' 'A5132BBBTASK' 'CF4DF134TASK' 'D42AAB7FTASK' 'E0AB0EE6TASK') # Items to copy
+Sessions=('09D5A7DETASK' '0CD703D8TASK' '2A780BC0TASK' '2D4F1A3FTASK' '322873DBTASK' '3FE06F21TASK' '464A8A6ATASK' '4CC349CETASK' '4F240048TASK' '517B0FF4TASK' '6318F835TASK' '66885593TASK' '66C84E7DTASK' '69A93047TASK' '74A071C7TASK' '77272AFATASK' '79D18573TASK' '7DCC3558TASK' '7E280E50TASK' '88452458TASK' '8FE71FB4TASK' '909B4DFCTASK' '911334BCTASK' '9343ED99TASK' '9ACD9827TASK' '9C60314ATASK' '9F9FEE9DTASK' 'A5132BBBTASK' 'A7320F89TASK' 'B03B899FTASK' 'CF4DF134TASK' 'D17FA3E9TASK' 'D42AAB7FTASK' 'DB5C398BTASK' 'DC485224TASK' 'E0AB0EE6TASK' 'E894F81ETASK') # Items to copy
 MappingFile='fMRI_fNIRS_mapping_templateTASK.txt'  # Copy from this file
 
 for x in "${Sessions[@]}"; do 
@@ -261,33 +299,20 @@ done
 
 
 
-#-- Transferring data from XNAT
-
-
 # --------------------------------------------
 # ------------- HCP PIPELINES ----------------
 # --------------------------------------------
-
-# -- Add to path
-PATH=${HOME}/qunex:${PATH}
-
-# -- Make executable
-chmod a+x ${HOME}/qunex/qunex_container
-
 # -- Set the name of the study
 export STUDY_NAME="fMRI_fNIRS" 
 
+
 # -- Set your working directory
-export WORK_DIR="${HOME}/project/Studies"
-
-# -- For Singularity define an absolute path to the image
-export QUNEX_CONTAINER=${HOME}/software/Singularity/qunex_suite-0.90.10.sif
-
-# -- Set the Site folder for accessing raw data
-export SITE="Site-CBIC"
-
+ export WORK_DIR="${HOME}/project/Studies"
+ 
+ 
 # -- Location of previously prepared data
-export RAW_DATA="${WORK_DIR}/${STUDY_NAME}/HBN/DataDrop/${SITE}"
+export RAW_DATA="${WORK_DIR}/${STUDY_NAME}/sessions/inbox/MR"
+
 
 # -- Batch parameters file         
 # -- This file needs to be added after create_study is executed and after the study_name variable is used in QuNex to generate the folder structure using create_study 
@@ -296,14 +321,168 @@ export INPUT_BATCH_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_bat
 # -- Mapping file  
 # -- This required special attention to ensure that the correct T1w file is referenced from the sessions.txt 
 # -- This file needs to be added after create_study is executed and after the study_name variable is used in QuNex to generate the folder structure using create_study
-export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_2D4F1A3FTASK.txt"
+#export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_2D4F1A3FTASK.txt"
+
+
+export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_09D5A7DETASK.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_0CD703D8MOV.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_0CD703D8TASK.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_2A780BC0TASK.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_2D4F1A3FMOV.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_2D4F1A3FTASK.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_322873DBMOV.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_322873DBTASK.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_3FE06F21MOV.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_3FE06F21TASK.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_464A8A6AMOV.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_464A8A6ATASK.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_4CC349CEMOV.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_4CC349CETASK.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_4F240048MOV.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_4F240048TASK.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_517B0FF4MOV.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_517B0FF4TASK.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_6318F835MOV.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_6318F835TASK.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_66885593MOV.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_66885593TASK.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_66C84E7DMOV.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_66C84E7DTASK.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_69A93047MOV.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_69A93047TASK.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_74A071C7MOV.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_74A071C7TASK.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_77272AFAMOV.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_77272AFATASK.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_79D18573MOV.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_79D18573TASK.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_79E1C3DCMOV.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_7DCC3558MOV.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_7DCC3558TASK.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_7E280E50MOV.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_7E280E50TASK.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_88452458MOV.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_88452458TASK.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_8FE71FB4MOV.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_8FE71FB4TASK.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_909B4DFCMOV.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_909B4DFCTASK.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_911334BCMOV.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_911334BCTASK.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_9343ED99MOV.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_9343ED99TASK.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_9ACD9827MOV.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_9ACD9827TASK.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_9C60314AMOV.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_9C60314ATASK.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_9F9FEE9DMOV.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_9F9FEE9DTASK.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_A1D54FA7MOV.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_A5132BBBMOV.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_A5132BBBTASK.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_A7320F89MOV.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_A7320F89TASK.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_B03B899FMOV.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_B03B899FTASK.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_CF4DF134MOV.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_CF4DF134TASK.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_D17FA3E9MOV.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_D17FA3E9TASK.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_D42AAB7FMOV.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_D42AAB7FTASK.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_DB5C398BMOV.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_DB5C398BTASK.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_DC485224MOV.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_DC485224TASK.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_E0AB0EE6MOV.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_E0AB0EE6TASK.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_E894F81EMOV.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_E894F81ETASK.txt"
+# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_fNIRS001MOV.txt"
 
 # -- Sessions to run
-#export SESSIONS="0CD703D8MOV, 2D4F1A3FMOV, 322873DBMOV, 4CC349CEMOV, 4F240048MOV, 6318F835MOV, 74A071C7MOV, 79D18573MOV, 7DCC3558MOV, 7E280E50MOV, 8FE71FB4MOV, 909B4DFCMOV, 911334BCMOV, A1D54FA7MOV, A5132BBBMOV, CF4DF134MOV, D42AAB7FMOV, E0AB0EE6MOV, fNIRS001MOV"
-#export SESSIONS="2D4F1A3FTASK, 322873DBTASK, 4CC349CETASK, 4F240048TASK, 6318F835TASK, 74A071C7TASK, 79D18573TASK, 7DCC3558TASK, 7E280E50TASK, 8FE71FB4TASK, 909B4DFCTASK, 911334BCTASK, 9ACD9827TASK, A5132BBBTASK, CF4DF134TASK, D42AAB7FTASK, E0AB0EE6TASK"
-export SESSIONS="310884SSA"
-# -- You will run everything locally
+#export SESSIONS="09D5A7DETASK, 0CD703D8MOV, 0CD703D8TASK, 2A780BC0TASK, 2D4F1A3FMOV, 2D4F1A3FTASK, 322873DBMOV, 322873DBTASK, 3FE06F21MOV, 3FE06F21TASK, 464A8A6AMOV, 464A8A6ATASK, 4CC349CEMOV, 4CC349CETASK, 4F240048MOV, 4F240048TASK, 517B0FF4MOV, 517B0FF4TASK, 6318F835MOV, 6318F835TASK, 66885593MOV, 66885593TASK, 66C84E7DMOV, 66C84E7DTASK, 69A93047MOV, 69A93047TASK, 74A071C7MOV, 74A071C7TASK, 77272AFAMOV, 77272AFATASK, 79D18573MOV, 79D18573TASK, 79E1C3DCMOV, 7DCC3558MOV, 7DCC3558TASK, 7E280E50MOV, 7E280E50TASK, 88452458MOV, 88452458TASK, 8FE71FB4MOV, 8FE71FB4TASK, 909B4DFCMOV, 909B4DFCTASK, 911334BCMOV, 911334BCTASK, 9343ED99MOV, 9343ED99TASK, 9ACD9827MOV, 9ACD9827TASK, 9C60314AMOV, 9C60314ATASK, 9F9FEE9DMOV, 9F9FEE9DTASK, A1D54FA7MOV, A5132BBBMOV, A5132BBBTASK, A7320F89MOV, A7320F89TASK, B03B899FMOV, B03B899FTASK, CF4DF134MOV, CF4DF134TASK, D17FA3E9MOV, D17FA3E9TASK, D42AAB7FMOV, D42AAB7FTASK, DB5C398BMOV, DB5C398BTASK, DC485224MOV, DC485224TASK, E0AB0EE6MOV, E0AB0EE6TASK, E894F81EMOV, E894F81ETASK, fNIRS001MOV"
 
+export SESSIONS="2D4F1A3FTASK"
+export SESSIONS="0CD703D8MOV"
+
+export SESSIONS="09D5A7DETASK"
+# export SESSIONS="0CD703D8MOV"
+# export SESSIONS="0CD703D8TASK"
+# export SESSIONS="2A780BC0TASK"
+# export SESSIONS="2D4F1A3FMOV"
+# export SESSIONS="2D4F1A3FTASK"
+# export SESSIONS="322873DBMOV"
+# export SESSIONS="322873DBTASK"
+# export SESSIONS="3FE06F21MOV"
+# export SESSIONS="3FE06F21TASK"
+# export SESSIONS="464A8A6AMOV"
+# export SESSIONS="464A8A6ATASK"
+# export SESSIONS="4CC349CEMOV"
+# export SESSIONS="4CC349CETASK"
+# export SESSIONS="4F240048MOV"
+# export SESSIONS="4F240048TASK"
+# export SESSIONS="517B0FF4MOV"
+# export SESSIONS="517B0FF4TASK"
+# export SESSIONS="6318F835MOV"
+# export SESSIONS="6318F835TASK"
+# export SESSIONS="66885593MOV"
+# export SESSIONS="66885593TASK"
+# export SESSIONS="66C84E7DMOV"
+# export SESSIONS="66C84E7DTASK"
+# export SESSIONS="69A93047MOV"
+# export SESSIONS="69A93047TASK"
+# export SESSIONS="74A071C7MOV"
+# export SESSIONS="74A071C7TASK"
+# export SESSIONS="77272AFAMOV"
+# export SESSIONS="77272AFATASK"
+# export SESSIONS="79D18573MOV"
+# export SESSIONS="79D18573TASK"
+# export SESSIONS="79E1C3DCMOV"
+# export SESSIONS="7DCC3558MOV"
+# export SESSIONS="7DCC3558TASK"
+# export SESSIONS="7E280E50MOV"
+# export SESSIONS="7E280E50TASK"
+# export SESSIONS="88452458MOV"
+# export SESSIONS="88452458TASK"
+# export SESSIONS="8FE71FB4MOV"
+# export SESSIONS="8FE71FB4TASK"
+# export SESSIONS="909B4DFCMOV"
+# export SESSIONS="909B4DFCTASK"
+# export SESSIONS="911334BCMOV"
+# export SESSIONS="911334BCTASK"
+# export SESSIONS="9343ED99MOV"
+# export SESSIONS="9343ED99TASK"
+# export SESSIONS="9ACD9827MOV"
+# export SESSIONS="9ACD9827TASK"
+# export SESSIONS="9C60314AMOV"
+# export SESSIONS="9C60314ATASK"
+# export SESSIONS="9F9FEE9DMOV"
+# export SESSIONS="9F9FEE9DTASK"
+# export SESSIONS="A1D54FA7MOV"
+# export SESSIONS="A5132BBBMOV"
+# export SESSIONS="A5132BBBTASK"
+# export SESSIONS="A7320F89MOV"
+# export SESSIONS="A7320F89TASK"
+# export SESSIONS="B03B899FMOV"
+# export SESSIONS="B03B899FTASK"
+# export SESSIONS="CF4DF134MOV"
+# export SESSIONS="CF4DF134TASK"
+# export SESSIONS="D17FA3E9MOV"
+# export SESSIONS="D17FA3E9TASK"
+# export SESSIONS="D42AAB7FMOV"
+# export SESSIONS="D42AAB7FTASK"
+# export SESSIONS="DB5C398BMOV"
+# export SESSIONS="DB5C398BTASK"
+# export SESSIONS="DC485224MOV"
+# export SESSIONS="DC485224TASK"
+# export SESSIONS="E0AB0EE6MOV"
+# export SESSIONS="E0AB0EE6TASK"
+# export SESSIONS="E894F81EMOV"
+# export SESSIONS="E894F81ETASK"
+# export SESSIONS="fNIRS001MOV"
+# 
+# -- You will run everything locally
 export RUNTURNKEY_TYPE="local"
 
 # -- List the processing steps (QuNex commands) you want to run
@@ -311,6 +490,23 @@ export RUNTURNKEY_TYPE="local"
 # -- and then executes the whole HCP minimal preprocessing pipeline
 # -- Why does the batch not overwrite?
 #export RUNTURNKEY_STEPS="create_study,map_raw_data,import_dicom,create_session_info,setup_hcp,create_batch,hcp_pre_freesurfer,hcp_freesurfer,hcp_post_freesurfer,hcp_fmri_volume,hcp_fmri_surface"
+                     #"create_study map_raw_data import_dicom create_session_info setup_hcp create_batch export_hcp hcp_pre_freesurfer hcp_freesurfer hcp_post_freesurfer 
+                     #run_qc_t1w run_qc_t2w run_qc_myelin hcp_fmri_volume hcp_fmri_surface run_qc_bold hcpd run_qc_dwi dwi_legacy run_qc_dwi_legacy dwi_eddy_qc run_qc_dwi_eddy 
+                     #dwi_dtifit run_qc_dwi_dtifit dwi_bedpostx_gpu run_qc_dwi_process run_qc_dwi_bedpostx dwi_pre_tractography dwi_parcellate 
+                     #dwi_seed_tractography_dense run_qc_custom map_hcp_data create_bold_brain_masks compute_bold_stats create_stats_report 
+                     #extract_nuisance_signal preprocess_bold preprocess_conc general_plot_bold_timeseries bold_parcellation parcellate_bold 
+                     #compute_bold_fc_seed compute_bold_fc_gbc run_qc_bold_fc 
+
+#export RUNTURNKEY_STEPS="create_study"   # This is the first run_turnkey step that needs to be executed prior to continuing. After this step is done, the XNAT raw data needs to be populated and the mapping file and the batch file need to be prepared prior to continuing with map_raw_data
+z
+export RUNTURNKEY_STEPS="create_session_info, setup_hcp, create_batch" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
+
+# -- Note to self: This step can follow a run_turnkey command that uses create_study, either directly from the command line (see top of code) or through the contained via the scheduler flag. 
+#   --sessions="${SESSIONS}" \  # A list of sessions to manually input and to run locally on the file, which will bypass the batch 
+#   --sessionids="${SESSIONS}" \ # A list of sessions to select from the batch explicitly 
+#   --sessionsfoldername="sessions" \ # flag not presentin run_turnkey because it is a generic qunex command that the entire suite reads irrespective of any one command
+#   --container="${QUNEX_CONTAINER}" \ # flag not present in run_turnkey because it is a generic qunex command that the entire suite reads irrespective of any one command
+
 
 qunex_container run_turnkey \
   --rawdatainput="${RAW_DATA}" \
@@ -319,17 +515,22 @@ qunex_container run_turnkey \
   --workingdir="${WORK_DIR}" \
   --projectname="${STUDY_NAME}" \
   --path="${WORK_DIR}/${STUDY_NAME}" \
-  --sessions="${SESSIONS}" \  # A list of sessions to manually input and to run locally on the file, which will bypass the batch 
-  --sessionids="${SESSIONS}" \ # A list of sessions to select from the batch explicitly 
-  --sessionsfoldername="sessions" \ # flag not presentin run_turnkey because it is a generic qunex command that the entire suite reads irrespective of any one command
+  --sessions="${SESSIONS}" \
+  --sessionids="${SESSIONS}" \
+  --sessionsfoldername="sessions" \
   --turnkeytype="${RUNTURNKEY_TYPE}" \
-  --container="${QUNEX_CONTAINER}" \ # flag not presentin run_turnkey because it is a generic qunex command that the entire suite reads irrespective of any one command
+  --container="${QUNEX_CONTAINER}" \
   --overwrite="yes" \
-  --turnkeysteps="${RUNTURNKEY_STEPS}"\
-  --parsessions="2" 
-  --scheduler="SLURM, time=23:59:00, ntasks=1, nodes=1, mem-per-cpu=15000, partition=day, job-name=fnirs_test"
-  
+  --turnkeysteps="${RUNTURNKEY_STEPS}" \
+  --parsessions="1" \
+  --scheduler="SLURM,time=23:59:00,ntasks=1,cpus-per-task=1,mem-per-cpu=8000,partition=day"
+
+
 # -- Important to execute the following steps in all sessions together in order to create a unified batch file: create_study,map_raw_data,import_dicom,create_session_info,setup_hcp,create_batch
+# -- For each step, check logs on this folder to make sure step run correctly: ${STUDYFOLDER}/processing/logs
+# -- In parallel, it is helpful to look at the QuNex help on the shell qx <command name>
+# -- Run QC on T1w, T2w, BOLD volume and surface: run_qc run_qc_bold hcpd run_qc_dwi dwi_legacy run_qc_dwi_legacy dwi_eddy_qc run_qc_dwi_eddy 
+
 
 
 export RUNTURNKEY_STEPS="run_qc"
@@ -350,111 +551,6 @@ qunex_container run_turnkey \
   --parsessions="2" 
   --sessionsfolder='${WORK_DIR}/${STUDY_NAME}/sessions' \ 
   --modality='T2w' 
-
-
-
-
-
-
-# -- How to submit jobs with SCHEDULERs (remember that access to the container is already set up on bash profile on QuNex environment setup)
-
-# -- Set the name of the study
-export STUDY_NAME="fMRI_fNIRS"
-
-# -- Set your working directory
-export WORK_DIR="/home/ss2569/project/Studies"
-
-# -- Location of previously prepared data
-export RAW_DATA="${WORK_DIR}/${STUDY_NAME}/sessions/inbox/MR"
-
-# -- Batch parameters file          
-export INPUT_BATCH_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_batch.txt"
-
-# -- Mapping file   
-#export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/"
-
-# -- Sessions to run
-#export SESSIONS="4CC349CETASK,4F240048TASK,0CD703D8MOV,2D4F1A3FMOV,322873DBMOV,4CC349CEMOV,4F240048MOV,74A071C7MOV,6318F835MOV,79D18573MOV,7DCC3558MOV,7E280E50MOV,8FE71FB4MOV,909B4DFCMOV,911334BCMOV,A1D54FA7MOV,A5132BBBMOV,D42AAB7FMOV,CF4DF134MOV,E0AB0EE6MOV,fNIRS001MOV,2D4F1A3FTASK,322873DBTASK,74A071C7TASK,6318F835TASK,79D18573TASK,7DCC3558TASK,7E280E50TASK,909B4DFCTASK,8FE71FB4TASK,911334BCTASK,9ACD9827TASK,A5132BBBTASK,D42AAB7FTASK,CF4DF134TASK,E0AB0EE6TASK"
-#export SESSIONS="0CD703D8MOV, 2D4F1A3FMOV, 2D4F1A3FTASK, 322873DBMOV, 322873DBTASK, 4CC349CEMOV, 4CC349CETASK, 4F240048MOV, 4F240048TASK, 6318F835MOV, 6318F835TASK, 74A071C7MOV, 74A071C7TASK, 79D18573MOV, 79D18573TASK, 7DCC3558MOV, 7DCC3558TASK, 7E280E50MOV, 7E280E50TASK, 8FE71FB4MOV, 8FE71FB4TASK, 909B4DFCMOV, 909B4DFCTASK, 911334BCMOV, 911334BCTASK, 9ACD9827TASK, A1D54FA7MOV, A5132BBBMOV, A5132BBBTASK, CF4DF134MOV, D42AAB7FMOV, D42AAB7FTASK, E0AB0EE6TASK, fNIRS001MOV"
-export SESSIONS="8FE71FB4TASK"
-
-
-# -- You will run everything on the local file system as opposed to pulling data from a database (e.g. XNAT system)
-export RUNTURNKEY_TYPE="local"
-#export RUNTURNKEY_STEPS="create_study,map_raw_data,import_dicom,create_session_info,setup_hcp,create_batch,hcp_pre_freesurfer,hcp_freesurfer,hcp_post_freesurfer,hcp_fmri_volume,hcp_fmri_surface"
-#export RUNTURNKEY_STEPS="run_qc_t1w,run_qc_t2w, run_qc_bold, map_hcp_data, create_bold_brain_masks compute_bold_stats create_stats_report preprocess_bold preprocess_conc"
-
-export RUNTURNKEY_STEPS="create_stats_report"
-
-qunex_container run_turnkey \
-  --rawdatainput="${RAW_DATA}" \
-  --batchfile="${INPUT_BATCH_FILE}" \
-  --mappingfile="${INPUT_MAPPING_FILE}" \
-  --workingdir="${WORK_DIR}" \
-  --projectname="${STUDY_NAME}" \
-  --path="${WORK_DIR}/${STUDY_NAME}" \
-  --sessions="${SESSIONS}" \
-  --sessionids="${SESSIONS}" \
-  --sessionsfoldername="sessions" \
-  --turnkeytype="${RUNTURNKEY_TYPE}" \
-  --container="${QUNEX_CONTAINER}" \
-  --turnkeysteps="${RUNTURNKEY_STEPS}" \
-  --overwrite="yes" \
-  --parsessions="1" \
-  --scheduler="SLURM,time=23:59:00,ntasks=2,cpus-per-task=1,mem-per-cpu=12000,partition=day"
-  
-  
-  
-# -- This is a  copy and paste from terminal
-[Sara@Grace processing]$ qunex_container run_turnkey \
->   --rawdatainput="${RAW_DATA}" \
->   --batchfile="${INPUT_BATCH_FILE}" \
->   --mappingfile="${INPUT_MAPPING_FILE}" \
->   --workingdir="${WORK_DIR}" \
->   --projectname="${STUDY_NAME}" \
->   --path="${WORK_DIR}/${STUDY_NAME}" \
->   --sessions="${SESSIONS}" \
->   --sessionids="${SESSIONS}" \
->   --sessionsfoldername="sessions" \
->   --turnkeytype="${RUNTURNKEY_TYPE}" \
->   --container="${QUNEX_CONTAINER}" \
->   --turnkeysteps="${RUNTURNKEY_STEPS}" \
->   --overwrite="yes" \
->   --parsessions="4" \
->   --scheduler="SLURM,time=23:59:00,ntasks=2,cpus-per-task=1,mem-per-cpu=12000,partition=day"
-
---> QuNex will run the command over 36 sessions. It will utilize:
-
-    Scheduled jobs: 9 
-    Maximum sessions run in parallel for a job: 4.
-    Maximum elements run in parallel for a session: 1.
-    Up to 4 processes will be utilized for a job.
-
-    Job #1 will run sessions: 4CC349CETASK,4F240048TASK,0CD703D8MOV,2D4F1A3FMOV
-    Job #2 will run sessions: 322873DBMOV,4CC349CEMOV,4F240048MOV,74A071C7MOV
-    Job #3 will run sessions: 6318F835MOV,79D18573MOV,7DCC3558MOV,7E280E50MOV
-    Job #4 will run sessions: 8FE71FB4MOV,909B4DFCMOV,911334BCMOV,A1D54FA7MOV
-    Job #5 will run sessions: A5132BBBMOV,D42AAB7FMOV,CF4DF134MOV,E0AB0EE6MOV
-    Job #6 will run sessions: fNIRS001MOV,2D4F1A3FTASK,322873DBTASK,74A071C7TASK
-    Job #7 will run sessions: 6318F835TASK,79D18573TASK,7DCC3558TASK,7E280E50TASK
-    Job #8 will run sessions: 909B4DFCTASK,8FE71FB4TASK,911334BCTASK,9ACD9827TASK
-    Job #9 will run sessions: A5132BBBTASK,D42AAB7FTASK,CF4DF134TASK,E0AB0EE6TASK
-
-Submitting:
-------------------------------
-#!/bin/sh
-#SBATCH --ntasks=2
-#SBATCH --mem-per-cpu=12000
-#SBATCH --partition=day
-#SBATCH --cpus-per-task=1
-#SBATCH --time=23:59:00
-#SBATCH --job-name=schedule
-
-singularity exec /home/ss2569/software/Singularity/qunex_suite-0.90.10.sif bash /home/ss2569/tmpwH6jWj
-
-
-
-
 
 
 
