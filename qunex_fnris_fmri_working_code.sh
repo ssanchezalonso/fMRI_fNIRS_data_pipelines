@@ -41,7 +41,15 @@ squeue -u ss2569
 
 # if you need to delete log files
 rm -r *.log
+
+# Kill all tmux sessions except for current one
+tmux kill-server # kills all sessions
+tmux kill-session -a # kills all sessions except current one (attached)
+tmux kill-session -t 13 # kills a specific session
+
     
+# Print specific lines from a file
+awk '/subject/ {print}' sessionconcMOV_formatted.txt
 
 
 # ------------------------------------
@@ -102,7 +110,7 @@ general_find_peaks  # Identify cluster peaks and get their information
 
 
 
-# -- MAPPING FILE: Note that the mapping files will have to be creating for each subject individually if they name of the runs in XNAT is not the same across participants. Be very careful when entering the input mapping file to make sure you are using the correct mapping file. the command create_session_info will use the information in the file session.txt and from there the mapping file will be created for each subject. The session txt file is created when running the import_dicom function 
+# -- MAPPING FILE: Note that the mapping files will have to be created for each subject individually if they name of the runs in XNAT is not the same across participants. Be very careful when entering the input mapping file to make sure you are using the correct mapping file. the command create_session_info will use the information in the file session.txt and from there the mapping file will be created for each subject. The session txt file is created when running the import_dicom function 
 
 # -- BATCH FILE: A new batch file is created by default when running the function create_batch. Some parameters will have to be set manually before running the pipelines. For example, if there is no Sbref available, this will have to be specified in the batch file. 
 
@@ -226,40 +234,10 @@ curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experimen
 
 
 
-# -- OLDER CODE
-# -- How to create mapping files across subjects
-# I didn't end up using the code below since I did it manually
-awk '/subject/||/ABCD_T1w_MPR_vNav/||/ABCD_fMRI_DistortionMap_PA/||/ABCD_fMRI_DistortionMap_AP/||/ABCD_fMRI_Rest/||/ABCD_fMRI_Despicable_Me/||/ABCD_fMRI_The_Present/||/ABCD_T2w_SPC_vNav/ {print}' sessionconcMOV.txt
 
-subject
-ABCD_T1w_MPR_vNav         
-ABCD_fMRI_DistortionMap_PA 
-ABCD_fMRI_DistortionMap_AP 
-ABCD_fMRI_Rest            
-ABCD_fMRI_Despicable_Me   
-ABCD_fMRI_Rest            
-ABCD_fMRI_The_Present     
-ABCD_T2w_SPC_vNav         
-
-awk '/subject/||/ABCD_T1w_MPR_vNav/||/ABCD_fMRI_DistortionMap_PA/||/ABCD_fMRI_DistortionMap_AP/||/ABCD_fMRI_Rest/||/ABCD_fMRI_LanguageMath/||/ABCD_fMRI_Checkerboard/||/ABCD_T2w_SPC_vNav/ {print}' sessionconcMTASK.txt
-
-subject
-ABCD_T1w_MPR_vNav         
-ABCD_T1w_MPR_vNav         
-ABCD_fMRI_DistortionMap_PA 
-ABCD_fMRI_DistortionMap_AP 
-ABCD_fMRI_Rest            
-ABCD_fMRI_LanguageMath    
-ABCD_fMRI_LanguageMath    
-ABCD_fMRI_Rest            
-ABCD_fMRI_Checkerboard    
-ABCD_T2w_SPC_vNav         
-
-
-# Print specific lines from a file
-awk '/subject/ {print}' sessionconcMOV_formatted.txt
-
-# Create multiple files with the same content and different names
+# -- How to create mapping files when order/number of scans collected is not the same across subjects
+# First, run map_raw_data and import_dicom to generate a session.txt file for each subject. 
+# Second, create multiple files with the same content and different names
 Sessions=('0CD703D8MOV' '2D4F1A3FMOV' '322873DBMOV' '3FE06F21MOV' '464A8A6AMOV' '4CC349CEMOV' '4F240048MOV' '517B0FF4MOV' '6318F835MOV' '66885593MOV' '66C84E7DMOV' '69A93047MOV' '74A071C7MOV' '77272AFAMOV' '79D18573MOV' '79E1C3DCMOV' '7DCC3558MOV' '7E280E50MOV' '88452458MOV' '8FE71FB4MOV' '909B4DFCMOV' '911334BCMOV' '9343ED99MOV' '9ACD9827MOV' '9C60314AMOV' '9F9FEE9DMOV' 'A1D54FA7MOV' 'A5132BBBMOV' 'A7320F89MOV' 'B03B899FMOV' 'CF4DF134MOV' 'D17FA3E9MOV' 'D42AAB7FMOV' 'DB5C398BMOV' 'DC485224MOV' 'E0AB0EE6MOV' 'E894F81EMOV' 'fNIRS001MOV') # Items to copy
 MappingFile='fMRI_fNIRS_mapping_templateMOV.txt'  # Copy from this file
 
@@ -270,10 +248,23 @@ for x in "${Sessions[@]}"; do
   cp "$MappingFile" "fMRI_fNIRS_mapping_$x.txt"
 done
 
-
-# Create mapping files
+# Third, move subject-specific dicom names and numbers to a sessionconc.txt file
 cat *MOV/session.txt > sessionconcMOV.txt
 cat *TASK/session.txt > sessionconcTASK.txt
+
+Sessions=('0CD703D8MOV' '2D4F1A3FMOV' '322873DBMOV' '3FE06F21MOV' '464A8A6AMOV' '4CC349CEMOV' '4F240048MOV' '517B0FF4MOV' '6318F835MOV' '66885593MOV' '66C84E7DMOV' '69A93047MOV' '74A071C7MOV' '77272AFAMOV' '79D18573MOV' '79E1C3DCMOV' '7DCC3558MOV' '7E280E50MOV' '88452458MOV' '8FE71FB4MOV' '909B4DFCMOV' '911334BCMOV' '9343ED99MOV' '9ACD9827MOV' '9C60314AMOV' '9F9FEE9DMOV' 'A1D54FA7MOV' 'A5132BBBMOV' 'A7320F89MOV' 'B03B899FMOV' 'CF4DF134MOV' 'D17FA3E9MOV' 'D42AAB7FMOV' 'DB5C398BMOV' 'DC485224MOV' 'E0AB0EE6MOV' 'E894F81EMOV' 'fNIRS001MOV') 
+for x in "${Sessions[@]}"; do 
+  grep "$x" sessionconcMOV_formatted.txt -A9 >> fMRI_fNIRS_mapping_$x.txt
+done
+
+
+
+Sessions=('09D5A7DETASK' '0CD703D8TASK' '2A780BC0TASK' '2D4F1A3FTASK' '322873DBTASK' '3FE06F21TASK' '464A8A6ATASK' '4CC349CETASK' '4F240048TASK' '517B0FF4TASK' '6318F835TASK' '66885593TASK' '66C84E7DTASK' '69A93047TASK' '74A071C7TASK' '77272AFATASK' '79D18573TASK' '7DCC3558TASK' '7E280E50TASK' '88452458TASK' '8FE71FB4TASK' '909B4DFCTASK' '911334BCTASK' '9343ED99TASK' '9ACD9827TASK' '9C60314ATASK' '9F9FEE9DTASK' 'A5132BBBTASK' 'A7320F89TASK' 'B03B899FTASK' 'CF4DF134TASK' 'D17FA3E9TASK' 'D42AAB7FTASK' 'DB5C398BTASK' 'DC485224TASK' 'E0AB0EE6TASK' 'E894F81ETASK') 
+for x in "${Sessions[@]}"; do 
+  grep "$x" sessionconcTASK_formatted.txt -A9 >> fMRI_fNIRS_mapping_$x.txt
+done
+
+
 
 
 
@@ -705,4 +696,36 @@ qunex_container run_turnkey \
   --parsessions="1" \
   --scheduler="SLURM,time=23:59:00,ntasks=2,cpus-per-task=1,mem-per-cpu=12000,partition=day"
   
+  
+  
+# --------------------------------------------
+# --------------- OLDER CODE ------------------
+# --------------------------------------------
 
+# -- How to create mapping files across subjects
+# I didn't end up using the code below since I did it manually
+awk '/subject/||/ABCD_T1w_MPR_vNav/||/ABCD_fMRI_DistortionMap_PA/||/ABCD_fMRI_DistortionMap_AP/||/ABCD_fMRI_Rest/||/ABCD_fMRI_Despicable_Me/||/ABCD_fMRI_The_Present/||/ABCD_T2w_SPC_vNav/ {print}' sessionconcMOV.txt
+
+subject
+ABCD_T1w_MPR_vNav         
+ABCD_fMRI_DistortionMap_PA 
+ABCD_fMRI_DistortionMap_AP 
+ABCD_fMRI_Rest            
+ABCD_fMRI_Despicable_Me   
+ABCD_fMRI_Rest            
+ABCD_fMRI_The_Present     
+ABCD_T2w_SPC_vNav         
+
+awk '/subject/||/ABCD_T1w_MPR_vNav/||/ABCD_fMRI_DistortionMap_PA/||/ABCD_fMRI_DistortionMap_AP/||/ABCD_fMRI_Rest/||/ABCD_fMRI_LanguageMath/||/ABCD_fMRI_Checkerboard/||/ABCD_T2w_SPC_vNav/ {print}' sessionconcMTASK.txt
+
+subject
+ABCD_T1w_MPR_vNav         
+ABCD_T1w_MPR_vNav         
+ABCD_fMRI_DistortionMap_PA 
+ABCD_fMRI_DistortionMap_AP 
+ABCD_fMRI_Rest            
+ABCD_fMRI_LanguageMath    
+ABCD_fMRI_LanguageMath    
+ABCD_fMRI_Rest            
+ABCD_fMRI_Checkerboard    
+ABCD_T2w_SPC_vNav         
