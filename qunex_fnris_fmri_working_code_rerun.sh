@@ -81,7 +81,6 @@ mask_map, join_maps # Threshold,  combine and prepare maps for visualization
 general_find_peaks  # Identify cluster peaks and get their information
 
 
-
 # -- MAPPING FILE: Note that the mapping files will have to be creating for each subject individually if the name of the runs in XNAT is not the same across participants. Be very careful when entering the input mapping file to make sure you are using the correct mapping file. the command create_session_info will use the information in the file session.txt and from there the mapping file will be created for each subject. The session txt file is created when running the import_dicom function 
 
 # -- BATCH FILE: A new batch file is created by default when running the function create_batch. Some parameters will have to be set manually before running the pipelines. For example, if there is no Sbref available, this will have to be specified in the batch file. 
@@ -155,7 +154,7 @@ export RUNTURNKEY_TYPE="local"
 
 #export RUNTURNKEY_STEPS="create_study"   # This is the first run_turnkey step that needs to be executed prior to continuing. After this step is done, the XNAT raw data needs to be populated and the mapping file and the batch file need to be prepared prior to continuing with map_raw_data
 
-export RUNTURNKEY_STEPS="hcp_fmri_surface" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
+export RUNTURNKEY_STEPS="run_qc_t2w" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
 
 
 # -- Note to self: This step can follow a run_turnkey command that uses create_study, either directly from the command line (see top of code) or through the contained via the scheduler flag. 
@@ -192,7 +191,7 @@ qunex_container run_turnkey \
 
 
 
-export RUNTURNKEY_STEPS="run_qc"
+export RUNTURNKEY_STEPS="run_qc_t1w"
 qunex_container run_turnkey \
   --rawdatainput="${RAW_DATA}" \
   --batchfile="${INPUT_BATCH_FILE}" \

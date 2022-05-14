@@ -28,7 +28,7 @@ ssh transfer
 git add ./*; git commit -m "added hbnasd working code"; git push 
 
 
-# Help command on QuNex
+# Help command on QuNex and how to print info into txt file
 qx <command name>
 qx import_dicom >> import_dicom.txt
 
@@ -233,11 +233,15 @@ curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experimen
 
 
 
-
-
-# -- How to create mapping files when order/number of scans collected is not the same across subjects
+# -- How to create MAPPING FILES when order/number of scans collected is not the same across subjects
 # First, run map_raw_data and import_dicom to generate a session.txt file for each subject. 
-# Second, create multiple files with the same content and different names
+
+# Second, move subject-specific dicom names  and numbers stored in the session.txt files to a single sessionconc.txt file
+# Note that you will have to clean up the sessionconc files by only preserving the subject ID and final dicom numbers and file names
+cat *MOV/session.txt > sessionconcMOV.txt
+cat *TASK/session.txt > sessionconcTASK.txt
+
+# Third, create multiple files with the same basic mapping context and different subject=specific IDs
 Sessions=('0CD703D8MOV' '2D4F1A3FMOV' '322873DBMOV' '3FE06F21MOV' '464A8A6AMOV' '4CC349CEMOV' '4F240048MOV' '517B0FF4MOV' '6318F835MOV' '66885593MOV' '66C84E7DMOV' '69A93047MOV' '74A071C7MOV' '77272AFAMOV' '79D18573MOV' '79E1C3DCMOV' '7DCC3558MOV' '7E280E50MOV' '88452458MOV' '8FE71FB4MOV' '909B4DFCMOV' '911334BCMOV' '9343ED99MOV' '9ACD9827MOV' '9C60314AMOV' '9F9FEE9DMOV' 'A1D54FA7MOV' 'A5132BBBMOV' 'A7320F89MOV' 'B03B899FMOV' 'CF4DF134MOV' 'D17FA3E9MOV' 'D42AAB7FMOV' 'DB5C398BMOV' 'DC485224MOV' 'E0AB0EE6MOV' 'E894F81EMOV' 'fNIRS001MOV') # Items to copy
 MappingFile='fMRI_fNIRS_mapping_templateMOV.txt'  # Copy from this file
 
@@ -248,22 +252,16 @@ for x in "${Sessions[@]}"; do
   cp "$MappingFile" "fMRI_fNIRS_mapping_$x.txt"
 done
 
-# Third, move subject-specific dicom names and numbers to a sessionconc.txt file
-cat *MOV/session.txt > sessionconcMOV.txt
-cat *TASK/session.txt > sessionconcTASK.txt
-
+# Fourth, move subject-specific dicom number-to-name mappings from the sessionconc files to the individual files created in step 3
 Sessions=('0CD703D8MOV' '2D4F1A3FMOV' '322873DBMOV' '3FE06F21MOV' '464A8A6AMOV' '4CC349CEMOV' '4F240048MOV' '517B0FF4MOV' '6318F835MOV' '66885593MOV' '66C84E7DMOV' '69A93047MOV' '74A071C7MOV' '77272AFAMOV' '79D18573MOV' '79E1C3DCMOV' '7DCC3558MOV' '7E280E50MOV' '88452458MOV' '8FE71FB4MOV' '909B4DFCMOV' '911334BCMOV' '9343ED99MOV' '9ACD9827MOV' '9C60314AMOV' '9F9FEE9DMOV' 'A1D54FA7MOV' 'A5132BBBMOV' 'A7320F89MOV' 'B03B899FMOV' 'CF4DF134MOV' 'D17FA3E9MOV' 'D42AAB7FMOV' 'DB5C398BMOV' 'DC485224MOV' 'E0AB0EE6MOV' 'E894F81EMOV' 'fNIRS001MOV') 
 for x in "${Sessions[@]}"; do 
   grep "$x" sessionconcMOV_formatted.txt -A9 >> fMRI_fNIRS_mapping_$x.txt
 done
 
-
-
 Sessions=('09D5A7DETASK' '0CD703D8TASK' '2A780BC0TASK' '2D4F1A3FTASK' '322873DBTASK' '3FE06F21TASK' '464A8A6ATASK' '4CC349CETASK' '4F240048TASK' '517B0FF4TASK' '6318F835TASK' '66885593TASK' '66C84E7DTASK' '69A93047TASK' '74A071C7TASK' '77272AFATASK' '79D18573TASK' '7DCC3558TASK' '7E280E50TASK' '88452458TASK' '8FE71FB4TASK' '909B4DFCTASK' '911334BCTASK' '9343ED99TASK' '9ACD9827TASK' '9C60314ATASK' '9F9FEE9DTASK' 'A5132BBBTASK' 'A7320F89TASK' 'B03B899FTASK' 'CF4DF134TASK' 'D17FA3E9TASK' 'D42AAB7FTASK' 'DB5C398BTASK' 'DC485224TASK' 'E0AB0EE6TASK' 'E894F81ETASK') 
 for x in "${Sessions[@]}"; do 
   grep "$x" sessionconcTASK_formatted.txt -A9 >> fMRI_fNIRS_mapping_$x.txt
 done
-
 
 
 
@@ -298,7 +296,7 @@ export STUDY_NAME="fMRI_fNIRS"
 
 
 # -- Set your working directory
- export WORK_DIR="${HOME}/project/Studies"
+export WORK_DIR="${HOME}/project/Studies"
  
  
 # -- Location of previously prepared data
@@ -315,163 +313,16 @@ export INPUT_BATCH_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_bat
 #export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_2D4F1A3FTASK.txt"
 
 
-export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_09D5A7DETASK.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_0CD703D8MOV.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_0CD703D8TASK.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_2A780BC0TASK.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_2D4F1A3FMOV.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_2D4F1A3FTASK.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_322873DBMOV.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_322873DBTASK.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_3FE06F21MOV.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_3FE06F21TASK.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_464A8A6AMOV.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_464A8A6ATASK.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_4CC349CEMOV.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_4CC349CETASK.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_4F240048MOV.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_4F240048TASK.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_517B0FF4MOV.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_517B0FF4TASK.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_6318F835MOV.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_6318F835TASK.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_66885593MOV.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_66885593TASK.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_66C84E7DMOV.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_66C84E7DTASK.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_69A93047MOV.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_69A93047TASK.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_74A071C7MOV.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_74A071C7TASK.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_77272AFAMOV.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_77272AFATASK.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_79D18573MOV.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_79D18573TASK.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_79E1C3DCMOV.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_7DCC3558MOV.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_7DCC3558TASK.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_7E280E50MOV.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_7E280E50TASK.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_88452458MOV.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_88452458TASK.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_8FE71FB4MOV.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_8FE71FB4TASK.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_909B4DFCMOV.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_909B4DFCTASK.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_911334BCMOV.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_911334BCTASK.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_9343ED99MOV.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_9343ED99TASK.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_9ACD9827MOV.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_9ACD9827TASK.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_9C60314AMOV.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_9C60314ATASK.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_9F9FEE9DMOV.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_9F9FEE9DTASK.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_A1D54FA7MOV.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_A5132BBBMOV.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_A5132BBBTASK.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_A7320F89MOV.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_A7320F89TASK.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_B03B899FMOV.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_B03B899FTASK.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_CF4DF134MOV.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_CF4DF134TASK.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_D17FA3E9MOV.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_D17FA3E9TASK.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_D42AAB7FMOV.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_D42AAB7FTASK.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_DB5C398BMOV.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_DB5C398BTASK.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_DC485224MOV.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_DC485224TASK.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_E0AB0EE6MOV.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_E0AB0EE6TASK.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_E894F81EMOV.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_E894F81ETASK.txt"
-# export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_fNIRS001MOV.txt"
-
 # -- Sessions to run
 #export SESSIONS="09D5A7DETASK, 0CD703D8MOV, 0CD703D8TASK, 2A780BC0TASK, 2D4F1A3FMOV, 2D4F1A3FTASK, 322873DBMOV, 322873DBTASK, 3FE06F21MOV, 3FE06F21TASK, 464A8A6AMOV, 464A8A6ATASK, 4CC349CEMOV, 4CC349CETASK, 4F240048MOV, 4F240048TASK, 517B0FF4MOV, 517B0FF4TASK, 6318F835MOV, 6318F835TASK, 66885593MOV, 66885593TASK, 66C84E7DMOV, 66C84E7DTASK, 69A93047MOV, 69A93047TASK, 74A071C7MOV, 74A071C7TASK, 77272AFAMOV, 77272AFATASK, 79D18573MOV, 79D18573TASK, 79E1C3DCMOV, 7DCC3558MOV, 7DCC3558TASK, 7E280E50MOV, 7E280E50TASK, 88452458MOV, 88452458TASK, 8FE71FB4MOV, 8FE71FB4TASK, 909B4DFCMOV, 909B4DFCTASK, 911334BCMOV, 911334BCTASK, 9343ED99MOV, 9343ED99TASK, 9ACD9827MOV, 9ACD9827TASK, 9C60314AMOV, 9C60314ATASK, 9F9FEE9DMOV, 9F9FEE9DTASK, A1D54FA7MOV, A5132BBBMOV, A5132BBBTASK, A7320F89MOV, A7320F89TASK, B03B899FMOV, B03B899FTASK, CF4DF134MOV, CF4DF134TASK, D17FA3E9MOV, D17FA3E9TASK, D42AAB7FMOV, D42AAB7FTASK, DB5C398BMOV, DB5C398BTASK, DC485224MOV, DC485224TASK, E0AB0EE6MOV, E0AB0EE6TASK, E894F81EMOV, E894F81ETASK, fNIRS001MOV"
 
-export SESSIONS="2D4F1A3FTASK"
-export SESSIONS="0CD703D8MOV"
+#export SESSIONS="2D4F1A3FTASK"
+#export SESSIONS="0CD703D8MOV"
 
-export SESSIONS="09D5A7DETASK"
-# export SESSIONS="0CD703D8MOV"
-# export SESSIONS="0CD703D8TASK"
-# export SESSIONS="2A780BC0TASK"
-# export SESSIONS="2D4F1A3FMOV"
-# export SESSIONS="2D4F1A3FTASK"
-# export SESSIONS="322873DBMOV"
-# export SESSIONS="322873DBTASK"
-# export SESSIONS="3FE06F21MOV"
-# export SESSIONS="3FE06F21TASK"
-# export SESSIONS="464A8A6AMOV"
-# export SESSIONS="464A8A6ATASK"
-# export SESSIONS="4CC349CEMOV"
-# export SESSIONS="4CC349CETASK"
-# export SESSIONS="4F240048MOV"
-# export SESSIONS="4F240048TASK"
-# export SESSIONS="517B0FF4MOV"
-# export SESSIONS="517B0FF4TASK"
-# export SESSIONS="6318F835MOV"
-# export SESSIONS="6318F835TASK"
-# export SESSIONS="66885593MOV"
-# export SESSIONS="66885593TASK"
-# export SESSIONS="66C84E7DMOV"
-# export SESSIONS="66C84E7DTASK"
-# export SESSIONS="69A93047MOV"
-# export SESSIONS="69A93047TASK"
-# export SESSIONS="74A071C7MOV"
-# export SESSIONS="74A071C7TASK"
-# export SESSIONS="77272AFAMOV"
-# export SESSIONS="77272AFATASK"
-# export SESSIONS="79D18573MOV"
-# export SESSIONS="79D18573TASK"
-# export SESSIONS="79E1C3DCMOV"
-# export SESSIONS="7DCC3558MOV"
-# export SESSIONS="7DCC3558TASK"
-# export SESSIONS="7E280E50MOV"
-# export SESSIONS="7E280E50TASK"
-# export SESSIONS="88452458MOV"
-# export SESSIONS="88452458TASK"
-# export SESSIONS="8FE71FB4MOV"
-# export SESSIONS="8FE71FB4TASK"
-# export SESSIONS="909B4DFCMOV"
-# export SESSIONS="909B4DFCTASK"
-# export SESSIONS="911334BCMOV"
-# export SESSIONS="911334BCTASK"
-# export SESSIONS="9343ED99MOV"
-# export SESSIONS="9343ED99TASK"
-# export SESSIONS="9ACD9827MOV"
-# export SESSIONS="9ACD9827TASK"
-# export SESSIONS="9C60314AMOV"
-# export SESSIONS="9C60314ATASK"
-# export SESSIONS="9F9FEE9DMOV"
-# export SESSIONS="9F9FEE9DTASK"
-# export SESSIONS="A1D54FA7MOV"
-# export SESSIONS="A5132BBBMOV"
-# export SESSIONS="A5132BBBTASK"
-# export SESSIONS="A7320F89MOV"
-# export SESSIONS="A7320F89TASK"
-# export SESSIONS="B03B899FMOV"
-# export SESSIONS="B03B899FTASK"
-# export SESSIONS="CF4DF134MOV"
-# export SESSIONS="CF4DF134TASK"
-# export SESSIONS="D17FA3E9MOV"
-# export SESSIONS="D17FA3E9TASK"
-# export SESSIONS="D42AAB7FMOV"
-# export SESSIONS="D42AAB7FTASK"
-# export SESSIONS="DB5C398BMOV"
-# export SESSIONS="DB5C398BTASK"
-# export SESSIONS="DC485224MOV"
-# export SESSIONS="DC485224TASK"
-# export SESSIONS="E0AB0EE6MOV"
-# export SESSIONS="E0AB0EE6TASK"
-# export SESSIONS="E894F81EMOV"
-# export SESSIONS="E894F81ETASK"
-# export SESSIONS="fNIRS001MOV"
+export SESSIONS="fNIRS001MOV"
+
+export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_${SESSIONS}.txt"
+
 # 
 # -- You will run everything locally
 export RUNTURNKEY_TYPE="local"
@@ -489,8 +340,10 @@ export RUNTURNKEY_TYPE="local"
                      #compute_bold_fc_seed compute_bold_fc_gbc run_qc_bold_fc 
 
 #export RUNTURNKEY_STEPS="create_study"   # This is the first run_turnkey step that needs to be executed prior to continuing. After this step is done, the XNAT raw data needs to be populated and the mapping file and the batch file need to be prepared prior to continuing with map_raw_data
-z
-export RUNTURNKEY_STEPS="create_session_info, setup_hcp, create_batch" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
+
+export RUNTURNKEY_STEPS="create_session_info,setup_hcp,create_batch" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
+echo $INPUT_MAPPING_FILE
+echo $SESSIONS
 
 # -- Note to self: This step can follow a run_turnkey command that uses create_study, either directly from the command line (see top of code) or through the contained via the scheduler flag. 
 #   --sessions="${SESSIONS}" \  # A list of sessions to manually input and to run locally on the file, which will bypass the batch 
