@@ -52,6 +52,27 @@ tmux kill-session -t 13 # kills a specific session
 awk '/subject/ {print}' sessionconcMOV_formatted.txt
 
 
+# How to retrieve header of nii.gz file:
+fslhd /home/ss2569/project/Studies/fMRI_fNIRS_rerun/sessions/2D4F1A3FTASK/hcp/2D4F1A3FTASK/MNINonLinear/Results/1/1.nii.gz
+-You can  find the follwoing information on data acquisition in the ni.gz file:
+dim1           91 - Acquisition matrix
+dim2           109 - Acquisition matrix
+dim3           91 - number of slices per volume
+dim4           400 - volumetric images per subject
+
+You can find additional information in the json file:
+    "RepetitionTime": 0.8 (x1000= 800)
+    "SliceThickness": 2.4 (voxel size)
+     "FlipAngle": 52
+     "EchoTime": 0.03  (x1000=30)
+Acquisition matrix * voxel size = field of view (e.g., 91*2.4=218.4)
+
+
+touch /home/ss2569/project/Studies/fMRI_fNIRS_rerun/sessions/2D4F1A3FTASK/nii/101.json
+cat /home/ss2569/project/Studies/fMRI_fNIRS_rerun/sessions/2D4F1A3FTASK/nii/101.json
+
+
+
 # ------------------------------------
 # ----------- QUNEX COMMANDS ----------
 # ------------------------------------
