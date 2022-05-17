@@ -68,9 +68,16 @@ You can find additional information in the json file:
 Acquisition matrix * voxel size = field of view (e.g., 91*2.4=218.4)
 
 
+
+
 touch /home/ss2569/project/Studies/fMRI_fNIRS_rerun/sessions/2D4F1A3FTASK/nii/101.json
 cat /home/ss2569/project/Studies/fMRI_fNIRS_rerun/sessions/2D4F1A3FTASK/nii/101.json
 
+
+fslhd /home/ss2569/project/Studies/fMRI_fNIRS_rerun/sessions/2D4F1A3FTASK/hcp/2D4F1A3FTASK/MNINonLinear/Results/1/1.nii.gz
+cat /home/ss2569/project/Studies/fMRI_fNIRS_rerun/sessions/2D4F1A3FTASK/nii/51.json
+cat /home/ss2569/project/Studies/fMRI_fNIRS_rerun/sessions/2D4F1A3FTASK/nii/231.json
+cat /home/ss2569/project/Studies/fMRI_fNIRS_rerun/sessions/2D4F1A3FTASK/nii/61.json
 
 
 # ------------------------------------
@@ -114,7 +121,7 @@ hcp_fmri_surface  # HCP preprocessing
 run_qc_t1w # Qualitative QC of T1
 run_qc_t2w  # Qualitative QC of T2
 run_qc_bold  # Qualitative QC of BOLD runs
-map_hcp_data
+map_hcp_data # maps the results of the HCP preprocessing (in MNINonLinear) to the `<sessionsfolder>/<session id>/images<img_suffix>` folder structure.
 create_bold_brain_masks #  Quantitative QC
 compute_bold_stats  # Quantitative QC
 create_stats_report #  Quantitative QC
