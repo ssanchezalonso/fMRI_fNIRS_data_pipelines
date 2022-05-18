@@ -68,16 +68,27 @@ You can find additional information in the json file:
 Acquisition matrix * voxel size = field of view (e.g., 91*2.4=218.4)
 
 
-
-
+# How to retrieve einformation from json file
 touch /home/ss2569/project/Studies/fMRI_fNIRS_rerun/sessions/2D4F1A3FTASK/nii/101.json
-cat /home/ss2569/project/Studies/fMRI_fNIRS_rerun/sessions/2D4F1A3FTASK/nii/101.json
+cat /home/ss2569/project/Studies/fMRI_fNIRS_rerun/sessions/2D4F1A3FTASK/nii/101.json # bold 1
+cat /home/ss2569/project/Studies/fMRI_fNIRS_rerun/sessions/2D4F1A3FTASK/nii/51.json # T1
+cat /home/ss2569/project/Studies/fMRI_fNIRS_rerun/sessions/2D4F1A3FTASK/nii/231.json # T2
+cat /home/ss2569/project/Studies/fMRI_fNIRS_rerun/sessions/2D4F1A3FTASK/nii/61.json # Spin echo field map
 
 
-fslhd /home/ss2569/project/Studies/fMRI_fNIRS_rerun/sessions/2D4F1A3FTASK/hcp/2D4F1A3FTASK/MNINonLinear/Results/1/1.nii.gz
-cat /home/ss2569/project/Studies/fMRI_fNIRS_rerun/sessions/2D4F1A3FTASK/nii/51.json
-cat /home/ss2569/project/Studies/fMRI_fNIRS_rerun/sessions/2D4F1A3FTASK/nii/231.json
-cat /home/ss2569/project/Studies/fMRI_fNIRS_rerun/sessions/2D4F1A3FTASK/nii/61.json
+# What to change in batch files before starting a new study
+# Pre Freesurfer parameters (dwell time information is found in json files for T1, T2 and spin echo field maps):
+_hcp_t1samplespacing    : 0.0000082 # 8.2e-06 Dwell time, 8.2e-6 = 8.2 x 10-6 = 0.0000082, 8.2 x 0.000001 = 0.0000082
+_hcp_t2samplespacing    : 0.0000081 # 	"DwellTime": 8.1e-06, ) 0.0000081
+_hcp_seechospacing      : 0.000510012  # "EffectiveEchoSpacing" of Spin echo field map
+
+# fMRI Volume parameters (dwell time obtained from functional bold run in json file):
+_hcp_bold_echospacing   : 0.000510012 # 	"EffectiveEchoSpacing": 0.000510012 from json
+
+
+# Futher BOLD analyses parameters:
+_bolds              : all # check this
+_TR                 : 0.8 # important  # Repetition Time in json file for functional run
 
 
 # ------------------------------------
@@ -112,7 +123,7 @@ map_raw_data  #
 import_dicom  # Onboard DICOM data. It may take up to one hour
 create_session_info  # Prepare data for HCP pipelines
 setup_hcp  # Prepare data for HCP pipelines
-create_batch  # # Prepare data for HCP pipelines. It needs batch file
+create_batch  # # Prepare data for HCP pipelines. It needs batch file in specs. Note that if there is a batch file alreaady created with a given session, the new session information will not be added (i.e., it does not overwrite the batch file)
 hcp_pre_freesurfer  # HCP preprocessing
 hcp_freesurfer # HCP preprocessing, takes about 24 hrs
 hcp_post_freesurfer  # HCP preprocessing
@@ -121,7 +132,7 @@ hcp_fmri_surface  # HCP preprocessing
 run_qc_t1w # Qualitative QC of T1
 run_qc_t2w  # Qualitative QC of T2
 run_qc_bold  # Qualitative QC of BOLD runs
-map_hcp_data # maps the results of the HCP preprocessing (in MNINonLinear) to the `<sessionsfolder>/<session id>/images<img_suffix>` folder structure.
+map_hcp_data # maps the results of HCP preprocessing (in MNINonLinear) to the `<sessionsfolder>/<session id>/images<img_suffix>` folder structure.
 create_bold_brain_masks #  Quantitative QC
 compute_bold_stats  # Quantitative QC
 create_stats_report #  Quantitative QC
@@ -339,17 +350,13 @@ export INPUT_BATCH_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_bat
 # -- This required special attention to ensure that the correct T1w file is referenced from the sessions.txt 
 # -- This file needs to be added after create_study is executed and after the study_name variable is used in QuNex to generate the folder structure using create_study
 #export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_2D4F1A3FTASK.txt"
+#export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_${SESSIONS}.txt"
 
 
 # -- Sessions to run
-#export SESSIONS="09D5A7DETASK, 0CD703D8MOV, 0CD703D8TASK, 2A780BC0TASK, 2D4F1A3FMOV, 2D4F1A3FTASK, 322873DBMOV, 322873DBTASK, 3FE06F21MOV, 3FE06F21TASK, 464A8A6AMOV, 464A8A6ATASK, 4CC349CEMOV, 4CC349CETASK, 4F240048MOV, 4F240048TASK, 517B0FF4MOV, 517B0FF4TASK, 6318F835MOV, 6318F835TASK, 66885593MOV, 66885593TASK, 66C84E7DMOV, 66C84E7DTASK, 69A93047MOV, 69A93047TASK, 74A071C7MOV, 74A071C7TASK, 77272AFAMOV, 77272AFATASK, 79D18573MOV, 79D18573TASK, 79E1C3DCMOV, 7DCC3558MOV, 7DCC3558TASK, 7E280E50MOV, 7E280E50TASK, 88452458MOV, 88452458TASK, 8FE71FB4MOV, 8FE71FB4TASK, 909B4DFCMOV, 909B4DFCTASK, 911334BCMOV, 911334BCTASK, 9343ED99MOV, 9343ED99TASK, 9ACD9827MOV, 9ACD9827TASK, 9C60314AMOV, 9C60314ATASK, 9F9FEE9DMOV, 9F9FEE9DTASK, A1D54FA7MOV, A5132BBBMOV, A5132BBBTASK, A7320F89MOV, A7320F89TASK, B03B899FMOV, B03B899FTASK, CF4DF134MOV, CF4DF134TASK, D17FA3E9MOV, D17FA3E9TASK, D42AAB7FMOV, D42AAB7FTASK, DB5C398BMOV, DB5C398BTASK, DC485224MOV, DC485224TASK, E0AB0EE6MOV, E0AB0EE6TASK, E894F81EMOV, E894F81ETASK, fNIRS001MOV"
-
+export SESSIONS="09D5A7DETASK, 0CD703D8MOV, 0CD703D8TASK, 2A780BC0TASK, 2D4F1A3FMOV, 322873DBMOV, 322873DBTASK, 3FE06F21MOV, 3FE06F21TASK, 464A8A6AMOV, 464A8A6ATASK, 4CC349CEMOV, 4CC349CETASK, 4F240048MOV, 4F240048TASK, 517B0FF4MOV, 517B0FF4TASK, 6318F835MOV, 6318F835TASK, 66885593MOV, 66885593TASK, 66C84E7DMOV, 66C84E7DTASK, 69A93047MOV, 69A93047TASK, 74A071C7MOV, 74A071C7TASK, 77272AFAMOV, 77272AFATASK, 79D18573MOV, 79D18573TASK, 79E1C3DCMOV, 7DCC3558MOV, 7DCC3558TASK, 7E280E50MOV, 7E280E50TASK, 88452458MOV, 88452458TASK, 8FE71FB4MOV, 8FE71FB4TASK, 909B4DFCMOV, 909B4DFCTASK, 911334BCMOV, 911334BCTASK, 9343ED99MOV, 9343ED99TASK, 9ACD9827MOV, 9ACD9827TASK, 9C60314AMOV, 9C60314ATASK, 9F9FEE9DMOV, 9F9FEE9DTASK, A1D54FA7MOV, A5132BBBMOV, A5132BBBTASK, A7320F89MOV, A7320F89TASK, B03B899FMOV, B03B899FTASK, CF4DF134MOV, CF4DF134TASK, D17FA3E9MOV, D17FA3E9TASK, D42AAB7FMOV, D42AAB7FTASK, DB5C398BMOV, DB5C398BTASK, DC485224MOV, DC485224TASK, E0AB0EE6MOV, E0AB0EE6TASK, E894F81EMOV, E894F81ETASK, fNIRS001MOV"
 #export SESSIONS="2D4F1A3FTASK"
-#export SESSIONS="0CD703D8MOV"
 
-export SESSIONS="fNIRS001MOV"
-
-export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_${SESSIONS}.txt"
 
 # 
 # -- You will run everything locally
@@ -369,9 +376,11 @@ export RUNTURNKEY_TYPE="local"
 
 #export RUNTURNKEY_STEPS="create_study"   # This is the first run_turnkey step that needs to be executed prior to continuing. After this step is done, the XNAT raw data needs to be populated and the mapping file and the batch file need to be prepared prior to continuing with map_raw_data
 
-export RUNTURNKEY_STEPS="create_session_info,setup_hcp,create_batch" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
-echo $INPUT_MAPPING_FILE
-echo $SESSIONS
+#export RUNTURNKEY_STEPS="create_session_info,setup_hcp,create_batch" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
+export RUNTURNKEY_STEPS="hcp_freesurfer" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
+
+#echo $INPUT_MAPPING_FILE
+#echo $SESSIONS
 
 # -- Note to self: This step can follow a run_turnkey command that uses create_study, either directly from the command line (see top of code) or through the contained via the scheduler flag. 
 #   --sessions="${SESSIONS}" \  # A list of sessions to manually input and to run locally on the file, which will bypass the batch 
@@ -398,12 +407,14 @@ qunex_container run_turnkey \
   --scheduler="SLURM,time=23:59:00,ntasks=1,cpus-per-task=1,mem-per-cpu=8000,partition=day"
 
 
+
+
+
+
 # -- Important to execute the following steps in all sessions together in order to create a unified batch file: create_study,map_raw_data,import_dicom,create_session_info,setup_hcp,create_batch
 # -- For each step, check logs on this folder to make sure step run correctly: ${STUDYFOLDER}/processing/logs
 # -- In parallel, it is helpful to look at the QuNex help on the shell qx <command name>
 # -- Run QC on T1w, T2w, BOLD volume and surface: run_qc run_qc_bold hcpd run_qc_dwi dwi_legacy run_qc_dwi_legacy dwi_eddy_qc run_qc_dwi_eddy 
-
-
 
 export RUNTURNKEY_STEPS="run_qc"
 qunex_container run_turnkey \
