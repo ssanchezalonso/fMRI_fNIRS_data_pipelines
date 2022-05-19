@@ -46,6 +46,7 @@ rm -r *.log
 tmux kill-server # kills all sessions
 tmux kill-session -a # kills all sessions except current one (attached)
 tmux kill-session -t 13 # kills a specific session
+tmux a -t 1 # to attach to a specific session
 
     
 # Print specific lines from a file
