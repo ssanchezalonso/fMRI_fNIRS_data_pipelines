@@ -126,7 +126,7 @@ create_session_info  # Prepare data for HCP pipelines
 setup_hcp  # Prepare data for HCP pipelines
 create_batch  # # Prepare data for HCP pipelines. It needs batch file in specs. Note that if there is a batch file alreaady created with a given session, the new session information will not be added (i.e., it does not overwrite the batch file)
 hcp_pre_freesurfer  # HCP preprocessing
-hcp_freesurfer # HCP preprocessing, takes about 24 hrs
+hcp_freesurfer # HCP preprocessing, takes about 24 hrs. use hcpweek if you are analyzing a large-scale dataset
 hcp_post_freesurfer  # HCP preprocessing
 hcp_fmri_volume  # HCP preprocessing
 hcp_fmri_surface  # HCP preprocessing
@@ -378,7 +378,7 @@ export RUNTURNKEY_TYPE="local"
 #export RUNTURNKEY_STEPS="create_study"   # This is the first run_turnkey step that needs to be executed prior to continuing. After this step is done, the XNAT raw data needs to be populated and the mapping file and the batch file need to be prepared prior to continuing with map_raw_data
 
 #export RUNTURNKEY_STEPS="create_session_info,setup_hcp,create_batch" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
-export RUNTURNKEY_STEPS="hcp_freesurfer" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
+export RUNTURNKEY_STEPS="hcp_post_freesurfer" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
 
 #echo $INPUT_MAPPING_FILE
 #echo $SESSIONS
