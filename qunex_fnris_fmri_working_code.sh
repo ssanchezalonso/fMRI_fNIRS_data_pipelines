@@ -120,7 +120,7 @@ qunex create_study $STUDY_NAME
 
 # List of functions to be run with QuNex
 create_study  # Setup study and create folder structure. It should be done only once at the start of the study
-map_raw_data  # 
+map_raw_data  #  This function creates a subject folders under sessions and  transfers zip dicoms into an inbox folder 
 import_dicom  # Onboard DICOM data. It may take up to one hour
 create_session_info  # Prepare data for HCP pipelines
 setup_hcp  # Prepare data for HCP pipelines
@@ -355,8 +355,8 @@ export INPUT_BATCH_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_bat
 
 
 # -- Sessions to run
-#export SESSIONS="09D5A7DETASK, 0CD703D8MOV, 0CD703D8TASK, 2A780BC0TASK, 2D4F1A3FMOV, 322873DBMOV, 322873DBTASK, 3FE06F21MOV, 3FE06F21TASK, 464A8A6AMOV, 464A8A6ATASK, 4CC349CEMOV, 4CC349CETASK, 4F240048MOV, 4F240048TASK, 517B0FF4MOV, 517B0FF4TASK, 6318F835MOV, 6318F835TASK, 66885593MOV, 66885593TASK, 66C84E7DMOV, 66C84E7DTASK, 69A93047MOV, 69A93047TASK, 74A071C7MOV, 74A071C7TASK, 77272AFAMOV, 77272AFATASK, 79D18573MOV, 79D18573TASK, 79E1C3DCMOV, 7DCC3558MOV, 7DCC3558TASK, 7E280E50MOV, 7E280E50TASK, 88452458MOV, 88452458TASK, 8FE71FB4MOV, 8FE71FB4TASK, 909B4DFCMOV, 909B4DFCTASK, 911334BCMOV, 911334BCTASK, 9343ED99MOV, 9343ED99TASK, 9ACD9827MOV, 9ACD9827TASK, 9C60314AMOV, 9C60314ATASK, 9F9FEE9DMOV, 9F9FEE9DTASK, A1D54FA7MOV, A5132BBBMOV, A5132BBBTASK, A7320F89MOV, A7320F89TASK, B03B899FMOV, B03B899FTASK, CF4DF134MOV, CF4DF134TASK, D17FA3E9MOV, D17FA3E9TASK, D42AAB7FMOV, D42AAB7FTASK, DB5C398BMOV, DB5C398BTASK, DC485224MOV, DC485224TASK, E0AB0EE6MOV, E0AB0EE6TASK, E894F81EMOV, E894F81ETASK, fNIRS001MOV"
-export SESSIONS="2D4F1A3FTASK"
+export SESSIONS="09D5A7DETASK, 0CD703D8MOV, 0CD703D8TASK, 2A780BC0TASK, 2D4F1A3FMOV, 322873DBMOV, 322873DBTASK, 3FE06F21MOV, 3FE06F21TASK, 464A8A6AMOV, 464A8A6ATASK, 4CC349CEMOV, 4CC349CETASK, 4F240048MOV, 4F240048TASK, 517B0FF4MOV, 517B0FF4TASK, 6318F835MOV, 6318F835TASK, 66885593MOV, 66885593TASK, 66C84E7DMOV, 66C84E7DTASK, 69A93047MOV, 69A93047TASK, 74A071C7MOV, 74A071C7TASK, 77272AFAMOV, 77272AFATASK, 79D18573MOV, 79D18573TASK, 79E1C3DCMOV, 7DCC3558MOV, 7DCC3558TASK, 7E280E50MOV, 7E280E50TASK, 88452458MOV, 88452458TASK, 8FE71FB4MOV, 8FE71FB4TASK, 909B4DFCMOV, 909B4DFCTASK, 911334BCMOV, 911334BCTASK, 9343ED99MOV, 9343ED99TASK, 9ACD9827MOV, 9ACD9827TASK, 9C60314AMOV, 9C60314ATASK, 9F9FEE9DMOV, 9F9FEE9DTASK, A1D54FA7MOV, A5132BBBMOV, A5132BBBTASK, A7320F89MOV, A7320F89TASK, B03B899FMOV, B03B899FTASK, CF4DF134MOV, CF4DF134TASK, D17FA3E9MOV, D17FA3E9TASK, D42AAB7FMOV, D42AAB7FTASK, DB5C398BMOV, DB5C398BTASK, DC485224MOV, DC485224TASK, E0AB0EE6MOV, E0AB0EE6TASK, E894F81EMOV, E894F81ETASK, fNIRS001MOV"
+#export SESSIONS="2D4F1A3FTASK"
 
 
 # 
@@ -378,7 +378,7 @@ export RUNTURNKEY_TYPE="local"
 #export RUNTURNKEY_STEPS="create_study"   # This is the first run_turnkey step that needs to be executed prior to continuing. After this step is done, the XNAT raw data needs to be populated and the mapping file and the batch file need to be prepared prior to continuing with map_raw_data
 
 #export RUNTURNKEY_STEPS="create_session_info,setup_hcp,create_batch" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
-export RUNTURNKEY_STEPS="hcp_post_freesurfer" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
+export RUNTURNKEY_STEPS="hcp_fmri_volume" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
 
 #echo $INPUT_MAPPING_FILE
 #echo $SESSIONS

@@ -67,7 +67,7 @@ run_qc_t2w  # Qualitative QC of T2
 run_qc_bold  # Qualitative QC of BOLD runs
 map_hcp_data
 create_bold_brain_masks #  Quantitative QC
-compute_bold_stats  # Quantitative QC
+compute_bold_stats  # Quantitative QC, note that here you will have to include the name of the bold run in the turnkey command
 create_stats_report #  Quantitative QC
 extract_nuisance_signal #  Quantitative QC
 '----> Perform visual QC of structural and functional images before proceeding'
@@ -134,7 +134,7 @@ export INPUT_BATCH_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_bat
 #export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_2D4F1A3FTASK_rerun.txt"
 
 # -- Sessions to run
-#export SESSIONS="2D4F1A3FTASK, 4F240048TASK, CF4DF134TASK, 0CD703D8MOV, 2D4F1A3FMOV"
+#export SESSIONS="2D4F1A3FTASK, 4F240048TASK, CF4DF134TASK"
 export SESSIONS="0CD703D8MOV, 2D4F1A3FMOV"
 
 
@@ -177,13 +177,15 @@ qunex_container run_turnkey \
   --sessionsfoldername="sessions" \
   --turnkeytype="${RUNTURNKEY_TYPE}" \
   --container="${QUNEX_CONTAINER}" \
+  --bolds="movieDM"\
   --overwrite="yes" \
   --turnkeysteps="${RUNTURNKEY_STEPS}" \
   --parsessions="1" \
   --scheduler="SLURM,time=23:59:00,ntasks=1,cpus-per-task=1,mem-per-cpu=8000,partition=day"
 
+# compute_bold_stats
+  #--bolds="langmath|checkerboard|rest|movieDM|movieTP"\
 
-  
   
 # -- Important to execute the following steps in all sessions together in order to create a unified batch file: create_study,map_raw_data,import_dicom,create_session_info,setup_hcp,create_batch
 # -- For each step, check logs on this folder to make sure step run correctly: ${STUDYFOLDER}/processing/logs
