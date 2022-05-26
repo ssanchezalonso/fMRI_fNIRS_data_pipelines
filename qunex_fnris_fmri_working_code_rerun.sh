@@ -68,7 +68,7 @@ run_qc_bold  # Qualitative QC of BOLD runs
 map_hcp_data
 create_bold_brain_masks #  Quantitative QC
 compute_bold_stats  # Quantitative QC, note that here you will have to include the name of the bold run in the turnkey command
-create_stats_report #  Quantitative QC, note that here you will have to include the name of the bold run in the turnkey command (all names together separate by a pipe |)
+create_stats_report #  Quantitative QC, note that here you will have to include the name of the bold run in the turnkey command (all names together separated by a pipe |)
 extract_nuisance_signal #  Quantitative QC
 '----> Perform visual QC of structural and functional images before proceeding'
 '----> Generate event (fidl) and summary (conc) files before proceeding. They are stored in sessions/inbox. These files are created manually. Check code.'
@@ -144,7 +144,6 @@ export RUNTURNKEY_TYPE="local"
 # -- List the processing steps (QuNex commands) you want to run
 # -- The sequence below first prepares the data 
 # -- and then executes the whole HCP minimal preprocessing pipeline
-# -- Why does the batch not overwrite?
 #export RUNTURNKEY_STEPS="create_study,map_raw_data,import_dicom,create_session_info,setup_hcp,create_batch,hcp_pre_freesurfer,hcp_freesurfer,hcp_post_freesurfer,hcp_fmri_volume,hcp_fmri_surface"
                      #"create_study map_raw_data import_dicom create_session_info setup_hcp create_batch export_hcp hcp_pre_freesurfer hcp_freesurfer hcp_post_freesurfer 
                      #run_qc_t1w run_qc_t2w run_qc_myelin hcp_fmri_volume hcp_fmri_surface run_qc_bold hcpd run_qc_dwi dwi_legacy run_qc_dwi_legacy dwi_eddy_qc run_qc_dwi_eddy 
@@ -155,7 +154,7 @@ export RUNTURNKEY_TYPE="local"
 
 #export RUNTURNKEY_STEPS="create_study"   # This is the first run_turnkey step that needs to be executed prior to continuing. After this step is done, the XNAT raw data needs to be populated and the mapping file and the batch file need to be prepared prior to continuing with map_raw_data
 
-export RUNTURNKEY_STEPS="create_stats_report" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
+export RUNTURNKEY_STEPS="extract_nuisance_signal" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
 
 
 # -- Note to self: This step can follow a run_turnkey command that uses create_study, either directly from the command line (see top of code) or through the contained via the scheduler flag. 
@@ -187,37 +186,13 @@ qunex_container run_turnkey \
 #--bolds="langmath|checkerboard|rest|movieDM|movieTP"\
 #--bolds="movieDM"\
   
-# compute_bold_stats
+# create_stats_report
 #--bolds="langmath|checkerboard|rest|movieDM|movieTP"\
 
   
-# -- Important to execute the following steps in all sessions together in order to create a unified batch file: create_study,map_raw_data,import_dicom,create_session_info,setup_hcp,create_batch
-# -- For each step, check logs on this folder to make sure step run correctly: ${STUDYFOLDER}/processing/logs
-# -- In parallel, it is helpful to look at the QuNex help on the shell qx <command name>
-# -- Run QC on T1w, T2w, BOLD volume and surface: run_qc run_qc_bold hcpd run_qc_dwi dwi_legacy run_qc_dwi_legacy dwi_eddy_qc run_qc_dwi_eddy 
 
 
 
-export RUNTURNKEY_STEPS="run_qc_t1w"
-qunex_container run_turnkey \
-  --rawdatainput="${RAW_DATA}" \
-  --batchfile="${INPUT_BATCH_FILE}" \
-  --mappingfile="${INPUT_MAPPING_FILE}" \
-  --workingdir="${WORK_DIR}" \
-  --projectname="${STUDY_NAME}" \
-  --path="${WORK_DIR}/${STUDY_NAME}" \
-  --sessions="${SESSIONS}" \
-  --sessionids="${SESSIONS}" \
-  --sessionsfoldername="sessions" \
-  --turnkeytype="${RUNTURNKEY_TYPE}" \
-  --container="${QUNEX_CONTAINER}" \
-  --overwrite="yes" \
-  --turnkeysteps="${RUNTURNKEY_STEPS}"\
-  --parsessions="2" 
-  --sessionsfolder='${WORK_DIR}/${STUDY_NAME}/sessions' \ 
-  --modality='T2w' \
-  #--scheduler="SLURM,time=23:59:00,ntasks=1,cpus-per-task=1,mem-per-cpu=8000,partition=day"
-  --scheduler="SLURM,time=6:00:00,ntasks=1,cpus-per-task=1,mem-per-cpu=8000,partition=day"
 
   
 # Print same file name across several folders:
@@ -452,162 +427,7 @@ qunex_container run_turnkey \
   --scheduler="SLURM,time=23:59:00,ntasks=2,cpus-per-task=1,mem-per-cpu=12000,partition=day"
   
   
-  
-# -- This is a  copy and paste from terminal
-[Sara@Grace processing]$ qunex_container run_turnkey \
->   --rawdatainput="${RAW_DATA}" \
->   --batchfile="${INPUT_BATCH_FILE}" \
->   --mappingfile="${INPUT_MAPPING_FILE}" \
->   --workingdir="${WORK_DIR}" \
->   --projectname="${STUDY_NAME}" \
->   --path="${WORK_DIR}/${STUDY_NAME}" \
->   --sessions="${SESSIONS}" \
->   --sessionids="${SESSIONS}" \
->   --sessionsfoldername="sessions" \
->   --turnkeytype="${RUNTURNKEY_TYPE}" \
->   --container="${QUNEX_CONTAINER}" \
->   --turnkeysteps="${RUNTURNKEY_STEPS}" \
->   --overwrite="yes" \
->   --parsessions="4" \
->   --scheduler="SLURM,time=23:59:00,ntasks=2,cpus-per-task=1,mem-per-cpu=12000,partition=day"
-
---> QuNex will run the command over 36 sessions. It will utilize:
-
-    Scheduled jobs: 9 
-    Maximum sessions run in parallel for a job: 4.
-    Maximum elements run in parallel for a session: 1.
-    Up to 4 processes will be utilized for a job.
-
-    Job #1 will run sessions: 4CC349CETASK,4F240048TASK,0CD703D8MOV,2D4F1A3FMOV
-    Job #2 will run sessions: 322873DBMOV,4CC349CEMOV,4F240048MOV,74A071C7MOV
-    Job #3 will run sessions: 6318F835MOV,79D18573MOV,7DCC3558MOV,7E280E50MOV
-    Job #4 will run sessions: 8FE71FB4MOV,909B4DFCMOV,911334BCMOV,A1D54FA7MOV
-    Job #5 will run sessions: A5132BBBMOV,D42AAB7FMOV,CF4DF134MOV,E0AB0EE6MOV
-    Job #6 will run sessions: fNIRS001MOV,2D4F1A3FTASK,322873DBTASK,74A071C7TASK
-    Job #7 will run sessions: 6318F835TASK,79D18573TASK,7DCC3558TASK,7E280E50TASK
-    Job #8 will run sessions: 909B4DFCTASK,8FE71FB4TASK,911334BCTASK,9ACD9827TASK
-    Job #9 will run sessions: A5132BBBTASK,D42AAB7FTASK,CF4DF134TASK,E0AB0EE6TASK
-
-Submitting:
-------------------------------
-#!/bin/sh
-#SBATCH --ntasks=2
-#SBATCH --mem-per-cpu=12000
-#SBATCH --partition=day
-#SBATCH --cpus-per-task=1
-#SBATCH --time=23:59:00
-#SBATCH --job-name=schedule
-
-singularity exec /home/ss2569/software/Singularity/qunex_suite-0.90.10.sif bash /home/ss2569/tmpwH6jWj
-
-
-Submitting:
-------------------------------
-#!/bin/sh
-#SBATCH --ntasks=2
-#SBATCH --mem-per-cpu=12000
-#SBATCH --partition=day
-#SBATCH --cpus-per-task=1
-#SBATCH --time=23:59:00
-#SBATCH --job-name=schedule
-
-singularity exec /home/ss2569/software/Singularity/qunex_suite-0.90.10.sif bash /home/ss2569/tmppPQvPr
-
-
-Submitting:
-------------------------------
-#!/bin/sh
-#SBATCH --ntasks=2
-#SBATCH --mem-per-cpu=12000
-#SBATCH --partition=day
-#SBATCH --cpus-per-task=1
-#SBATCH --time=23:59:00
-#SBATCH --job-name=schedule
-
-singularity exec /home/ss2569/software/Singularity/qunex_suite-0.90.10.sif bash /home/ss2569/tmpmSASgd
-
-
-Submitting:
-------------------------------
-#!/bin/sh
-#SBATCH --ntasks=2
-#SBATCH --mem-per-cpu=12000
-#SBATCH --partition=day
-#SBATCH --cpus-per-task=1
-#SBATCH --time=23:59:00
-#SBATCH --job-name=schedule
-
-singularity exec /home/ss2569/software/Singularity/qunex_suite-0.90.10.sif bash /home/ss2569/tmpbLPCUm
-
-
-Submitting:
-------------------------------
-#!/bin/sh
-#SBATCH --ntasks=2
-#SBATCH --mem-per-cpu=12000
-#SBATCH --partition=day
-#SBATCH --cpus-per-task=1
-#SBATCH --time=23:59:00
-#SBATCH --job-name=schedule
-
-singularity exec /home/ss2569/software/Singularity/qunex_suite-0.90.10.sif bash /home/ss2569/tmp2IUI5w
-
-
-Submitting:
-------------------------------
-#!/bin/sh
-#SBATCH --ntasks=2
-#SBATCH --mem-per-cpu=12000
-#SBATCH --partition=day
-#SBATCH --cpus-per-task=1
-#SBATCH --time=23:59:00
-#SBATCH --job-name=schedule
-
-singularity exec /home/ss2569/software/Singularity/qunex_suite-0.90.10.sif bash /home/ss2569/tmpW2q5KK
-
-
-Submitting:
-------------------------------
-#!/bin/sh
-#SBATCH --ntasks=2
-#SBATCH --mem-per-cpu=12000
-#SBATCH --partition=day
-#SBATCH --cpus-per-task=1
-#SBATCH --time=23:59:00
-#SBATCH --job-name=schedule
-
-singularity exec /home/ss2569/software/Singularity/qunex_suite-0.90.10.sif bash /home/ss2569/tmpUFQZzX
-
-
-Submitting:
-------------------------------
-#!/bin/sh
-#SBATCH --ntasks=2
-#SBATCH --mem-per-cpu=12000
-#SBATCH --partition=day
-#SBATCH --cpus-per-task=1
-#SBATCH --time=23:59:00
-#SBATCH --job-name=schedule
-
-singularity exec /home/ss2569/software/Singularity/qunex_suite-0.90.10.sif bash /home/ss2569/tmp8Q1W3G
-
-
-Submitting:
-------------------------------
-#!/bin/sh
-#SBATCH --ntasks=2
-#SBATCH --mem-per-cpu=12000
-#SBATCH --partition=day
-#SBATCH --cpus-per-task=1
-#SBATCH --time=23:59:00
-#SBATCH --job-name=schedule
-
-
-
-# --- Running QC
-export RUNTURNKEY_STEPS="run_qc_t1w,run_qc_t2w"
-This is in the help for qunex runTurnkey
-
+ 
 
 # --- create_conc session
 #export SESSIONS="2D4F1A3FTASK, 322873DBTASK, 4CC349CETASK, 4F240048TASK, 6318F835TASK, 74A071C7TASK, 79D18573TASK, 7DCC3558TASK, 7E280E50TASK, 8FE71FB4TASK, 909B4DFCTASK, 911334BCTASK, 9ACD9827TASK, A5132BBBTASK, CF4DF134TASK, D42AAB7FTASK, E0AB0EE6TASK"
