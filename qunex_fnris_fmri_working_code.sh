@@ -80,7 +80,7 @@ cat /home/ss2569/project/Studies/fMRI_fNIRS_rerun/sessions/2D4F1A3FTASK/nii/61.j
 # What to change in batch files before starting a new study
 # Pre Freesurfer parameters (dwell time information is found in json files for T1, T2 and spin echo field maps):
 _hcp_t1samplespacing    : 0.0000082 # 8.2e-06 Dwell time, 8.2e-6 = 8.2 x 10-6 = 0.0000082, 8.2 x 0.000001 = 0.0000082
-_hcp_t2samplespacing    : 0.0000081 # 	"DwellTime": 8.1e-06, ) 0.0000081
+_hcp_t2samplespacing    : 0.0000081 # 	"DwellTime": 8.1e-06,  0.0000081
 _hcp_seechospacing      : 0.000510012  # "EffectiveEchoSpacing" of Spin echo field map
 
 # fMRI Volume parameters (dwell time obtained from functional bold run in json file):
@@ -109,6 +109,11 @@ cd qunex
 # -- Login into the Docker repository for QuNex. Where you replace <username> with your username. You can get it, or change it at https://gitlab.qunex.yale.edu/-/profile/ account. 
 docker login gitlab.qunex.yale.edu:5002 -u sara.sanchez.alonso@yale.edu
 
+# Note on qunex_container script: the qunex_container script allows executing and scheduling QuNex commands via the previously downloaded container 
+# in a user friendly fashion. With the qunex_container you can execute QuNex commands the same way as they would if QuNex would be installed from source. The only 
+# difference is that instead of qunex you use the qunex_container command and provide the --container parameter which points to the container you want to use. To 
+# use the script we should add it to the PATH variable (you can also copy it into a folder that is already in PATH, e.g. /usr/bin) and make it executable:
+
 
 
 # This is how you would manually create a new study off the singularity shell (not to be confused with the singularity container that can be scheduled through the scheduler flag)
@@ -135,8 +140,8 @@ run_qc_t2w  # Qualitative QC of T2
 run_qc_bold  # Qualitative QC of BOLD runs
 map_hcp_data # maps the results of HCP preprocessing (in MNINonLinear) to the `<sessionsfolder>/<session id>/images<img_suffix>` folder structure.
 create_bold_brain_masks #  Quantitative QC
-compute_bold_stats  # Quantitative QC
-create_stats_report #  Quantitative QC
+compute_bold_stats  # Quantitative QC, note that here you will have to include the name of the bold run in the turnkey command. Leave batch file as it is with bolds=all
+create_stats_report #  Quantitative QC, note that here you will have to include the name of the bold run in the turnkey command (all names together separated by a pipe |). Leave batch file as it is with bolds=all
 extract_nuisance_signal #  Quantitative QC
 '----> Perform visual QC of structural and functional images before proceeding'
 '----> Generate event (fidl) and summary (conc) files before proceeding. They are stored in sessions/inbox. These files are created manually. Check code.'
@@ -378,7 +383,7 @@ export RUNTURNKEY_TYPE="local"
 #export RUNTURNKEY_STEPS="create_study"   # This is the first run_turnkey step that needs to be executed prior to continuing. After this step is done, the XNAT raw data needs to be populated and the mapping file and the batch file need to be prepared prior to continuing with map_raw_data
 
 #export RUNTURNKEY_STEPS="create_session_info,setup_hcp,create_batch" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
-export RUNTURNKEY_STEPS="run_qc_bold" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
+export RUNTURNKEY_STEPS="compute_bold_stats" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
 
 #echo $INPUT_MAPPING_FILE
 #echo $SESSIONS
@@ -405,10 +410,17 @@ qunex_container run_turnkey \
   --sessionsfoldername="sessions" \
   --turnkeytype="${RUNTURNKEY_TYPE}" \
   --container="${QUNEX_CONTAINER}" \
+  --bolds="langmath|checkerboard|rest|movieDM|movieTP"\
   --overwrite="yes" \
   --turnkeysteps="${RUNTURNKEY_STEPS}" \
   --parsessions="1" \
   --scheduler="SLURM,time=23:59:00,ntasks=1,cpus-per-task=1,mem-per-cpu=8000,partition=day"
+
+
+# compute_bold_stats
+#--bolds="langmath|checkerboard|rest|movieDM|movieTP"\
+#--bolds="movieDM"\
+
 
 
 
