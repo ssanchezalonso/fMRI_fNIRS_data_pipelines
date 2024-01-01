@@ -113,13 +113,19 @@ general_find_peaks  # Identify cluster peaks and get their information
 # curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01791/scans/ALL/files\?format=zip --output 4F240048TASK.zip
 
 
-# -- Set the name of the study
-export STUDY_NAME="fMRI_fNIRS_rerun" 
 
+
+# ------------------------------------
+# ----------- DATA ANALYSIS ----------
+# ------------------------------------
+
+# -- Set the name of the study
+export STUDY_NAME="fMRI_fNIRS_rerun"
+#export STUDY_NAME="HBN_BBRF_rerun"
 
 # -- Set your working directory
- export WORK_DIR="/gpfs/gibbs/pi/aslin/ss2569/Studies"
- 
+export WORK_DIR="/gpfs/gibbs/pi/aslin/ss2569/Studies"
+
  
 # -- Location of previously prepared data
 export RAW_DATA="${WORK_DIR}/${STUDY_NAME}/sessions/inbox/MR"
@@ -135,8 +141,8 @@ export INPUT_BATCH_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_bat
 #export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_2D4F1A3FTASK_rerun.txt"
 
 # -- Sessions to run
-export SESSIONS="2D4F1A3FTASK, 4F240048TASK, CF4DF134TASK, 0CD703D8MOV, 2D4F1A3FMOV"
-#export SESSIONS="0CD703D8MOV, 2D4F1A3FMOV"
+#export SESSIONS="2D4F1A3FTASK, 4F240048TASK, CF4DF134TASK, 0CD703D8MOV, 2D4F1A3FMOV"
+export SESSIONS="4F240048TASK"
 
 
 # -- You will run everything locally
@@ -155,7 +161,8 @@ export RUNTURNKEY_TYPE="local"
 
 #export RUNTURNKEY_STEPS="create_study"   # This is the first run_turnkey step that needs to be executed prior to continuing. After this step is done, the XNAT raw data needs to be populated and the mapping file and the batch file need to be prepared prior to continuing with map_raw_data
 
-export RUNTURNKEY_STEPS="extract_nuisance_signal" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
+export RUNTURNKEY_STEPS="compute_bold_stats"
+# This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
 
 
 # -- Note to self: This step can follow a run_turnkey command that uses create_study, either directly from the command line (see top of code) or through the contained via the scheduler flag. 
@@ -174,18 +181,106 @@ qunex_container run_turnkey \
   --path="${WORK_DIR}/${STUDY_NAME}" \
   --sessions="${SESSIONS}" \
   --sessionids="${SESSIONS}" \
-  --sessionsfoldername="sessions" \
+  --sessionsfolder="sessions" \
   --turnkeytype="${RUNTURNKEY_TYPE}" \
   --container="${QUNEX_CONTAINER}" \
-  --bolds="langmath|checkerboard|rest|movieDM|movieTP"\
+  --bolds="langmath|checkerboard|rest|movieDM|movieTP" \
+  --overwrite="yes" \
+  --turnkeysteps="${RUNTURNKEY_STEPS}" \
+  --parsessions="1" \
+  --scheduler="SLURM,time=23:59:00,ntasks=1,cpus-per-task=1,mem-per-cpu=8000,partition=day"
+  
+#   qunex_container v0.1.0
+#
+#   qunexContaiiner is a self-standing command that can run QuNex commands 
+#   against a Singularity or a Docker QuNex container. To run an QuNex command 
+#   against a container the basic call is::
+#
+#       qunex_container <qunex command> [parameters]         --container="<a path to the Singularity image or a Docker container name>" [additional options]
+#   
+#   `qunex command` is any command supported by QuNex. `parameters` are any
+#   parameters that should be passed to the qunex command. This part is the same
+#   as running::
+#
+#       qunex <qunex command> [parameters]
+#
+#   from within a container or on a self-standing QuNex installation. For list 
+#   of commands and 
+#
+# ------------------------------------
+# ----------- HCP PIPELINES ----------
+# ------------------------------------
+# Code to run all HCP functions
+# -- Set the name of the study
+export STUDY_NAME="fMRI_fNIRS_rerun"
+#export STUDY_NAME="HBN_BBRF_rerun"
+
+# -- Set your working directory
+export WORK_DIR="/gpfs/gibbs/pi/aslin/ss2569/Studies"
+
+ 
+# -- Location of previously prepared data
+export RAW_DATA="${WORK_DIR}/${STUDY_NAME}/sessions/inbox/MR"
+
+
+# -- Batch parameters file         
+# -- This file needs to be added after create_study is executed and after the study_name variable is used in QuNex to generate the folder structure using create_study 
+export INPUT_BATCH_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_batch_rerun.txt"
+
+# -- Mapping file  
+# -- This required special attention to ensure that the correct T1w file is referenced from the sessions.txt 
+# -- This file needs to be added after create_study is executed and after the study_name variable is used in QuNex to generate the folder structure using create_study
+#export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_2D4F1A3FTASK_rerun.txt"
+
+# -- Sessions to run
+export SESSIONS="4F240048TASK, 2D4F1A3FTASK"
+
+
+# -- You will run everything locally
+export RUNTURNKEY_TYPE="local"
+
+# -- List the processing steps (QuNex commands) you want to run
+# -- The sequence below first prepares the data 
+# -- and then executes the whole HCP minimal preprocessing pipeline
+#export RUNTURNKEY_STEPS="create_study,map_raw_data,import_dicom,create_session_info,setup_hcp,create_batch,hcp_pre_freesurfer,hcp_freesurfer,hcp_post_freesurfer,hcp_fmri_volume,hcp_fmri_surface"
+                     #"create_study map_raw_data import_dicom create_session_info setup_hcp create_batch export_hcp hcp_pre_freesurfer hcp_freesurfer hcp_post_freesurfer 
+                     #run_qc_t1w run_qc_t2w run_qc_myelin hcp_fmri_volume hcp_fmri_surface run_qc_bold hcpd run_qc_dwi dwi_legacy run_qc_dwi_legacy dwi_eddy_qc run_qc_dwi_eddy 
+                     #dwi_dtifit run_qc_dwi_dtifit dwi_bedpostx_gpu run_qc_dwi_process run_qc_dwi_bedpostx dwi_pre_tractography dwi_parcellate 
+                     #dwi_seed_tractography_dense run_qc_custom map_hcp_data create_bold_brain_masks compute_bold_stats create_stats_report 
+                     #extract_nuisance_signal preprocess_bold preprocess_conc general_plot_bold_timeseries bold_parcellation parcellate_bold 
+                     #compute_bold_fc_seed compute_bold_fc_gbc run_qc_bold_fc 
+
+#export RUNTURNKEY_STEPS="create_study"   # This is the first run_turnkey step that needs to be executed prior to continuing. After this step is done, the XNAT raw data needs to be populated and the mapping file and the batch file need to be prepared prior to continuing with map_raw_data
+
+export RUNTURNKEY_STEPS="hcp_pre_freesurfer"
+# This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
+
+
+# -- Note to self: This step can follow a run_turnkey command that uses create_study, either directly from the command line (see top of code) or through the contained via the scheduler flag. 
+#   --sessions="${SESSIONS}" \  # A list of sessions to manually input and to run locally on the file, which will bypass the batch 
+#   --sessionids="${SESSIONS}" \ # A list of sessions to select from the batch explicitly 
+#   --sessionsfoldername="sessions" \ # flag not presentin run_turnkey because it is a generic qunex command that the entire suite reads irrespective of any one command
+#   --container="${QUNEX_CONTAINER}" \ # flag not present in run_turnkey because it is a generic qunex command that the entire suite reads irrespective of any one command
+
+
+qunex_container run_turnkey \
+  --rawdatainput="${RAW_DATA}" \
+  --paramfile="${INPUT_BATCH_FILE}" \
+  --mappingfile="${INPUT_MAPPING_FILE}" \
+  --workingdir="${WORK_DIR}" \
+  --projectname="${STUDY_NAME}" \
+  --path="${WORK_DIR}/${STUDY_NAME}" \
+  --sessions="${SESSIONS}" \
+  --sessionids="${SESSIONS}" \
+  --sessionsfolder="sessions" \
+  --turnkeytype="${RUNTURNKEY_TYPE}" \
+  --container="${QUNEX_CONTAINER}" \
   --overwrite="yes" \
   --turnkeysteps="${RUNTURNKEY_STEPS}" \
   --parsessions="1" \
   --scheduler="SLURM,time=23:59:00,ntasks=1,cpus-per-task=1,mem-per-cpu=8000,partition=day"
   
   
-
-
 # compute_bold_stats
 #--bolds="langmath|checkerboard|rest|movieDM|movieTP"\
 #--bolds="movieDM"\
@@ -194,6 +289,10 @@ qunex_container run_turnkey \
 #--bolds="langmath|checkerboard|rest|movieDM|movieTP"\
 
   
+# ------------------------------------
+# ----------- DATA QC ----------------
+# ------------------------------------
+
 
 # Doing QC on MRI data
 # 
@@ -444,7 +543,7 @@ curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experimen
 # -- How to submit jobs with SCHEDULERs (remember that access to the container is already set up on bash profile on QuNex environment setup)
 
 # -- Set the name of the study
-export STUDY_NAME="fMRI_fNIRS"
+export STUDY_NAME="fMRI_fNIRS_rerun"
 
 # -- Set your working directory
 export WORK_DIR="/home/ss2569/project/Studies"
@@ -453,7 +552,7 @@ export WORK_DIR="/home/ss2569/project/Studies"
 export RAW_DATA="${WORK_DIR}/${STUDY_NAME}/sessions/inbox/MR"
 
 # -- Batch parameters file          
-export INPUT_BATCH_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_batch.txt"
+export INPUT_BATCH_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_batch_rerun.txt"
 
 # -- Mapping file   
 #export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/"
@@ -461,7 +560,7 @@ export INPUT_BATCH_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_bat
 # -- Sessions to run
 #export SESSIONS="4CC349CETASK,4F240048TASK,0CD703D8MOV,2D4F1A3FMOV,322873DBMOV,4CC349CEMOV,4F240048MOV,74A071C7MOV,6318F835MOV,79D18573MOV,7DCC3558MOV,7E280E50MOV,8FE71FB4MOV,909B4DFCMOV,911334BCMOV,A1D54FA7MOV,A5132BBBMOV,D42AAB7FMOV,CF4DF134MOV,E0AB0EE6MOV,fNIRS001MOV,2D4F1A3FTASK,322873DBTASK,74A071C7TASK,6318F835TASK,79D18573TASK,7DCC3558TASK,7E280E50TASK,909B4DFCTASK,8FE71FB4TASK,911334BCTASK,9ACD9827TASK,A5132BBBTASK,D42AAB7FTASK,CF4DF134TASK,E0AB0EE6TASK"
 #export SESSIONS="0CD703D8MOV, 2D4F1A3FMOV, 2D4F1A3FTASK, 322873DBMOV, 322873DBTASK, 4CC349CEMOV, 4CC349CETASK, 4F240048MOV, 4F240048TASK, 6318F835MOV, 6318F835TASK, 74A071C7MOV, 74A071C7TASK, 79D18573MOV, 79D18573TASK, 7DCC3558MOV, 7DCC3558TASK, 7E280E50MOV, 7E280E50TASK, 8FE71FB4MOV, 8FE71FB4TASK, 909B4DFCMOV, 909B4DFCTASK, 911334BCMOV, 911334BCTASK, 9ACD9827TASK, A1D54FA7MOV, A5132BBBMOV, A5132BBBTASK, CF4DF134MOV, D42AAB7FMOV, D42AAB7FTASK, E0AB0EE6TASK, fNIRS001MOV"
-export SESSIONS="8FE71FB4TASK"
+export SESSIONS="4F240048TASK"
 
 
 # -- You will run everything on the local file system as opposed to pulling data from a database (e.g. XNAT system)
@@ -469,7 +568,7 @@ export RUNTURNKEY_TYPE="local"
 #export RUNTURNKEY_STEPS="create_study,map_raw_data,import_dicom,create_session_info,setup_hcp,create_batch,hcp_pre_freesurfer,hcp_freesurfer,hcp_post_freesurfer,hcp_fmri_volume,hcp_fmri_surface"
 #export RUNTURNKEY_STEPS="run_qc_t1w,run_qc_t2w, run_qc_bold, map_hcp_data, create_bold_brain_masks compute_bold_stats create_stats_report preprocess_bold preprocess_conc"
 
-export RUNTURNKEY_STEPS="create_stats_report"
+export RUNTURNKEY_STEPS="compute_bold_stats"
 
 qunex_container run_turnkey \
   --rawdatainput="${RAW_DATA}" \

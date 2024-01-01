@@ -174,8 +174,15 @@ general_find_peaks  # Identify cluster peaks and get their information
 # export QUNEX_CONTAINER=${HOME}/software/Singularity/qunex_suite-0.90.10.sif
 
 
+
+# ------------------------------------
+# ------ RETRIEVING DATA FROM XNAT ---
+# ------------------------------------
+
+
 # -- After running create_study, make sure that the following curl calls are executed to populate the raw data folder: 
-# -- Note that you need to obtain the accession numbers from XNAT. To do this, go to Browse --> Data --> MR Sessions. From there, edit the columns and download the csv file
+# -- Note that you need to obtain the accession numbers from XNAT. To do this, go to Browse --> Data --> MR Sessions. From there, edit the columns and download the csv file and keep the following
+# -- columns: Label, Data, Subject, Session
 # -- Add columns the following columns: MR ID, Date, Subject, Session (i.e., Subject Accession Number). Use several tmux windows to speed up the process
 tmux
 ssh transfer
@@ -277,6 +284,10 @@ curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experimen
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01463/scans/ALL/files\?format=zip --output fNIRS001MOV.zip
 
 
+# ------------------------------------
+# ------ CREATING MAPPING FILES ------
+# ------------------------------------
+
 
 # -- How to create MAPPING FILES when order/number of scans collected is not the same across subjects
 # First, run map_raw_data and import_dicom to generate a session.txt file for each subject. 
@@ -341,7 +352,7 @@ export STUDY_NAME="fMRI_fNIRS"
 
 
 # -- Set your working directory
-export WORK_DIR="${HOME}/project/Studies"
+export WORK_DIR="/gpfs/gibbs/pi/aslin/ss2569/Studies"
  
  
 # -- Location of previously prepared data
@@ -360,8 +371,8 @@ export INPUT_BATCH_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_bat
 
 
 # -- Sessions to run
-export SESSIONS="2D4F1A3FTASK, 09D5A7DETASK, 0CD703D8MOV, 0CD703D8TASK, 2A780BC0TASK, 2D4F1A3FMOV, 322873DBMOV, 322873DBTASK, 3FE06F21MOV, 3FE06F21TASK, 464A8A6AMOV, 464A8A6ATASK, 4CC349CEMOV, 4CC349CETASK, 4F240048MOV, 4F240048TASK, 517B0FF4MOV, 517B0FF4TASK, 6318F835MOV, 6318F835TASK, 66885593MOV, 66885593TASK, 66C84E7DMOV, 66C84E7DTASK, 69A93047MOV, 69A93047TASK, 74A071C7MOV, 74A071C7TASK, 77272AFAMOV, 77272AFATASK, 79D18573MOV, 79D18573TASK, 79E1C3DCMOV, 7DCC3558MOV, 7DCC3558TASK, 7E280E50MOV, 7E280E50TASK, 88452458MOV, 88452458TASK, 8FE71FB4MOV, 8FE71FB4TASK, 909B4DFCMOV, 909B4DFCTASK, 911334BCMOV, 911334BCTASK, 9343ED99MOV, 9343ED99TASK, 9ACD9827MOV, 9ACD9827TASK, 9C60314AMOV, 9C60314ATASK, 9F9FEE9DMOV, 9F9FEE9DTASK, A1D54FA7MOV, A5132BBBMOV, A5132BBBTASK, A7320F89MOV, A7320F89TASK, B03B899FMOV, B03B899FTASK, CF4DF134MOV, CF4DF134TASK, D17FA3E9MOV, D17FA3E9TASK, D42AAB7FMOV, D42AAB7FTASK, DB5C398BMOV, DB5C398BTASK, DC485224MOV, DC485224TASK, E0AB0EE6MOV, E0AB0EE6TASK, E894F81EMOV, E894F81ETASK, fNIRS001MOV"
-#export SESSIONS="2D4F1A3FTASK"
+#export SESSIONS="2D4F1A3FTASK, 09D5A7DETASK, 0CD703D8MOV, 0CD703D8TASK, 2A780BC0TASK, 2D4F1A3FMOV, 322873DBMOV, 322873DBTASK, 3FE06F21MOV, 3FE06F21TASK, 464A8A6AMOV, 464A8A6ATASK, 4CC349CEMOV, 4CC349CETASK, 4F240048MOV, 4F240048TASK, 517B0FF4MOV, 517B0FF4TASK, 6318F835MOV, 6318F835TASK, 66885593MOV, 66885593TASK, 66C84E7DMOV, 66C84E7DTASK, 69A93047MOV, 69A93047TASK, 74A071C7MOV, 74A071C7TASK, 77272AFAMOV, 77272AFATASK, 79D18573MOV, 79D18573TASK, 79E1C3DCMOV, 7DCC3558MOV, 7DCC3558TASK, 7E280E50MOV, 7E280E50TASK, 88452458MOV, 88452458TASK, 8FE71FB4MOV, 8FE71FB4TASK, 909B4DFCMOV, 909B4DFCTASK, 911334BCMOV, 911334BCTASK, 9343ED99MOV, 9343ED99TASK, 9ACD9827MOV, 9ACD9827TASK, 9C60314AMOV, 9C60314ATASK, 9F9FEE9DMOV, 9F9FEE9DTASK, A1D54FA7MOV, A5132BBBMOV, A5132BBBTASK, A7320F89MOV, A7320F89TASK, B03B899FMOV, B03B899FTASK, CF4DF134MOV, CF4DF134TASK, D17FA3E9MOV, D17FA3E9TASK, D42AAB7FMOV, D42AAB7FTASK, DB5C398BMOV, DB5C398BTASK, DC485224MOV, DC485224TASK, E0AB0EE6MOV, E0AB0EE6TASK, E894F81EMOV, E894F81ETASK, fNIRS001MOV"
+export SESSIONS="2D4F1A3FTASK"
 
 
 # 
@@ -457,8 +468,8 @@ export QUNEX_CONTAINER=${HOME}/software/Singularity/qunex_suite-0.90.10.sif
 #export SESSIONS="2D4F1A3FTASK 322873DBTASK 4CC349CETASK 4F240048TASK 6318F835TASK 74A071C7TASK 79D18573TASK 7DCC3558TASK 7E280E50TASK s8FE71FB4TASK 909B4DFCTASK 911334BCTASK 9ACD9827TASK A1D54FA7TASK A5132BBBTASK CF4DF134TASK D42AAB7FTASK E0AB0EE6TASK"
 
 qunex_container  preprocess_conc \
-  --sessions="/home/ss2569/project/Studies/fMRI_fNIRS/processing/fMRI_fNIRS_batch.txt" \
-  --sessionsfolder="/home/ss2569/project/Studies/fMRI_fNIRS/sessions" \
+  --sessions="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/processing/fMRI_fNIRS_batch.txt" \
+  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions" \
   --overwrite="no" \
   --bolds="checkerboard" \
   --event_file="AR_check" \
