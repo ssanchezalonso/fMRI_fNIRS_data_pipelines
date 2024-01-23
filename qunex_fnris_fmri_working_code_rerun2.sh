@@ -110,12 +110,16 @@ create_stats_report #  Quantitative QC
 extract_nuisance_signal #  Quantitative QC
 '----> Perform visual QC of structural and functional images before proceeding'
 '----> Generate event (fidl) and summary (conc) files before proceeding. They are stored in sessions/inbox. These files are created manually. Check code.'
-preprocess_bold # Prepares BOLD files for further functional connectivity analysis.
+'----> conc files should contain a list of BOLD image files that are to be included in the analysis in the order in which tehy are to be concatenated'
+'----> fidl files start with the information on TR with which the BOLD images were acquitred and the list of events that are to be modeled. Following eent duration, one
+can also specify teh value of additional behavioral (or other) coregressors. Note that it is essential that the sequence of BOLD image fiels in .conc files matches the timing information
+in .fild files. Specifically,t he timing information in .fidl files is given as if task BOLD images would represent a single uninterrupted scan'
+# preprocess_bold #  preprocess_bold can be used when task spanned only a single BOLD image. More commonly though, tasks spans a series of BOLD images specified in a .conc file in which case preprocess_conc should be used
 preprocess_conc # Performs spatial smoothing, temporal filtering, removal of nuisance signals and complex modeling of events.
 parcellate_bold # only needed if parcellating the data
 # Note: you only need to use preprocess_bold or preprocess_con, not both. They perform the same steps (see below)
 '----> Generate list files before proceeding. This file has to be created manually.'
-general_extract_glm_volumes  # Extract whole-brain effects of interest
+general_extract_glm_volumes  # Extract whole-brain GLM estimates of the effects of interest, organizes and saves them in the desired manner.
 run_palm  # Perform group level CIFTI or volume-based analyses via PALM
 mask_map, join_maps # Threshold,  combine and prepare maps for visualization
 general_find_peaks  # Identify cluster peaks and get their information
@@ -288,9 +292,9 @@ qunex_container run_turnkey \
   
   
 
-# ------------------------------------
-# ----------- HCP PIPELINES ----------
-# ------------------------------------
+# -------------------------------------
+# ----------- 2. HCP PIPELINES --------
+# -------------------------------------
 # Code to run all HCP functions
 # -- Set the name of the study
 export STUDY_NAME="fMRI_fNIRS_rerun2"
@@ -325,7 +329,7 @@ export RUNTURNKEY_TYPE="local"
 # -- and then executes the whole HCP minimal preprocessing pipeline
 #export RUNTURNKEY_STEPS="create_study,map_raw_data,import_dicom,create_session_info,setup_hcp,create_batch,hcp_pre_freesurfer,hcp_freesurfer,hcp_post_freesurfer,hcp_fmri_volume,hcp_fmri_surface"
                      #"create_study map_raw_data import_dicom create_session_info setup_hcp create_batch export_hcp hcp_pre_freesurfer hcp_freesurfer hcp_post_freesurfer 
-                     #run_qc_t1w run_qc_t2w run_qc_myelin hcp_fmri_volume hcp_fmri_surface run_qc_bold hcpd run_qc_dwi dwi_legacy run_qc_dwi_legacy dwi_eddy_qc run_qc_dwi_eddy 
+                     #run_qc_t1w run_qc_t2w run_qc_myelin hcp_fmri_volume hcp_fmri_surface run_qc_bold  run_qc_dwi dwi_legacy run_qc_dwi_legacy dwi_eddy_qc run_qc_dwi_eddy 
                      #dwi_dtifit run_qc_dwi_dtifit dwi_bedpostx_gpu run_qc_dwi_process run_qc_dwi_bedpostx dwi_pre_tractography dwi_parcellate 
                      #dwi_seed_tractography_dense run_qc_custom map_hcp_data create_bold_brain_masks compute_bold_stats create_stats_report 
                      #extract_nuisance_signal preprocess_bold preprocess_conc general_plot_bold_timeseries bold_parcellation parcellate_bold 
@@ -333,7 +337,7 @@ export RUNTURNKEY_TYPE="local"
 
 #export RUNTURNKEY_STEPS="create_study"   # This is the first run_turnkey step that needs to be executed prior to continuing. After this step is done, the XNAT raw data needs to be populated and the mapping file and the batch file need to be prepared prior to continuing with map_raw_data
 
-export RUNTURNKEY_STEPS="hcp_fmri_surface"
+export RUNTURNKEY_STEPS="extract_nuisance_signal"
 # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
 
 
@@ -361,99 +365,72 @@ qunex_container run_turnkey \
   --parsessions="1" \
   --scheduler="SLURM,time=23:59:00,ntasks=1,cpus-per-task=1,mem-per-cpu=8000,partition=day"
   
-# TESTING SCRIPT
-# -- Set the name of the study
-export STUDY_NAME="fMRI_fNIRS_rerun"
-
-# -- Set your working directory
-export WORK_DIR="/gpfs/gibbs/pi/aslin/ss2569/Studies"
- 
- 
-# -- Location of previously prepared data
-export RAW_DATA="${WORK_DIR}/${STUDY_NAME}/sessions/inbox/MR"
-
-
-# -- Batch parameters file         
-# -- This file needs to be added after create_study is executed and after the study_name variable is used in QuNex to generate the folder structure using create_study 
-#export INPUT_BATCH_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/HBN_BBRF_batch1.txt"
-export INPUT_BATCH_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_batch_rerun.txt"
-
-
-# -- Mapping file  
-# -- This required special attention to ensure that the correct T1w file is referenced from the sessions.txt 
-# -- This file needs to be added after create_study is executed and after the study_name variable is used in QuNex to generate the folder structure using create_study
-#export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/HBN_BBRF_mapping1.txt"
-#export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/HBN_BBRF_mapping2.txt"
-
-
-# -- Sessions to run
-#export SESSIONS="NDARAC462DZH"
-# Running post freesurfer on:
-export SESSIONS="4F240048TASK"
-# Subject failed when running compute_bold_stats:
-# NDARAA306NT2, NDARAB653ZXP
-
-
-# Examples for batch file 1: NDARAA306NT2, NDARAC462DZH
-# Examples for batch file 2: NDARAB653ZXP, NDARAA947ZG5
-# Examples for batch file 3: NDARLK963HXP, NDARMZ518UH1
-
-# -- You will run everything locally
-export RUNTURNKEY_TYPE="local"
-
-
-
-# -- List the processing steps (QuNex commands) you want to run
-# -- The sequence below first prepares the data 
-# -- and then executes the whole HCP minimal preprocessing pipeline
-#export RUNTURNKEY_STEPS="create_study,map_raw_data,import_dicom,create_session_info,setup_hcp,create_batch,hcp_pre_freesurfer,hcp_freesurfer,hcp_post_freesurfer,hcp_fmri_volume,hcp_fmri_surface"
-                     #"create_study map_raw_data import_dicom create_session_info setup_hcp create_batch export_hcp hcp_pre_freesurfer hcp_freesurfer hcp_post_freesurfer 
-                     #run_qc_t1w run_qc_t2w run_qc_myelin hcp_fmri_volume hcp_fmri_surface run_qc_bold hcpd run_qc_dwi dwi_legacy run_qc_dwi_legacy dwi_eddy_qc run_qc_dwi_eddy 
-                     #dwi_dtifit run_qc_dwi_dtifit dwi_bedpostx_gpu run_qc_dwi_process run_qc_dwi_bedpostx dwi_pre_tractography dwi_parcellate 
-                     #dwi_seed_tractography_dense run_qc_custom map_hcp_data create_bold_brain_masks compute_bold_stats create_stats_report 
-                     #extract_nuisance_signal preprocess_bold preprocess_conc general_plot_bold_timeseries bold_parcellation parcellate_bold 
-                     #compute_bold_fc_seed compute_bold_fc_gbc run_qc_bold_fc 
-
-#export RUNTURNKEY_STEPS="create_study"   # This is the first run_turnkey step that needs to be executed prior to continuing. After this step is done, the XNAT raw data needs to be populated and the mapping file and the batch file need to be prepared prior to continuing with map_raw_data
-
-#export RUNTURNKEY_STEPS="create_session_info,setup_hcp,create_batch" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
-export RUNTURNKEY_STEPS="compute_bold_stats" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
-
-#echo $INPUT_MAPPING_FILE
-#echo $SESSIONS
-
-# -- Note to self: This step can follow a run_turnkey command that uses create_study, either directly from the command line (see top of code) or through the container via the scheduler flag. 
-#   --sessions="${SESSIONS}" \  # A list of sessions to manually input and to run locally on the file, which will bypass the batch 
-#   --sessionids="${SESSIONS}" \ # A list of sessions to select from the batch explicitly 
-#   --sessionsfoldername="sessions" \ # flag not presentin run_turnkey because it is a generic qunex command that the entire suite reads irrespective of any one command
-#   --container="${QUNEX_CONTAINER}" \ # flag not present in run_turnkey because it is a generic qunex command that the entire suite reads irrespective of any one command
-# You can run parcellate_bold with this code as well 
-
-qunex_container run_turnkey \
-  --rawdatainput="${RAW_DATA}" \
-  --paramfile="${INPUT_BATCH_FILE}" \
-  --mappingfile="${INPUT_MAPPING_FILE}" \
-  --workingdir="${WORK_DIR}" \
-  --projectname="${STUDY_NAME}" \
-  --path="${WORK_DIR}/${STUDY_NAME}" \
-  --sessions="${SESSIONS}" \
-  --sessionids="${SESSIONS}" \
-  --sessionsfolder="sessions" \
-  --turnkeytype="${RUNTURNKEY_TYPE}" \
-  --container="${QUNEX_CONTAINER}" \
-  --overwrite="yes" \
-  --turnkeysteps="${RUNTURNKEY_STEPS}" \
-  --parsessions="1" \
-  --scheduler="SLURM,time=23:59:00,ntasks=1,cpus-per-task=1,mem-per-cpu=8000,partition=day"
-  
-  
-# compute_bold_stats
-#--bolds="langmath|checkerboard|rest|movieDM|movieTP"\
-#--bolds="movieDM"\
-  
-# create_stats_report
-#--bolds="langmath|checkerboard|rest|movieDM|movieTP"\
-
   
 
+  
+# ------------------------------------
+# ----------- 3. DATA QC -------------
+# ------------------------------------
+
+# Doing QC on MRI data
+# 
+# -Go to the main QC folder. There you will find both BOLD and T1/T2 images.
+# -For BOLD, search for png. you will find both GS maps and GS time series. They only differ in how the global signal is represented.  Either as a mena value or per frame. You want to the GS timeseries
+# -The brain images represent global signal and SNR.
+# -Here, the key is to look at the segmentation in order to spot any problems and then look at the GS and SNR.
+# -For the T1 images, download the png files. Here, you are looking at the segmentation of pial and white matter surfaces. 
+# -You also have    surface and then  inflate surfaces with FreeSurfer segmentation.
+# -Here, you are looking for misalignments in the segments, or weird patterns in the surfaces.
+# 
+# -If you spot something that look strange, then go t workbench and look at the data more closely so that you have access to all the slides. There, you can provide pial and white matter surfaces with differen colors and see how they align with the segmentation. 
+# -You can switch on and off pial and white matter, depending on what you are interested in. You can also choose only one view (parietal, axial coronal) and go through the slides (P, C, A). 
+# -You can also look at the TNSR report. The TSNR report is project specific and you will need to compare across subjects to identify any issues.
+# 
+# -Global signal: Mean time course computed over all voxels within the brain. 
+# -SNR: The SNR compares the level of a desired signal to the level of background noise. The determination of the SNR is image-based and can be conceptualized by comparing the mean signal of the MR image to the background noise of the image. 
+# -Pial: surface representing the boundary between grey matter and cerebrospinal fluid. 
+
+# SUMMARY OF QC STEPS:
+# BOLD QC: Download png files of GS maps and GS time series and also the QC scenes. Visually assess segmentation and then look at GS and SNR.
+# Note that you have to create the folders in the analysis folder where you want to store the data
+# If you need to look at a given subject. Download the scenes from the following folder: sessions/CF4DF134TASK/hcp/CF4DF134TASK/qc
+CASES="2D4F1A3FTASK 4F240048TASK CF4DF134TASK 0CD703D8MOV 2D4F1A3FMOV"
+BOLDS="1 2 3 4 5"
+StudyFolder="/home/ss2569/project/Studies/fMRI_fNIRS_rerun"
+for CASE in ${CASES}; do for BOLD in ${BOLDS}; do cp ${StudyFolder}/sessions/QC/BOLD/${CASE}.BOLD.${BOLD}.QC.wb.scene.*.GStimeseries.QC.wb.png ${StudyFolder}/analysis/BOLD${BOLD}.QC; done; done
+for CASE in ${CASES}; do for BOLD in ${BOLDS}; do cp ${StudyFolder}/sessions/QC/BOLD/${CASE}.BOLD.${BOLD}.QC.wb.scene.*.GSmap.QC.wb.png ${StudyFolder}/analysis/BOLD${BOLD}.QC; done; done
+
+# Transfer data from cluster to local computer. This is done in your local computer directly.
+tmux
+scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/fMRI_fNIRS_rerun/analysis/BOLD1.QC/ .
+scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/fMRI_fNIRS_rerun/analysis/BOLD2.QC/ .
+scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/fMRI_fNIRS_rerun/analysis/BOLD3.QC/ .
+scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/fMRI_fNIRS_rerun/analysis/BOLD4.QC/ .
+scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/fMRI_fNIRS_rerun/analysis/BOLD5.QC/ .
+
+
+# T1w QC:
+CASES="2D4F1A3FTASK 4F240048TASK CF4DF134TASK 0CD703D8MOV 2D4F1A3FMOV"
+StudyFolder="/home/ss2569/project/Studies/fMRI_fNIRS_rerun"
+for CASE in ${CASES}; do  cp ${StudyFolder}/sessions/QC/T1w/${CASE}.T1w.QC.wb.scene.*.png ${StudyFolder}/analysis/T1w.QC; done
+# Transfer data from cluster to local computer. This is done on your local computer directly
+tmux
+scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/fMRI_fNIRS_rerun/analysis/T1w.QC/ .
+
+# T2w QC
+CASES="2D4F1A3FTASK 4F240048TASK CF4DF134TASK 0CD703D8MOV 2D4F1A3FMOV"
+StudyFolder="/home/ss2569/project/Studies/fMRI_fNIRS_rerun"
+for CASE in ${CASES}; do  cp ${StudyFolder}/sessions/QC/T2w/${CASE}.T2w.QC.wb.scene.*.png ${StudyFolder}/analysis/T2w.QC; done
+# Transfer data from cluster to local computer. This is done in your local computer directly. 
+tmux
+scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/fMRI_fNIRS_rerun/analysis/T2w.QC/ .
+
+
+# Euler number
+grep “euler # = v-e+f = 2g-2” done_hcp_freesurfer_NDAREM703YFD_2022-03-27_15.41.1648410078.log
+
+
+# T1 and T2 QC: Download png files. Look at the segmentation of pial and white matter surfaces. In the surface and inflated maps, you are looking for misalignments in the segments or strange patterns in the surfaces.
+# For T1 and T2, you can swith on an off pial and white matterr. You can also choose different views and go through the slices if you find something problematic in png files
+# tSNR report: Gather all tSNR reports. tSNR is project specific and you will need to compare across subjects to identify issues.
   
