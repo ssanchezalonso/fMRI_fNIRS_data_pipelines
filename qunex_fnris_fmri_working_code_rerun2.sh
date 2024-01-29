@@ -2,16 +2,31 @@
 # -------- MISCELLANEOUS COMMANDS ------------
 # --------------------------------------------
 
-# Copy files from one location to another
+# Copy files from one location to another wtihin the cluster
 cp t1/. t2/
 cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun/sessions/specs/fMRI_fNIRS_mapping_4F240048TASK_rerun.txt .
 
+# Load Python (this has been added to bash profile)
 module load Python/3.7.0-foss-2018b
+
+# Create_conc session
+#export SESSIONS="2D4F1A3FTASK, 322873DBTASK, 4CC349CETASK, 4F240048TASK, 6318F835TASK, 74A071C7TASK, 79D18573TASK, 7DCC3558TASK, 7E280E50TASK, 8FE71FB4TASK, 909B4DFCTASK, 911334BCTASK, 9ACD9827TASK, A5132BBBTASK, CF4DF134TASK, D42AAB7FTASK, E0AB0EE6TASK"
+qunex create_conc sessionsfolder="/home/ss2569/project/Studies/fMRI_fNIRS/sessions" sessions="8FE71FB4TASK" \
+       bolds="5" concname="_5" bold_tail="_Atlas.dtseries.nii"
+
+# to find out more about qunex commands. Log into qrun and then type
+qunext <command name>
+
+# Remember there are two ways of running QuNex (off the singularity shell or using the singularity container (i.e., via the qnex function, which will call the singularity command, this is specified in the bash profile))
+qunex <command> <parameters> # this is a comamand that is used inside the container
+qunex_container <command> <parameters> # this is a command that can be used off the singularity shell or container. To be used, you will need to provide the location of the container you want to run the command agains.
+# Remember that qunex_container is an independent, self contained python 3 compatible command that enables running commands agains the Singularity QuNex Container
 
 # --------------------------------------------
 # --------------- QuNex Setup ----------------
 # --------------------------------------------
 # -- Steps to set up QuNex environment the first time you use it
+# -- Remember that there are two pieces that you need to install first of all: qunex_container and singularity
 # -- Go to your HOME FOLDER
 cd $HOME
 
@@ -433,4 +448,151 @@ grep “euler # = v-e+f = 2g-2” done_hcp_freesurfer_NDAREM703YFD_2022-03-27_15
 # T1 and T2 QC: Download png files. Look at the segmentation of pial and white matter surfaces. In the surface and inflated maps, you are looking for misalignments in the segments or strange patterns in the surfaces.
 # For T1 and T2, you can swith on an off pial and white matterr. You can also choose different views and go through the slices if you find something problematic in png files
 # tSNR report: Gather all tSNR reports. tSNR is project specific and you will need to compare across subjects to identify issues.
+
+
+
+# -----------------------------------------------------
+# ----------- 4. TASK ACTIVATION ANALYSES -------------
+# -----------------------------------------------------
+
+# -- Check results in /home/ss2569/project/Studies/fMRI_fNIRS/sessions/4F240048TASK/images/functional
+# -- Make sure fidl and conc files are ready. They should be stored in <study>/sessions/inbox/events
+
+# -- Add to path. The following lines add the qunex_container (a self-contained python3 compatible command) to the PATH variable. The PATH is an environment variable that stores
+# the directories path containing the executable files
+
+# PATH=/gpfs/gibbs/pi/aslin/ss2569/software/qunex/qunex:${PATH}
+# 
+# # -- Make executable
+# chmod a+x /gpfs/gibbs/pi/aslin/ss2569/software/qunex/qunex_container
+# 
+# # -- For Singularity define an absolute path to the image
+# export QUNEX_CONTAINER=/gpfs/gibbs/pi/aslin/ss2569/software/Singularity/qunex_suite-0.94.9.sif
+
+#export SESSIONS="2D4F1A3FTASK 322873DBTASK 4CC349CETASK 4F240048TASK 6318F835TASK 74A071C7TASK 79D18573TASK 7DCC3558TASK 7E280E50TASK s8FE71FB4TASK 909B4DFCTASK 911334BCTASK 9ACD9827TASK A1D54FA7TASK A5132BBBTASK CF4DF134TASK D42AAB7FTASK E0AB0EE6TASK"
+export SESSIONS="7DCC3558TASK"
+
+
   
+qunex preprocess_conc \
+  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/processing/fMRI_fNIRS_batch_rerun.txt" \
+  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/sessions" \
+  --sessions="7DCC3558TASK"\
+  --overwrite="no" \
+  --parsessions=10 \
+  --bolds="checkerboard" \
+  --event_file="AR_check" \
+  --glm_name=-"_task_ch" \
+  --bold_actions="s,r,c" \
+  --bold_nuisance="e" \
+  --mov_bad="none" \
+  --event_string="checkerboard:boynton|rest:boynton" \
+  --glm_matrix="both" \
+  --glm_residuals="save" \
+  --nprocess="0" \
+  --pignore="hipass=keep|regress=keep|lopass=keep"
+  
+# -- older code
+
+# qunex_container  preprocess_conc \
+#   --paramfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/processing/fMRI_fNIRS_batch_rerun.txt" \
+#   --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/sessions" \
+#   --overwrite="yes" \
+#   --bolds="checkerboard" \
+#   --event_file="AR_check" \
+#   --glm_name="_task_ch" \
+#   --bold_actions="s,r,c" \
+#   --bold_nuisance="e" \
+#   --mov_bad="none" \
+#   --image_target="dtseries" \
+#   --event_string="checkerboard:boynton|rest:boynton" \
+#   --glm_matrix="both" \
+#   --glm_residuals="save" \
+#   --nprocess="0" \
+#   --pignore="hipass=keep|regress=keep|lopass=keep" \
+#   --bold_prefix="AR_check" \
+#   --container="$QUNEX_CONTAINER" \
+#   --parsessions="1" \
+#   --sessions="7DCC3558TASK"\
+#   --scheduler="SLURM,time=23:59:00,ntasks=1,cpus-per-task=1,mem-per-cpu=8000,partition=day" 
+#   
+  
+# qunex_container run_turnkey \
+#   --rawdatainput="${RAW_DATA}" \
+#   --paramfile="${INPUT_BATCH_FILE}" \
+#   --mappingfile="${INPUT_MAPPING_FILE}" \
+#   --workingdir="${WORK_DIR}" \
+#   --projectname="${STUDY_NAME}" \
+#   --path="${WORK_DIR}/${STUDY_NAME}" \
+#   --sessions="${SESSIONS}" \
+#   --sessionids="${SESSIONS}" \
+#   --sessionsfolder="sessions" \
+#   --turnkeytype="${RUNTURNKEY_TYPE}" \
+#   --container="${QUNEX_CONTAINER}" \
+#   --overwrite="yes" \
+#   --turnkeysteps="${RUNTURNKEY_STEPS}" \
+#   --parsessions="1" \
+#   --scheduler="SLURM,time=23:59:00,ntasks=1,cpus-per-task=1,mem-per-cpu=8000,partition=day"
+#   
+  
+
+# -----Move Bcoeff.dtseries to a single folder, download them and do qualitative QC
+
+SESSIONS="8FE71FB4TASK"
+
+StudyFolder="/home/ss2569/project/Studies/fMRI_fNIRS"
+for SESSION in ${SESSIONS}; do 
+cp ${StudyFolder}/sessions/${SESSION}/images/functional/bold_Atlas_conc_AR_checkAR_check_s_res-e_task_ch_Bcoeff.dtseries.nii ${StudyFolder}/analysis/bold5_task/${SESSION}_bold5_task_Atlas_conc_AR_checkAR_check_s_res-e_task_ch_Bcoeff.dtseries.nii; 
+done
+
+
+# --- Running PALM
+# Step 1: Create flist file
+subject id:S001
+    glm:/data/studies/Stroop/sessions/S001/images/bold_conc_Stroop_A_s_res-eA_Bcoeff.dtseries.nii  
+    
+# Extract glm volumes
+# /home/ss2569/project/Studies/fMRI_fNIRS/sessions/inbox/
+qunex general_extract_glm_volumes \
+     --flist=check_glm.list\
+     --effects="checkerboard" \
+     --saveoption="by_session"
+
+/home/ss2569/project/Studies/fMRI_fNIR/sessions/6318F835TASK/images/functional
+  
+  
+qunex create_ws_palm_design \
+    --factors='1,1' \
+    --nsubjects=16 \
+    --root=checkerboard
+    
+qunex create_ws_palm_design     --factors='1,2'     --nsubjects=16     --root=checkerboard
+
+
+qunex run_palm \
+    --image=check_glm.dtseries.nii \
+    --design="name:checkerboard" \
+    --args="n:10|T|T2DHEC:2:0.5:26|C:3.1|accel:tail" \
+    --root=palm/checkerboard_anova
+
+qunex_container \
+  --container="${QUNEX_CONTAINER}" \
+  --bash_pre='cd; echo Hello world > hello.txt' \
+  --scheduler="SLURM, time=23:59:00, ntasks=1, nodes=1, mem-per-cpu=15000, partition=day, job-name=test"
+
+qunex run_palm \
+    --image="/home/ss2569/project/Studies/fMRI_fNIRS/analysis/check_glm.dtseries.nii" \
+    --design="name:checkerboard" \
+    --args="n:10|T|T2DHEC:2:0.5:26|C:3.1|accel:tail" \
+    --root="/home/ss2569/project/Studies/fMRI_fNIRS/analysis/palm"
+    
+    
+   
+qunex run_palm \
+    --image="/home/ss2569/project/Studies/fMRI_fNIRS/analysis/check_glm.dtseries.nii" \
+    --design="name:checkerboard" \
+    --args="n:1|accel:tail" \
+    --overwrite="yes" \
+    --root="/home/ss2569/project/Studies/fMRI_fNIRS/analysis/palm"
+    
+      
