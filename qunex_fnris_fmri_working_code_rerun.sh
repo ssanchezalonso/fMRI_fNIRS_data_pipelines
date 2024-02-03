@@ -618,6 +618,30 @@ chmod a+x ${HOME}/qunex/qunex_container
 # -- For Singularity define an absolute path to the image
 export QUNEX_CONTAINER=${HOME}/software/Singularity/qunex_suite-0.90.10.sif
 
+export SESSIONS="CF4DF134TASK, 4F240048TASK, 2D4F1A3FTASK"
+
+
+  
+qunex preprocess_conc \
+  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun/processing/fMRI_fNIRS_batch_rerun.txt" \
+  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIR_rerun/sessions" \
+  --sessions="${SESSIONS}"\
+  --overwrite="yes" \
+  --parsessions=10 \
+  --bolds="checkerboard" \
+  --event_file="AR_check" \
+  --glm_name=-"_task_ch" \
+  --bold_actions="s,r,c" \
+  --bold_nuisance="e" \
+  --mov_bad="none" \
+  --event_string="checkerboard:boynton" \
+  --glm_matrix="both" \
+  --glm_residuals="save" \
+  --nprocess="0" \
+  --pignore="hipass=keep|regress=keep|lopass=keep"
+
+
+
 
 
 #export SESSIONS="2D4F1A3FTASK 322873DBTASK 4CC349CETASK 4F240048TASK 6318F835TASK 74A071C7TASK 79D18573TASK 7DCC3558TASK 7E280E50TASK s8FE71FB4TASK 909B4DFCTASK 911334BCTASK 9ACD9827TASK A1D54FA7TASK A5132BBBTASK CF4DF134TASK D42AAB7FTASK E0AB0EE6TASK"
