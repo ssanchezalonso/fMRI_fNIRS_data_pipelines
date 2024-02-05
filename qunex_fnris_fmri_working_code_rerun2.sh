@@ -487,8 +487,26 @@ grep “euler # = v-e+f = 2g-2” done_hcp_freesurfer_NDAREM703YFD_2022-03-27_15
 export SESSIONS="7DCC3558TASK, 9C60314ATASK, D42AAB7FTASK, 322873DBTASK"
 #export SESSIONS="7DCC3558TASK"
 
+# Assumed HRF modeling using the Boynton HRF with duration as specified in the fidl file
+qunex preprocess_conc \
+  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/processing/fMRI_fNIRS_batch_rerun.txt" \
+  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/sessions" \
+  --sessions="${SESSIONS}"\
+  --overwrite="yes" \
+  --parsessions=10 \
+  --bolds="checkerboard" \
+  --event_file="AR_check" \
+  --glm_name=-"_task_ch" \
+  --bold_actions="s,r,c" \
+  --bold_nuisance="e" \
+  --mov_bad="none" \
+  --event_string="checkerboard::1:25" \
+  --glm_matrix="both" \
+  --glm_residuals="save" \
+  --nprocess="0" \
+  --pignore="hipass=keep|regress=keep|lopass=keep"
 
-  
+# Block modeling
 qunex preprocess_conc \
   --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/processing/fMRI_fNIRS_batch_rerun.txt" \
   --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/sessions" \
@@ -506,6 +524,28 @@ qunex preprocess_conc \
   --glm_residuals="save" \
   --nprocess="0" \
   --pignore="hipass=keep|regress=keep|lopass=keep"
+  
+# Unassumed HRF modeling
+qunex preprocess_conc \
+  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/processing/fMRI_fNIRS_batch_rerun.txt" \
+  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/sessions" \
+  --sessions="${SESSIONS}"\
+  --overwrite="yes" \
+  --parsessions=10 \
+  --bolds="checkerboard" \
+  --event_file="AR_check" \
+  --glm_name=-"_task_ch_UHRF" \
+  --bold_actions="s,r,c" \
+  --bold_nuisance="e" \
+  --mov_bad="none" \
+  --event_string="checkerboard:u:25" \
+  --glm_matrix="both" \
+  --glm_residuals="save" \
+  --nprocess="0" \
+  --pignore="hipass=keep|regress=keep|lopass=keep"
+  
+  
+  
 
 #  --event_string="checkerboard:boynton" \ # Note that you do not model the rest, the rest is an implicit baseline
 # -- bolds  refer to the conc name to process. That is, this is the name of the conc file
@@ -575,6 +615,9 @@ done
 
 
 
+for SESSION in ${SESSIONS}; do 
+cp ${StudyFolder}/sessions/${SESSION}/images/functional/bold_Atlas_conc_AR_check_s_res-e-_task_ch_UHRF_Bcoeff.dtseries.nii ${StudyFolder}/analysis/bold5_task_UHRF/${SESSION}_bold_Atlas_conc_AR_check_s_res-e-_task_ch_UHRF_Bcoeff.dtseries.nii; 
+done
 
 # --- Running PALM
 # -- Step 1: Create flist file. List files are similar to conc files in that they list the files that are related to a single analysis.
@@ -592,8 +635,8 @@ qunex create_list  \
   --overwrite="yes" \
   --bolds="5" \
   --fidl="AR_check.fidl" \
-  --glm="bold_Atlas_conc_AR_check_s_res-e-_task_ch_block_Bcoeff.dtseries.nii" \
-  --listfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/processing/lists/AR_check_block.list"
+  --glm="bold_Atlas_conc_AR_check_s_res-e-_task_ch_UHRF_Bcoeff.dtseries.nii" \
+  --listfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/processing/lists/AR_check_UHRF.list"
 
   
  
@@ -601,11 +644,15 @@ qunex create_list  \
 # Important! Make sure that you run the command from the folder that contains the .list file, that is <study>/processing/lists
 # The result is a dtseries.nii file that is stored in the lists folder
 # -- effects A cell array of strings or a comma separated list of effects of interest. If empty all effects but Baseline and Trend are extracted.
+
+# Use this code
 qunex general_extract_glm_volumes \
-     --flist=sessions.list\
+     --flist=AR_check_UHRF.list\
      --effects="checkerboard" \
      --saveoption="by_session"
 
+
+# With this file you can extract all effects together
 qunex general_extract_glm_volumes \
     --flist=AR_check_block.list\
     --saveoption="by_session" 
@@ -620,7 +667,7 @@ qunex general_extract_glm_volumes \
 qunex create_ws_palm_design \
     --factors='1' \
     --nsubjects=4 \
-    --root=checkBlock
+    --root=checkUHRF
     
 qunex create_ws_palm_design \
     --factors='1' \
@@ -682,14 +729,12 @@ qunex run_palm \
 # global brain connectivity (GBC) maps, or any other results. 
 # Do note that create_ws_palm_design prepares design files, t- and f-contrast files optimized for ANOVA type analysis of within subject design only. Do consult PALM and FSL documentation for construction of other types of designs and contrasts.
 qunex run_palm \
-    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/processing/lists/sessions_checkerboard_effect.dtseries.nii" \
+    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/processing/lists/AR_check_UHRF.dtseries.nii" \
 	--overwrite="yes"
 
 qunex run_palm \
     --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/processing/lists/AR_check_block.dtseries.nii" \
 	--overwrite="yes"
-    
-    
     
 qunex run_palm \
     --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/processing/lists/AR_check.dtseries.nii" \
