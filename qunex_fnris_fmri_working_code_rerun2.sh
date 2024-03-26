@@ -22,55 +22,11 @@ qunex <command> <parameters> # this is a comamand that is used inside the contai
 qunex_container <command> <parameters> # this is a command that can be used off the singularity shell or container. To be used, you will need to provide the location of the container you want to run the command agains.
 # Remember that qunex_container is an independent, self contained python 3 compatible command that enables running commands agains the Singularity QuNex Container
 
-# --------------------------------------------
-# --------------- QuNex Setup ----------------
-# --------------------------------------------
-# -- Steps to set up QuNex environment the first time you use it
-# -- Remember that there are two pieces that you need to install first of all: qunex_container and singularity
-# -- Go to your HOME FOLDER
-cd $HOME
 
-# -- Create the qunex subfolder
-mkdir qunex
-
-# -- Go into the newly created folder
-cd qunex
-
-# -- Login into the Docker repository for QuNex. Where you replace <username> with your username. You can get it, or change it at https://gitlab.qunex.yale.edu/-/profile/ account. 
-docker login gitlab.qunex.yale.edu:5002 -u sara.sanchez.alonso@yale.edu
-
-
-# Step 1: Create Study
-# This is how you would manually create a new study off the singularity shell (not to be confused with the singularity container that can be scheduled through the scheduler flag)
-
-export STUDY_NAME="fMRI_fNIRS_rerun2" 
-export WORK_DIR="${HOME}/project/Studies"
-cd $WORK_DIR
-ls
-qunex create_study $STUDY_NAME
-
-# Step 2: Transfer data from XNAT
-tmux
+# Day node
+sshcpuday
+sshcpuweek
 ssh transfer
-cd /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/sessions/inbox/MR
-
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01791/scans/ALL/files\?format=zip --output 4F240048TASK.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01791/scans/ALL/files\?format=zip --output 7DCC3558TASK.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01791/scans/ALL/files\?format=zip --output 9C60314ATASK.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01791/scans/ALL/files\?format=zip --output D42AAB7FTASK.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01791/scans/ALL/files\?format=zip --output 322873DBTASK.zip
-
-# Step 3: Create mapping files and batch files
-# For this project, mapping files for each session are needed. They are being moved from another location.
-export SESSIONS="7DCC3558TASK, 9C60314ATASK, D42AAB7FTASK, 322873DBTASK"
-
-cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_7DCC3558TASK.txt .
-cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_9C60314ATASK.txt .
-cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_D42AAB7FTASK.txt .
-cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_322873DBTASK.txt .
-
-
-
 # --------------------------------------------
 # ------------- List of QUNEX Functions ------
 # --------------------------------------------
@@ -79,7 +35,8 @@ create_study  # Setup study and create folder structure. It should be done only 
 
 # IMPORTANT: Data onboarding will vary depending on wheather you are onboarding Dicom data or bids data (check QuNex wiki)
 # These two steps are needed if you are onboarding DICOM data and converting it to NIFTI
-map_raw_data  #  This function creates a subject folders under sessions and  transfers zip dicoms located in the MR folder into an inbox folder. IMPORTANT: You need to run this function to create the proper folder structure for subsequent functions.
+map_raw_data  #  This function creates a subject folders under sessions and  transfers zip dicoms located in the MR folder into an inbox folder. 
+# IMPORTANT: You need to run this function to create the proper folder structure for subsequent functions.
 import_dicom  # Onboard DICOM data. It may take up to one hour
 # The command below will need to be used for importing BIDS data. 
 qunex import_bids \
@@ -218,15 +175,95 @@ qunex create_batch \
 # -- For Singularity define an absolute path to the image
 # export QUNEX_CONTAINER=${HOME}/software/Singularity/qunex_suite-0.90.10.sif
 
+
+
+# --------------------------------------------
+# --------------- QuNex Setup ----------------
+# --------------------------------------------
+# -- Steps to set up QuNex environment the first time you use it
+# -- Remember that there are two pieces that you need to install first of all: qunex_container and singularity
+# -- Go to your HOME FOLDER
+cd $HOME
+
+# -- Create the qunex subfolder
+mkdir qunex
+
+# -- Go into the newly created folder
+cd qunex
+
+# -- Login into the Docker repository for QuNex. Where you replace <username> with your username. You can get it, or change it at https://gitlab.qunex.yale.edu/-/profile/ account. 
+docker login gitlab.qunex.yale.edu:5002 -u sara.sanchez.alonso@yale.edu
+
+
+# Step 1: Create Study
+# This is how you would manually create a new study off the singularity shell (not to be confused with the singularity container that can be scheduled through the scheduler flag)
+
+export STUDY_NAME="fMRI_fNIRS_rerun4" 
+export WORK_DIR="/gpfs/gibbs/pi/aslin/ss2569/Studies"
+cd $WORK_DIR
+ls
+qunex create_study $STUDY_NAME
+
+# Step 2: Transfer data from XNAT
+tmux
+ssh transfer
+ssh transfer-grace.ycrc.yale.edu
+cd /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/sessions/inbox/MR
+# IMPORTANT!! Please make sure you have the correct XNAT number
+
+# Batch 1
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01610/scans/ALL/files\?format=zip --output 7DCC3558TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02522/scans/ALL/files\?format=zip --output 9C60314ATASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02050/scans/ALL/files\?format=zip --output D42AAB7FTASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01866/scans/ALL/files\?format=zip --output 322873DBTASK.zip
+
+# Batch 2
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01546/scans/ALL/files\?format=zip --output E0AB0EE6TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01521/scans/ALL/files\?format=zip --output CF4DF134TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01604/scans/ALL/files\?format=zip --output 79D18573TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01791/scans/ALL/files\?format=zip --output 4F240048TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01850/scans/ALL/files\?format=zip --output 8FE71FB4TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01840/scans/ALL/files\?format=zip --output 7E280E50TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01618/scans/ALL/files\?format=zip --output 909B4DFCTASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01934/scans/ALL/files\?format=zip --output 74A071C7TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01797/scans/ALL/files\?format=zip --output 9ACD9827TASK.zip
+
+
+# new additional subjects
+E0AB0EE6, CF4DF134, 79D18573, 4F240048, 8FE71FB4, 7E280E50, 909B4DFC, 74A071C7, 9ACD9827
+
+# Step 3: Create mapping files and batch files
+# For this project, mapping files for each session are needed. They are being moved from another location.
+# Mapping files and batch files need to be stored in the specs folder ${WORK_DIR}/${STUDY_NAME}/sessions/specs/
+export SESSIONS="7DCC3558TASK, 9C60314ATASK, D42AAB7FTASK, 322873DBTASK"
+
+cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_E0AB0EE6TASK.txt .
+cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_CF4DF134TASK.txt .
+cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_79D18573TASK.txt .
+cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_4F240048TASK.txt .
+cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_8FE71FB4TASK.txt .
+cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_7E280E50TASK.txt .
+cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_909B4DFCTASK.txt .
+cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_74A071C7TASK.txt .
+cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_9ACD9827TASK.txt .
+
+
+
+cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun_WD/sessions/specs/fMRI_fNIRS_batch_rerun.txt .
+
+
+
 # --------------------------------------------
 # --------- 1. FOLDER STRUCTURE SETUP --------
 # --------------------------------------------
-# You can run map_raw_data, import_dicom, and create_study_session with this for loop. Before running this function, check that the mapping file is correct by confirming with he sessions.txt file inside each session's folder
+# The batch and mapping files need to be referenced when running the functions below
+# You can run map_raw_data, import_dicom, and create_session_info with this for loop. Before running this function, check that the mapping file is correct by confirming with he sessions.txt file inside each session's folder
 # Note that you need to have a batch file in the specs folder that specifies the parameters that will be used for data processing. 
-CASES="7DCC3558TASK 9C60314ATASK D42AAB7FTASK 322873DBTASK"
+CASES="E0AB0EE6TASK CF4DF134TASK 79D18573TASK 4F240048TASK 8FE71FB4TASK 7E280E50TASK 909B4DFCTASK 74A071C7TASK 9ACD9827TASK"
+# 
 for CASE in ${CASES}; do
 # -- Set the name of the study
-export STUDY_NAME="fMRI_fNIRS_rerun2" 
+export STUDY_NAME="fMRI_fNIRS_rerun4" 
 
 
 # -- Set your working directory
@@ -248,6 +285,7 @@ export INPUT_BATCH_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_bat
 # -- This file needs to be added after create_study is executed and after the study_name variable is used in QuNex to generate the folder structure using create_study
 #export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/HBN_BBRF_mapping1.txt"
 export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_"$CASE".txt"
+#export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_D42AAB7FTASK.txt"
 
 
 # -- Sessions to run
@@ -274,8 +312,8 @@ export RUNTURNKEY_TYPE="local"
 
 #export RUNTURNKEY_STEPS="create_study"   # This is the first run_turnkey step that needs to be executed prior to continuing. After this step is done, the XNAT raw data needs to be populated and the mapping file and the batch file need to be prepared prior to continuing with map_raw_data
 
-#export RUNTURNKEY_STEPS="create_session_info,setup_hcp,create_batch" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
-export RUNTURNKEY_STEPS="create_session_info" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
+#export RUNTURNKEY_STEPS="create_session_info,setup_hcp,create_batch" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented above.
+export RUNTURNKEY_STEPS="import_dicom" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually.
 
 #echo $INPUT_MAPPING_FILE
 #echo $SESSIONS
@@ -286,6 +324,8 @@ export RUNTURNKEY_STEPS="create_session_info" # This step can be executed after 
 #   --sessionsfoldername="sessions" \ # flag not presentin run_turnkey because it is a generic qunex command that the entire suite reads irrespective of any one command
 #   --container="${QUNEX_CONTAINER}" \ # flag not present in run_turnkey because it is a generic qunex command that the entire suite reads irrespective of any one command
 # You can run parcellate_bold with this code as well 
+
+
 
 qunex_container run_turnkey \
   --rawdatainput="${RAW_DATA}" \
@@ -312,7 +352,7 @@ qunex_container run_turnkey \
 # -------------------------------------
 # Code to run all HCP functions
 # -- Set the name of the study
-export STUDY_NAME="fMRI_fNIRS_rerun2"
+export STUDY_NAME="fMRI_fNIRS_rerun4"
 #export STUDY_NAME="HBN_BBRF_rerun"
 
 # -- Set your working directory
@@ -352,7 +392,7 @@ export RUNTURNKEY_TYPE="local"
 
 #export RUNTURNKEY_STEPS="create_study"   # This is the first run_turnkey step that needs to be executed prior to continuing. After this step is done, the XNAT raw data needs to be populated and the mapping file and the batch file need to be prepared prior to continuing with map_raw_data
 
-export RUNTURNKEY_STEPS="extract_nuisance_signal"
+export RUNTURNKEY_STEPS="hcp_pre_freesurfer"
 # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
 
 
@@ -381,7 +421,7 @@ qunex_container run_turnkey \
   --scheduler="SLURM,time=23:59:00,ntasks=1,cpus-per-task=1,mem-per-cpu=8000,partition=day"
   
   
-
+# Remember to set overwrite to "append" when running "create_batch"
   
 # ------------------------------------
 # ----------- 3. DATA QC -------------
