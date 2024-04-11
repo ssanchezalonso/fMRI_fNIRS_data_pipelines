@@ -4,7 +4,7 @@
 
 # Copy files from one location to another wtihin the cluster
 cp t1/. t2/
-cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun/sessions/specs/fMRI_fNIRS_mapping_4F240048TASK_rerun.txt .
+cp -r /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/E0AB0EE6TASK/ .
 
 # Load Python (this has been added to bash profile)
 module load Python/3.7.0-foss-2018b
@@ -15,18 +15,21 @@ qunex create_conc sessionsfolder="/home/ss2569/project/Studies/fMRI_fNIRS/sessio
        bolds="5" concname="_5" bold_tail="_Atlas.dtseries.nii"
 
 # to find out more about qunex commands. Log into qrun and then type
-qunext <command name>
+qunex <command name>
 
 # Remember there are two ways of running QuNex (off the singularity shell or using the singularity container (i.e., via the qnex function, which will call the singularity command, this is specified in the bash profile))
 qunex <command> <parameters> # this is a comamand that is used inside the container
 qunex_container <command> <parameters> # this is a command that can be used off the singularity shell or container. To be used, you will need to provide the location of the container you want to run the command agains.
-# Remember that qunex_container is an independent, self contained python 3 compatible command that enables running commands agains the Singularity QuNex Container
+# Remember that qunex_container is an independent, self contained python 3 compatible command that enables running commands against the Singularity QuNex Container
 
 
 # Day node
 sshcpuday
 sshcpuweek
 ssh transfer
+
+
+
 # --------------------------------------------
 # ------------- List of QUNEX Functions ------
 # --------------------------------------------
@@ -247,7 +250,8 @@ cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapp
 cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_74A071C7TASK.txt .
 cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_9ACD9827TASK.txt .
 
-
+# new subjects: 4F240048TASK, 7E280E50TASK, 8FE71FB4TASK, 9ACD9827TASK, 74A071C7TASK, 79D18573TASK, 909B4DFCTASK, CF4DF134TASK, E0AB0EE6TASK
+# old subjects: 7DCC3558TASK, 9C60314ATASK, 322873DBTASK, D42AAB7FTASK
 
 cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun_WD/sessions/specs/fMRI_fNIRS_batch_rerun.txt .
 
@@ -313,7 +317,7 @@ export RUNTURNKEY_TYPE="local"
 #export RUNTURNKEY_STEPS="create_study"   # This is the first run_turnkey step that needs to be executed prior to continuing. After this step is done, the XNAT raw data needs to be populated and the mapping file and the batch file need to be prepared prior to continuing with map_raw_data
 
 #export RUNTURNKEY_STEPS="create_session_info,setup_hcp,create_batch" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented above.
-export RUNTURNKEY_STEPS="import_dicom" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually.
+export RUNTURNKEY_STEPS="create_session_info" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually.
 
 #echo $INPUT_MAPPING_FILE
 #echo $SESSIONS
@@ -373,8 +377,9 @@ export INPUT_BATCH_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_bat
 #export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_2D4F1A3FTASK_rerun.txt"
 
 # -- Sessions to run
-export SESSIONS="7DCC3558TASK, 9C60314ATASK, D42AAB7FTASK, 322873DBTASK"
-
+export SESSIONS="7DCC3558TASK, 9C60314ATASK, D42AAB7FTASK, 322873DBTASK, E0AB0EE6TASK, CF4DF134TASK, 79D18573TASK, 4F240048TASK, 8FE71FB4TASK, 7E280E50TASK, 909B4DFCTASK, 74A071C7TASK, 9ACD9827TASK"
+# E0AB0EE6TASK, CF4DF134TASK, 79D18573TASK, 4F240048TASK, 8FE71FB4TASK, 7E280E50TASK, 909B4DFCTASK, 74A071C7TASK, 9ACD9827TASK
+# 7DCC3558TASK, 9C60314ATASK, D42AAB7FTASK, 322873DBTASK pre_freesurfer
 
 # -- You will run everything locally
 export RUNTURNKEY_TYPE="local"
@@ -390,9 +395,8 @@ export RUNTURNKEY_TYPE="local"
                      #extract_nuisance_signal preprocess_bold preprocess_conc general_plot_bold_timeseries bold_parcellation parcellate_bold 
                      #compute_bold_fc_seed compute_bold_fc_gbc run_qc_bold_fc 
 
-#export RUNTURNKEY_STEPS="create_study"   # This is the first run_turnkey step that needs to be executed prior to continuing. After this step is done, the XNAT raw data needs to be populated and the mapping file and the batch file need to be prepared prior to continuing with map_raw_data
 
-export RUNTURNKEY_STEPS="hcp_pre_freesurfer"
+export RUNTURNKEY_STEPS="extract_nuisance_signal"
 # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
 
 
@@ -421,7 +425,32 @@ qunex_container run_turnkey \
   --scheduler="SLURM,time=23:59:00,ntasks=1,cpus-per-task=1,mem-per-cpu=8000,partition=day"
   
   
-# Remember to set overwrite to "append" when running "create_batch"
+# IMPORTANT!!! Remember to set overwrite to "append" when running "create_batch"
+
+# -- specific code for functions that require bold names: hcp_fmri_volume
+qunex_container run_turnkey \
+  --rawdatainput="${RAW_DATA}" \
+  --paramfile="${INPUT_BATCH_FILE}" \
+  --mappingfile="${INPUT_MAPPING_FILE}" \
+  --workingdir="${WORK_DIR}" \
+  --projectname="${STUDY_NAME}" \
+  --path="${WORK_DIR}/${STUDY_NAME}" \
+  --sessions="${SESSIONS}" \
+  --sessionids="${SESSIONS}" \
+  --sessionsfolder="sessions" \
+  --turnkeytype="${RUNTURNKEY_TYPE}" \
+  --container="${QUNEX_CONTAINER}" \
+  --bolds="langmath|checkerboard|rest|movieDM|movieTP"\
+  --overwrite="yes" \
+  --turnkeysteps="${RUNTURNKEY_STEPS}" \
+  --parsessions="1" \
+  --scheduler="SLURM,time=23:59:00,ntasks=1,cpus-per-task=1,mem-per-cpu=8000,partition=day"
+
+
+# compute_bold_stats
+#--bolds="langmath|checkerboard|rest|movieDM|movieTP"\
+#--bolds="movieDM"\
+
   
 # ------------------------------------
 # ----------- 3. DATA QC -------------
@@ -491,9 +520,9 @@ grep “euler # = v-e+f = 2g-2” done_hcp_freesurfer_NDAREM703YFD_2022-03-27_15
 
 
 
-# -----------------------------------------------------
-# ----------- 4. TASK ACTIVATION ANALYSES -------------
-# -----------------------------------------------------
+# ------------------------------------------------------------------
+# ----------- 4. TASK ACTIVATION ANALYSES: CHECKERBOARD ------------
+# ------------------------------------------------------------------
 
 # -- Preprocess conc performs spatial smoothing, temporal filtering, removal of nuisance signals and complex modeling of events
 # preprocess_bold #  preprocess_bold can be used when task spanned only a single BOLD image. 
@@ -525,7 +554,7 @@ grep “euler # = v-e+f = 2g-2” done_hcp_freesurfer_NDAREM703YFD_2022-03-27_15
 
 #export SESSIONS="2D4F1A3FTASK 322873DBTASK 4CC349CETASK 4F240048TASK 6318F835TASK 74A071C7TASK 79D18573TASK 7DCC3558TASK 7E280E50TASK s8FE71FB4TASK 909B4DFCTASK 911334BCTASK 9ACD9827TASK A1D54FA7TASK A5132BBBTASK CF4DF134TASK D42AAB7FTASK E0AB0EE6TASK"
 export SESSIONS="7DCC3558TASK, 9C60314ATASK, D42AAB7FTASK, 322873DBTASK"
-#export SESSIONS="7DCC3558TASK"
+export SESSIONS="7DCC3558TASK"
 
 # Assumed HRF modeling using the Boynton HRF with duration as specified in the fidl file
 qunex preprocess_conc \
@@ -652,8 +681,6 @@ done
 for SESSION in ${SESSIONS}; do 
 cp ${StudyFolder}/sessions/${SESSION}/images/functional/bold_Atlas_conc_AR_check_s_res-e-_task_ch_block_Bcoeff.dtseries.nii ${StudyFolder}/analysis/bold5_task_block/${SESSION}_bold_Atlas_conc_AR_check_s_res-e-_task_ch_block_Bcoeff.dtseries.dtseries.nii; 
 done
-
-
 
 for SESSION in ${SESSIONS}; do 
 cp ${StudyFolder}/sessions/${SESSION}/images/functional/bold_Atlas_conc_AR_check_s_res-e-_task_ch_UHRF_Bcoeff.dtseries.nii ${StudyFolder}/analysis/bold5_task_UHRF/${SESSION}_bold_Atlas_conc_AR_check_s_res-e-_task_ch_UHRF_Bcoeff.dtseries.nii; 
@@ -788,3 +815,306 @@ qunex_container \
   --container="${QUNEX_CONTAINER}" \
   --bash_pre='cd; echo Hello world > hello.txt' \
   --scheduler="SLURM, time=23:59:00, ntasks=1, nodes=1, mem-per-cpu=15000, partition=day, job-name=test"
+  
+  
+
+
+
+# ------------------------------------------------------------------
+# ----------- 4. TASK ACTIVATION ANALYSES: LANGUAGE ----------------
+# ------------------------------------------------------------------
+
+# -- Preprocess conc performs spatial smoothing, temporal filtering, removal of nuisance signals and complex modeling of events
+# preprocess_bold #  preprocess_bold can be used when task spanned only a single BOLD image. 
+# More commonly though, tasks span a series of BOLD images specified in a .conc file in which case preprocess_conc should be used
+
+# -- Make sure fidl and conc files are ready. They should be stored in <study>/sessions/inbox/events
+# QuNex has the command create_conc that can be used in the generation of conc files
+# Event timing "fidl" files are simple text files that specify the event sequence in a BOLD run. The same time should usually apply across subjects
+
+
+# -- The results are stored in each subject's individual folder, e.g.,: /home/ss2569/project/Studies/fMRI_fNIRS/sessions/4F240048TASK/images/functional
+# The command produces the following outputs:
+# 1. residual image (_res)  <root>_res-<regressors><glm name>.<ext>
+# 2. GLM image (these are the beta coefficients): <bold name><bold tail>_conc_<event root>_res-<regressors><glm name>_Bcoeff.<ext>
+# 3. text GLM regressor matrix: glm/<bold name><bold tail>_GLM-X_<event root>_res-<regressors><glm name>.txt
+# 4. image of a regressor matrix: ``glm/<bold name><bold tail>_GLM-X_<event root>_res-<regressors><glm name>.png``
+# Note that residual and GLM images are stored in <study folder>/sessions/sessionid/images/functional
+# text files and images of a GLM regressor matrix can be found in <study folder>/sessions/sessionid/images/functional/glm
+
+# -- Add to path. The following lines add the qunex_container (a self-contained python3 compatible command) to the PATH variable. 
+# The PATH is an environment variable that stores the directories path containing the executable files
+# PATH=/gpfs/gibbs/pi/aslin/ss2569/software/qunex/qunex:${PATH}
+
+# -- Make executable
+# chmod a+x /gpfs/gibbs/pi/aslin/ss2569/software/qunex/qunex_container
+# 
+# # -- For Singularity define an absolute path to the image
+# export QUNEX_CONTAINER=/gpfs/gibbs/pi/aslin/ss2569/software/Singularity/qunex_suite-0.94.9.sif
+
+# -- Remember that the code below has to be run within qunex using qrun
+
+#export SESSIONS="2D4F1A3FTASK 322873DBTASK 4CC349CETASK 4F240048TASK 6318F835TASK 74A071C7TASK 79D18573TASK 7DCC3558TASK 7E280E50TASK s8FE71FB4TASK 909B4DFCTASK 911334BCTASK 9ACD9827TASK A1D54FA7TASK A5132BBBTASK CF4DF134TASK D42AAB7FTASK E0AB0EE6TASK"
+export SESSIONS="7DCC3558TASK, 9C60314ATASK, D42AAB7FTASK, 322873DBTASK, E0AB0EE6TASK, CF4DF134TASK, 79D18573TASK, 4F240048TASK, 8FE71FB4TASK, 7E280E50TASK, 909B4DFCTASK, 74A071C7TASK, 9ACD9827TASK"
+
+# Assumed HRF modeling using the Boynton HRF with duration as specified in the fidl file
+qunex preprocess_conc \
+  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/fMRI_fNIRS_batch_rerun.txt" \
+  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/sessions" \
+  --sessions="${SESSIONS}"\
+  --overwrite="yes" \
+  --parsessions=10 \
+  --bolds="langmath" \
+  --event_file="langmath" \
+  --glm_name=-"_task_langmath" \
+  --bold_actions="s,r,c" \
+  --bold_nuisance="e" \
+  --mov_bad="none" \
+  --event_string="lang:boynton|math:boynton" \
+  --glm_matrix="both" \
+  --glm_residuals="save" \
+  --nprocess="0" \
+  --pignore="hipass=keep|regress=keep|lopass=keep"
+
+# Block modeling
+qunex preprocess_conc \
+  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/fMRI_fNIRS_batch_rerun.txt" \
+  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/sessions" \
+  --sessions="${SESSIONS}"\
+  --overwrite="yes" \
+  --parsessions=10 \
+  --bolds="checkerboard" \
+  --event_file="AR_check" \
+  --glm_name=-"_task_ch_block" \
+  --bold_actions="s,r,c" \
+  --bold_nuisance="e" \
+  --mov_bad="none" \
+  --event_string="checkerboard::1:25" \
+  --glm_matrix="both" \
+  --glm_residuals="save" \
+  --nprocess="0" \
+  --pignore="hipass=keep|regress=keep|lopass=keep"
+  
+# Unassumed HRF modeling
+qunex preprocess_conc \
+  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/fMRI_fNIRS_batch_rerun.txt" \
+  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/sessions" \
+  --sessions="${SESSIONS}"\
+  --overwrite="yes" \
+  --parsessions=10 \
+  --bolds="checkerboard" \
+  --event_file="AR_check" \
+  --glm_name=-"_task_ch_UHRF" \
+  --bold_actions="s,r,c" \
+  --bold_nuisance="e" \
+  --mov_bad="none" \
+  --event_string="checkerboard:u:25" \
+  --glm_matrix="both" \
+  --glm_residuals="save" \
+  --nprocess="0" \
+  --pignore="hipass=keep|regress=keep|lopass=keep"
+  
+  
+  
+#  --event_string="checkerboard:boynton" \ # Note that you do not model the rest, the rest is an implicit baseline
+# -- bolds  refer to the conc name to process. That is, this is the name of the conc file
+# -- event_file refers to the fidl name to process. that is, this is the name of the fild file stored in <study>/sessions/inbox/events
+# -- bold_nuisance= "e" "e" refers to the regressot to be included in the GLM, in this case the events listed in the provided fidl files
+# -- bold_actions: indicates the actions that will be executed, in this case: s - spatial smoothing, r - regression (nuisance and/or task) is estimated and regressed out, 
+# -- pignore: it describes how to deal with bad frames
+
+
+
+# -- older code
+
+# qunex_container  preprocess_conc \
+#   --paramfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/processing/fMRI_fNIRS_batch_rerun.txt" \
+#   --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/sessions" \
+#   --overwrite="yes" \
+#   --bolds="checkerboard" \
+#   --event_file="AR_check" \
+#   --glm_name="_task_ch" \
+#   --bold_actions="s,r,c" \
+#   --bold_nuisance="e" \
+#   --mov_bad="none" \
+#   --image_target="dtseries" \
+#   --event_string="checkerboard:boynton|rest:boynton" \
+#   --glm_matrix="both" \
+#   --glm_residuals="save" \
+#   --nprocess="0" \
+#   --pignore="hipass=keep|regress=keep|lopass=keep" \
+#   --bold_prefix="AR_check" \
+#   --container="$QUNEX_CONTAINER" \
+#   --parsessions="1" \
+#   --sessions="7DCC3558TASK"\
+#   --scheduler="SLURM,time=23:59:00,ntasks=1,cpus-per-task=1,mem-per-cpu=8000,partition=day" 
+#   
+  
+# qunex_container run_turnkey \
+#   --rawdatainput="${RAW_DATA}" \
+#   --paramfile="${INPUT_BATCH_FILE}" \
+#   --mappingfile="${INPUT_MAPPING_FILE}" \
+#   --workingdir="${WORK_DIR}" \
+#   --projectname="${STUDY_NAME}" \
+#   --path="${WORK_DIR}/${STUDY_NAME}" \
+#   --sessions="${SESSIONS}" \
+#   --sessionids="${SESSIONS}" \
+#   --sessionsfolder="sessions" \
+#   --turnkeytype="${RUNTURNKEY_TYPE}" \
+#   --container="${QUNEX_CONTAINER}" \
+#   --overwrite="yes" \
+#   --turnkeysteps="${RUNTURNKEY_STEPS}" \
+#   --parsessions="1" \
+#   --scheduler="SLURM,time=23:59:00,ntasks=1,cpus-per-task=1,mem-per-cpu=8000,partition=day"
+#   
+  
+
+# --- Move Bcoeff.dtseries to a single folder, download them and do qualitative QC
+
+
+SESSIONS="7DCC3558TASK 9C60314ATASK D42AAB7FTASK 322873DBTASK"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2"
+
+for SESSION in ${SESSIONS}; do 
+cp ${StudyFolder}/sessions/${SESSION}/images/functional/bold_Atlas_conc_langmath_s_res-e-_task_langmath_Bcoeff.dtseries.nii ${StudyFolder}/analysis/bolds_langmath/${SESSION}_bold_Atlas_conc_langmath_s_res-e-_task_langmath_Bcoeff.nii; 
+done
+
+for SESSION in ${SESSIONS}; do 
+cp ${StudyFolder}/sessions/${SESSION}/images/functional/bold_Atlas_conc_AR_check_s_res-e-_task_ch_block_Bcoeff.dtseries.nii ${StudyFolder}/analysis/bold5_task_block/${SESSION}_bold_Atlas_conc_AR_check_s_res-e-_task_ch_block_Bcoeff.dtseries.dtseries.nii; 
+done
+
+
+for SESSION in ${SESSIONS}; do 
+cp ${StudyFolder}/sessions/${SESSION}/images/functional/bold_Atlas_conc_AR_check_s_res-e-_task_ch_UHRF_Bcoeff.dtseries.nii ${StudyFolder}/analysis/bold5_task_UHRF/${SESSION}_bold_Atlas_conc_AR_check_s_res-e-_task_ch_UHRF_Bcoeff.dtseries.nii; 
+done
+
+# --- Running PALM
+# -- Step 1: Create flist file. List files are similar to conc files in that they list the files that are related to a single analysis.
+# QuNex has a create_list command that can be used to generate .list files. List files are created at the path specified in listfile parameter.
+#  If no parameter is provided, the resulting list is saved in <studyfolder>/processing/lists/sessions.list
+# You can run this code from any folder
+
+# Example of what the list file will contain
+# subject id:S001
+#     glm:/data/studies/Stroop/sessions/S001/images/bold_conc_Stroop_A_s_res-eA_Bcoeff.dtseries.nii  
+
+qunex create_list  \
+  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/processing/fMRI_fNIRS_batch_rerun.txt" \
+  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/sessions" \
+  --overwrite="yes" \
+  --bolds="2, 3" \
+  --fidl="langmath.fidl" \
+  --glm="bold_Atlas_conc_langmath_s_res-e-_task_langmath_Bcoeff.dtseries.nii" \
+  --listfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/processing/lists/langmath.list"
+
+  
+ 
+# -- Step 2: Extract glm volumes - this step extracts GLM estimates of the effects of interest, organize and save them in the desired manner.
+# Important! Make sure that you run the command from the folder that contains the .list file, that is <study>/processing/lists
+# The result is a dtseries.nii file that is stored in the lists folder
+# -- effects A cell array of strings or a comma separated list of effects of interest. If empty all effects but Baseline and Trend are extracted.
+
+# Use this code
+qunex general_extract_glm_volumes \
+     --flist=langmath.list\
+     --effects="lang" \
+     --saveoption="by_session"
+
+
+# With this file you can extract all effects together
+qunex general_extract_glm_volumes \
+    --flist=AR_check_block.list\
+    --saveoption="by_session" 
+    
+
+# -- Step 3: Create separate specification files with information on the design matrix t-contrasts, f-contrasts and exchangeability blocks for 
+# a single group within-session palm design
+# The --root flag will specify the name of the output files such that it will start with checkerboard. 
+# The command will prepare a checkerboard_d.csv design file coding both factors, their interaction, and subject intercepts. It will also prepare a checkerboard_t.csv t-contrast file coding t-contrasts for both main effects and interaction, and a checkerboard_f.csv f-contrast file coding for f-contrasts related to both main effects and an interaction. 
+# Of note, when you execute this command from the terminal pay attention to the location because the command will save the output files in that specific location where you are executing the command from. 
+# Important! For instance, you may want consider running this command from ~/analysis folder within the QuNex folder hierarchy.
+qunex create_ws_palm_design \
+    --factors='1' \
+    --nsubjects=4 \
+    --root=langmath
+    
+qunex create_ws_palm_design \
+    --factors='1' \
+    --nsubjects=4    
+    
+# The example above would create four .csv files, separately for the design matrix, t-contrasts, f- contrasts and exchangeability blocks, named according to the parameter root. 
+# The example uses two factors to prepare specification files, the first with one level and the second with one level. 
+# The design matrix would then consist of numbers (usually ones and zeros) that code for different main effects of factors and their interactions.
+# It would also contain coding for subjects as random effects, in the case above 1 subject would be added in the design matrix. 
+# t- contrasts and f-contrasts would be prepared in the order: main effect of the first factor, main effect of the second factor, interaction between factors, subject effects. 
+# Exchangeability blocks file in the case above would contain one column with sequential numbers (starting from 1), where each number would code for one specific subject.
+
+    
+# qunex create_ws_palm_design     --factors='1,2'     --nsubjects=16     --root=checkerboard
+# The example above uses two factors to prepare specification files, the first with one level and the second with two levels. 
+
+# -- Step 4: Second-level statistical analysis using the wrapper command.
+# This command will take the check_glm.dtseries.nii with all subject's beta estimates. 
+# It will split it into the i) volume, ii) left surface, and iii) right surface components and then run PALM separately on each of them. 
+# Specifically, it will run PALM with 10 permutations, it will make use of Threshold Free Cluster Enhancement (TFCE) with additional H, E, and C parameters for 2D surface,
+#  it will also perform cluster extent correction of p values with threshold of 3.1, and it will make use of tail acceleration. 
+# The results will be saved in the palm folder and named checkerboard_anova. 
+# It will run the three PALM instances in parallel, and once all three are finished, it will join the volume and two surface results back into a single CIFTI file.
+
+# qunex run_palm \
+#     --image=check_glm.dtseries.nii \
+#     --design="name:checkerboard" \
+#     --args="n:10|T|T2DHEC:2:0.5:26|C:3.1|accel:tail" \
+#     --root=palm/checkerboard_anova
+
+# Note that name of design refers to the name of the design created by create_ws_palm_design (root argument above)
+# In the code below, args is set to run 10 permutations and the p-values to be estiamted by a help of the tail estimation accelration method. TFCE inference would be used
+# T2DHEC:2:0.5:26:  As the function allows combined surface/volume processing of cifti files, it is useful to be able to set them separately for 2D and 3D analysis. 
+# run_palm therefore provides two additional optional parameters that are separately expanded to TFCE 2D and 3D settings: --T2DHEC and --T3DHEC.
+qunex run_palm \
+    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/processing/lists/langmath.dtseries.nii" \
+    --design="name:checkerboard" \
+    --args="n:10|T|T2DHEC:2:0.5:26|C:3.1|accel:tail" \
+    --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/analysis/palm/checkerboard_anova"
+    
+qunex run_palm \
+    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/processing/lists/sessions_all_effects.dtseries.nii" \
+    --design="name:checkerboard" \
+    --args="n:10|accel:tail" \
+    --overwrite="yes" \
+    --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/analysis/palm/checkerboard_anova"
+    
+qunex run_palm \
+    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/processing/lists/sessions_checkerboard_effect.dtseries.nii" \
+    --design="name:wspalm" \
+    --overwrite="yes"
+
+# The code below worked!
+# This command will take the sessions_checkerboard_effect.dtseries with all subject's beta estimates. 
+# It will split it into the volume, left surface, and right surface components and then run PALM separately on each of them. 
+# The results will be saved in the palm folder and named stroop_anova. It will run the three PALM instances in parallel, 
+# and once all three are finished, it will join the volume and two surface results back into a single CIFTI file.
+# The same procedure can be used for any other second level analysis, be it on task activation beta estimates, seed-based functional connectivity results, 
+# global brain connectivity (GBC) maps, or any other results. 
+# Do note that create_ws_palm_design prepares design files, t- and f-contrast files optimized for ANOVA type analysis of within subject design only. Do consult PALM and FSL documentation for construction of other types of designs and contrasts.
+qunex run_palm \
+    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/processing/lists/langmath.dtseries.nii" \
+	--overwrite="yes"
+
+qunex run_palm \
+    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/processing/lists/AR_check_block.dtseries.nii" \
+	--overwrite="yes"
+    
+qunex run_palm \
+    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/processing/lists/AR_check.dtseries.nii" \
+    --design="name:checkerboard" \
+    --overwrite="yes" \
+    --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/analysis/palm/checkerboard_anova"
+        
+    
+# Testing the scheduler
+qunex_container \
+  --container="${QUNEX_CONTAINER}" \
+  --bash_pre='cd; echo Hello world > hello.txt' \
+  --scheduler="SLURM, time=23:59:00, ntasks=1, nodes=1, mem-per-cpu=15000, partition=day, job-name=test"
+
