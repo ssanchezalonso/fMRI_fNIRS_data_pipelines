@@ -572,6 +572,7 @@ qunex preprocess_conc \
   --event_string="checkerboard::1:25" \
   --glm_matrix="both" \
   --glm_residuals="save" \
+  --glm_results="all" \
   --nprocess="0" \
   --pignore="hipass=keep|regress=keep|lopass=keep"
 
@@ -854,8 +855,9 @@ qunex_container \
 
 # -- Remember that the code below has to be run within qunex using qrun
 
-#export SESSIONS="2D4F1A3FTASK 322873DBTASK 4CC349CETASK 4F240048TASK 6318F835TASK 74A071C7TASK 79D18573TASK 7DCC3558TASK 7E280E50TASK s8FE71FB4TASK 909B4DFCTASK 911334BCTASK 9ACD9827TASK A1D54FA7TASK A5132BBBTASK CF4DF134TASK D42AAB7FTASK E0AB0EE6TASK"
-export SESSIONS="7DCC3558TASK, 9C60314ATASK, D42AAB7FTASK, 322873DBTASK, E0AB0EE6TASK, CF4DF134TASK, 79D18573TASK, 4F240048TASK, 8FE71FB4TASK, 7E280E50TASK, 909B4DFCTASK, 74A071C7TASK, 9ACD9827TASK"
+#export SESSIONS="4F240048TASK, 7E280E50TASK, 8FE71FB4TASK, 9ACD9827TASK, 9C60314ATASK, 74A071C7TASK, 79D18573TASK, 909B4DFCTASK, 322873DBTASK, CF4DF134TASK, D42AAB7FTASK, E0AB0EE6TASK"
+export SESSIONS="79D18573TASK, 7E280E50TASK, 9C60314ATASK"
+
 
 # Assumed HRF modeling using the Boynton HRF with duration as specified in the fidl file
 qunex preprocess_conc \
@@ -865,7 +867,7 @@ qunex preprocess_conc \
   --overwrite="yes" \
   --parsessions=10 \
   --bolds="langmath" \
-  --event_file="langmath" \
+  --event_file="langmath_rev" \
   --glm_name=-"_task_langmath" \
   --bold_actions="s,r,c" \
   --bold_nuisance="e" \
@@ -873,6 +875,7 @@ qunex preprocess_conc \
   --event_string="lang:boynton|math:boynton" \
   --glm_matrix="both" \
   --glm_residuals="save" \
+  --glm_results="all" \
   --nprocess="0" \
   --pignore="hipass=keep|regress=keep|lopass=keep"
 
@@ -972,15 +975,15 @@ qunex preprocess_conc \
 # --- Move Bcoeff.dtseries to a single folder, download them and do qualitative QC
 
 
-SESSIONS="7DCC3558TASK 9C60314ATASK D42AAB7FTASK 322873DBTASK"
-StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2"
+export SESSIONS="4F240048TASK 7E280E50TASK 8FE71FB4TASK 9ACD9827TASK 9C60314ATASK 74A071C7TASK 79D18573TASK 909B4DFCTASK 322873DBTASK CF4DF134TASK D42AAB7FTASK E0AB0EE6TASK"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4"
 
 for SESSION in ${SESSIONS}; do 
-cp ${StudyFolder}/sessions/${SESSION}/images/functional/bold_Atlas_conc_langmath_s_res-e-_task_langmath_Bcoeff.dtseries.nii ${StudyFolder}/analysis/bolds_langmath/${SESSION}_bold_Atlas_conc_langmath_s_res-e-_task_langmath_Bcoeff.nii; 
+cp ${StudyFolder}/sessions/${SESSION}/images/functional/bold_Atlas_conc_langmath_rev_s_res-e-_task_langmath_Bcoeff.dtseries.nii ${StudyFolder}/analysis/bolds2-3_langmath_rev/${SESSION}_bold_Atlas_conc_langmath_rev_s_res-e-_task_langmath_Bcoeff.dtseries.nii; 
 done
 
 for SESSION in ${SESSIONS}; do 
-cp ${StudyFolder}/sessions/${SESSION}/images/functional/bold_Atlas_conc_AR_check_s_res-e-_task_ch_block_Bcoeff.dtseries.nii ${StudyFolder}/analysis/bold5_task_block/${SESSION}_bold_Atlas_conc_AR_check_s_res-e-_task_ch_block_Bcoeff.dtseries.dtseries.nii; 
+cp ${StudyFolder}/sessions/${SESSION}/images/functional/bold_Atlas_conc_langmath_rev_s_res-e-_task_langmath_Bcoeff_pvals.dtseries.nii ${StudyFolder}/analysis/bolds2-3_langmath_rev_pvals/${SESSION}_bold_Atlas_conc_langmath_rev_s_res-e-_task_langmath_Bcoeff_pvals.dtseries.nii; 
 done
 
 
@@ -999,26 +1002,28 @@ done
 #     glm:/data/studies/Stroop/sessions/S001/images/bold_conc_Stroop_A_s_res-eA_Bcoeff.dtseries.nii  
 
 qunex create_list  \
-  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/processing/fMRI_fNIRS_batch_rerun.txt" \
-  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/sessions" \
+  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/fMRI_fNIRS_batch_rerun.txt" \
+  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/sessions" \
   --overwrite="yes" \
   --bolds="2, 3" \
-  --fidl="langmath.fidl" \
-  --glm="bold_Atlas_conc_langmath_s_res-e-_task_langmath_Bcoeff.dtseries.nii" \
-  --listfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/processing/lists/langmath.list"
+  --check="no" \
+  --fidl="langmath_rev.fidl" \
+  --glm="bold_Atlas_conc_langmath_rev_s_res-e-_task_langmath_Bcoeff.dtseries.nii" \
+  --listfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/langmath_rev.list"
 
   
  
-# -- Step 2: Extract glm volumes - this step extracts GLM estimates of the effects of interest, organize and save them in the desired manner.
-# Important! Make sure that you run the command from the folder that contains the .list file, that is <study>/processing/lists
-# The result is a dtseries.nii file that is stored in the lists folder
+# -- Step 2: Extract glm volumes - The function is used to extract GLM estimates for the effects of interest for all the specified sessions and save them in a single file 
+# (or one file per effect of interest). This files can then be used for more focused analyses, such as second-level statistical testing using PALM.
+# Important! Make sure that you run the command from the folder that contains the .list file, that is <study>/processing/lists. The result is a dtseries.nii file that is stored in the lists folder
 # -- effects A cell array of strings or a comma separated list of effects of interest. If empty all effects but Baseline and Trend are extracted.
 
 # Use this code
 qunex general_extract_glm_volumes \
-     --flist=langmath.list\
-     --effects="lang" \
-     --saveoption="by_session"
+     --flist=langmath_rev.list\
+     --effects="lang, math" \
+     --outf='lang-math-by-effect' \
+     --saveoption="by_effect"
 
 
 # With this file you can extract all effects together
@@ -1029,14 +1034,15 @@ qunex general_extract_glm_volumes \
 
 # -- Step 3: Create separate specification files with information on the design matrix t-contrasts, f-contrasts and exchangeability blocks for 
 # a single group within-session palm design
+
 # The --root flag will specify the name of the output files such that it will start with checkerboard. 
 # The command will prepare a checkerboard_d.csv design file coding both factors, their interaction, and subject intercepts. It will also prepare a checkerboard_t.csv t-contrast file coding t-contrasts for both main effects and interaction, and a checkerboard_f.csv f-contrast file coding for f-contrasts related to both main effects and an interaction. 
 # Of note, when you execute this command from the terminal pay attention to the location because the command will save the output files in that specific location where you are executing the command from. 
 # Important! For instance, you may want consider running this command from ~/analysis folder within the QuNex folder hierarchy.
 qunex create_ws_palm_design \
-    --factors='1' \
-    --nsubjects=4 \
-    --root=langmath
+    --factors='1,1' \
+    --nsubjects=12 \
+    --root=lang
     
 qunex create_ws_palm_design \
     --factors='1' \
@@ -1072,7 +1078,7 @@ qunex create_ws_palm_design \
 # T2DHEC:2:0.5:26:  As the function allows combined surface/volume processing of cifti files, it is useful to be able to set them separately for 2D and 3D analysis. 
 # run_palm therefore provides two additional optional parameters that are separately expanded to TFCE 2D and 3D settings: --T2DHEC and --T3DHEC.
 qunex run_palm \
-    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/processing/lists/langmath.dtseries.nii" \
+    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/processing/lists/lang-math-by-effect.dtseries.nii" \
     --design="name:checkerboard" \
     --args="n:10|T|T2DHEC:2:0.5:26|C:3.1|accel:tail" \
     --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/analysis/palm/checkerboard_anova"
@@ -1098,7 +1104,7 @@ qunex run_palm \
 # global brain connectivity (GBC) maps, or any other results. 
 # Do note that create_ws_palm_design prepares design files, t- and f-contrast files optimized for ANOVA type analysis of within subject design only. Do consult PALM and FSL documentation for construction of other types of designs and contrasts.
 qunex run_palm \
-    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/processing/lists/langmath.dtseries.nii" \
+    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/lang-math_math.dtseries.nii" \
 	--overwrite="yes"
 
 qunex run_palm \
