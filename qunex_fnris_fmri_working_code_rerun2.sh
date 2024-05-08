@@ -29,6 +29,12 @@ sshcpuweek
 ssh transfer
 
 
+# Testing the scheduler
+qunex_container \
+  --container="${QUNEX_CONTAINER}" \
+  --bash_pre='cd; echo Hello world > hello.txt' \
+  --scheduler="SLURM, time=23:59:00, ntasks=1, nodes=1, mem-per-cpu=15000, partition=day, job-name=test"
+
 
 # --------------------------------------------
 # ------------- List of QUNEX Functions ------
@@ -54,7 +60,7 @@ create_session_info  # Run using a for loop and make sure mapping files in spec 
 # Before running this function, check that the mapping file is correct by confirming with he sessions.txt file inside each session's folder
 # Check that naming of files have been mapped correctly in sessions_hcp.txt file. Note: THIS STEP IS CRUCIAL FOR THE CORRECT NAMING OF THE BOLDS!!!
 setup_hcp  # Can be run from singularity shell (see below).Prepare data for HCP pipelines
-create_batch  # Can be run from singularity shell (see below). Prepare data for HCP pipelines. It needs batch file in specs. Note that if there is a batch file alreaady created with a given session, the new session information will not be added (i.e., it does not overwrite the batch file)
+create_batch  # Can be run from singularity shell (see below). Prepare data for HCP pipelines. It needs batch file in specs. Note that if there is a batch file already created with a given session, the new session information will not be added (i.e., it does not overwrite the batch file)
 # IMPORTANT!! Make sure overwrite is set to 'no'
 # Note:     Note that if If a batch file already exists then parameter file will not
 #       be added to the header of the batch unless --overwrite is set to "yes".
@@ -88,13 +94,14 @@ extract_nuisance_signal #  Quantitative QC
 '----> conc files should contain a list of BOLD image files that are to be included in the analysis in the order in which tehy are to be concatenated'
 '----> fidl files start with the information on TR with which the BOLD images were acquitred and the list of events that are to be modeled. Following eent duration, one
 can also specify teh value of additional behavioral (or other) coregressors. Note that it is essential that the sequence of BOLD image fiels in .conc files matches the timing information
-in .fild files. Specifically,t he timing information in .fidl files is given as if task BOLD images would represent a single uninterrupted scan'
+in .fild files. Specifically, the timing information in .fidl files is given as if task BOLD images would represent a single uninterrupted scan'
 # preprocess_bold #  preprocess_bold can be used when task spanned only a single BOLD image. More commonly though, tasks spans a series of BOLD images specified in a .conc file in which case preprocess_conc should be used
 preprocess_conc # Performs spatial smoothing, temporal filtering, removal of nuisance signals and complex modeling of events.
 parcellate_bold # only needed if parcellating the data
 # Note: you only need to use preprocess_bold or preprocess_con, not both. They perform the same steps (see below)
 '----> Generate list files before proceeding. This file has to be created manually.'
 general_extract_glm_volumes  # Extract whole-brain GLM estimates of the effects of interest, organizes and saves them in the desired manner.
+general_extract_roi_glm_volumes # Extract effects of interest for specific FOI
 run_palm  # Perform group level CIFTI or volume-based analyses via PALM
 mask_map, join_maps # Threshold,  combine and prepare maps for visualization
 general_find_peaks  # Identify cluster peaks and get their information
@@ -231,30 +238,72 @@ curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experimen
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01934/scans/ALL/files\?format=zip --output 74A071C7TASK.zip
 curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01797/scans/ALL/files\?format=zip --output 9ACD9827TASK.zip
 
+# Batch 3
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01602/scans/ALL/files\?format=zip --output 4CC349CETASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01783/scans/ALL/files\?format=zip --output A5132BBBTASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01744/scans/ALL/files\?format=zip --output 911334BCTASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E01974/scans/ALL/files\?format=zip --output 2D4F1A3FTASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02085/scans/ALL/files\?format=zip --output 6318F835TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02104/scans/ALL/files\?format=zip --output 2A780BC0TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02112/scans/ALL/files\?format=zip --output 77272AFATASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02126/scans/ALL/files\?format=zip --output 66885593TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02199/scans/ALL/files\?format=zip --output DC485224TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02220/scans/ALL/files\?format=zip --output 88452458TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02225/scans/ALL/files\?format=zip --output 0CD703D8TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02257/scans/ALL/files\?format=zip --output DB5C398BTASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02310/scans/ALL/files\?format=zip --output D17FA3E9TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02367/scans/ALL/files\?format=zip --output 464A8A6ATASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02372/scans/ALL/files\?format=zip --output E894F81ETASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02419/scans/ALL/files\?format=zip --output 9343ED99TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02433/scans/ALL/files\?format=zip --output 69A93047TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02438/scans/ALL/files\?format=zip --output 517B0FF4TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02471/scans/ALL/files\?format=zip --output 09D5A7DETASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02492/scans/ALL/files\?format=zip --output 3FE06F21TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02694/scans/ALL/files\?format=zip --output 9F9FEE9DTASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02783/scans/ALL/files\?format=zip --output B03B989FTASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02788/scans/ALL/files\?format=zip --output 66C84E7DTASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02828/scans/ALL/files\?format=zip --output A7320F89TASK.zip
+curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E02898/scans/ALL/files\?format=zip --output 79E1C3DCTASK.zip
 
 # new additional subjects
-E0AB0EE6, CF4DF134, 79D18573, 4F240048, 8FE71FB4, 7E280E50, 909B4DFC, 74A071C7, 9ACD9827
+"4CC349CETASK, A5132BBBTASK, 911334BCTASK, 2D4F1A3FTASK, 6318F835TASK, 2A780BC0TASK, 77272AFATASK, 66885593TASK, DC485224TASK, 88452458TASK, 0CD703D8TASK, DB5C398BTASK, D17FA3E9TASK, 464A8A6ATASK, E894F81ETASK, 9343ED99TASK, 69A93047TASK, 517B0FF4TASK, 09D5A7DETASK, 3FE06F21TASK, 9F9FEE9DTASK, B03B989FTASK, 66C84E7DTASK, A7320F89TASK, 79E1C3DCTASK"
 
 # Step 3: Create mapping files and batch files
 # For this project, mapping files for each session are needed. They are being moved from another location.
 # Mapping files and batch files need to be stored in the specs folder ${WORK_DIR}/${STUDY_NAME}/sessions/specs/
-export SESSIONS="7DCC3558TASK, 9C60314ATASK, D42AAB7FTASK, 322873DBTASK"
+# export SESSIONS="7DCC3558TASK, 9C60314ATASK, D42AAB7FTASK, 322873DBTASK"
 
-cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_E0AB0EE6TASK.txt .
-cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_CF4DF134TASK.txt .
-cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_79D18573TASK.txt .
-cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_4F240048TASK.txt .
-cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_8FE71FB4TASK.txt .
-cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_7E280E50TASK.txt .
-cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_909B4DFCTASK.txt .
-cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_74A071C7TASK.txt .
-cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_9ACD9827TASK.txt .
+cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_4CC349CETASK.txt .
+cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_A5132BBBTASK.txt .
+cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_911334BCTASK.txt .
+cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_2D4F1A3FTASK.txt .
+cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_6318F835TASK.txt .
+cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_2A780BC0TASK.txt .
+cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_77272AFATASK.txt .
+cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_66885593TASK.txt .
+cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_DC485224TASK.txt .
+cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_88452458TASK.txt .
+cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_0CD703D8TASK.txt .
+cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_DB5C398BTASK.txt .
+cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_D17FA3E9TASK.txt .
+cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_464A8A6ATASK.txt .
+cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_E894F81ETASK.txt .
+cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_9343ED99TASK.txt .
+cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_69A93047TASK.txt .
+cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_517B0FF4TASK.txt .
+cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_09D5A7DETASK.txt .
+cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_3FE06F21TASK.txt .
+cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_9F9FEE9DTASK.txt .
+cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_B03B899FTASK.txt .
+cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_66C84E7DTASK.txt .
+cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_A7320F89TASK.txt .
+cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_79E1C3DCTASK.txt .
 
-# new subjects: 4F240048TASK, 7E280E50TASK, 8FE71FB4TASK, 9ACD9827TASK, 74A071C7TASK, 79D18573TASK, 909B4DFCTASK, CF4DF134TASK, E0AB0EE6TASK
-# old subjects: 7DCC3558TASK, 9C60314ATASK, 322873DBTASK, D42AAB7FTASK
 
-cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun_WD/sessions/specs/fMRI_fNIRS_batch_rerun.txt .
+#cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun_WD/sessions/specs/fMRI_fNIRS_batch_rerun.txt .
 
+# remember to fix mapping file for this subject
+cp: cannot stat '/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS/sessions/specs/fMRI_fNIRS_mapping_79E1C3DCTASK.txt': No such file or directory
 
 
 # --------------------------------------------
@@ -263,8 +312,9 @@ cp /gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun_WD/sessions/specs/fMRI_f
 # The batch and mapping files need to be referenced when running the functions below
 # You can run map_raw_data, import_dicom, and create_session_info with this for loop. Before running this function, check that the mapping file is correct by confirming with he sessions.txt file inside each session's folder
 # Note that you need to have a batch file in the specs folder that specifies the parameters that will be used for data processing. 
-CASES="E0AB0EE6TASK CF4DF134TASK 79D18573TASK 4F240048TASK 8FE71FB4TASK 7E280E50TASK 909B4DFCTASK 74A071C7TASK 9ACD9827TASK"
+CASES="4CC349CETASK A5132BBBTASK 911334BCTASK 2D4F1A3FTASK 6318F835TASK 2A780BC0TASK 77272AFATASK 66885593TASK DC485224TASK 88452458TASK 0CD703D8TASK DB5C398BTASK D17FA3E9TASK 464A8A6ATASK E894F81ETASK 9343ED99TASK 69A93047TASK 517B0FF4TASK 09D5A7DETASK 3FE06F21TASK 9F9FEE9DTASK 66C84E7DTASK A7320F89TASK 79E1C3DCTASK B03B989FTASK"
 # 
+#CASES="0CD703D8TASK 2A780BC0TASK 517B0FF4TASK 77272AFATASK"
 for CASE in ${CASES}; do
 # -- Set the name of the study
 export STUDY_NAME="fMRI_fNIRS_rerun4" 
@@ -350,6 +400,15 @@ qunex_container run_turnkey \
   
   
   
+# Retrieve session.txt files to verify scan number
+SESSIONS="4CC349CETASK A5132BBBTASK 911334BCTASK 2D4F1A3FTASK 6318F835TASK 2A780BC0TASK 77272AFATASK 66885593TASK DC485224TASK 88452458TASK 0CD703D8TASK DB5C398BTASK D17FA3E9TASK 464A8A6ATASK E894F81ETASK 9343ED99TASK 69A93047TASK 517B0FF4TASK 09D5A7DETASK 3FE06F21TASK 9F9FEE9DTASK 66C84E7DTASK A7320F89TASK 79E1C3DCTASK"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4"
+
+for SESSION in ${SESSIONS}; do 
+cp ${StudyFolder}/sessions/${SESSION}/session.txt ${StudyFolder}/analysis/session_files/${SESSION}_session.txt; 
+done
+
+
 
 # -------------------------------------
 # ----------- 2. HCP PIPELINES --------
@@ -377,9 +436,8 @@ export INPUT_BATCH_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_bat
 #export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_2D4F1A3FTASK_rerun.txt"
 
 # -- Sessions to run
-export SESSIONS="7DCC3558TASK, 9C60314ATASK, D42AAB7FTASK, 322873DBTASK, E0AB0EE6TASK, CF4DF134TASK, 79D18573TASK, 4F240048TASK, 8FE71FB4TASK, 7E280E50TASK, 909B4DFCTASK, 74A071C7TASK, 9ACD9827TASK"
-# E0AB0EE6TASK, CF4DF134TASK, 79D18573TASK, 4F240048TASK, 8FE71FB4TASK, 7E280E50TASK, 909B4DFCTASK, 74A071C7TASK, 9ACD9827TASK
-# 7DCC3558TASK, 9C60314ATASK, D42AAB7FTASK, 322873DBTASK pre_freesurfer
+export SESSIONS="4CC349CETASK, A5132BBBTASK, 911334BCTASK, 2D4F1A3FTASK, 6318F835TASK, 2A780BC0TASK, 77272AFATASK, 66885593TASK, DC485224TASK, 88452458TASK, 0CD703D8TASK, DB5C398BTASK, D17FA3E9TASK, 464A8A6ATASK, E894F81ETASK, 9343ED99TASK, 69A93047TASK, 517B0FF4TASK, 09D5A7DETASK, 3FE06F21TASK, 9F9FEE9DTASK, 66C84E7DTASK, A7320F89TASK, 79E1C3DCTASK, B03B989FTASK"
+# "7DCC3558TASK, 9C60314ATASK, D42AAB7FTASK, 322873DBTASK, E0AB0EE6TASK, CF4DF134TASK, 79D18573TASK, 4F240048TASK, 8FE71FB4TASK, 7E280E50TASK, 909B4DFCTASK, 74A071C7TASK, 9ACD9827TASK"
 
 # -- You will run everything locally
 export RUNTURNKEY_TYPE="local"
@@ -396,7 +454,7 @@ export RUNTURNKEY_TYPE="local"
                      #compute_bold_fc_seed compute_bold_fc_gbc run_qc_bold_fc 
 
 
-export RUNTURNKEY_STEPS="extract_nuisance_signal"
+export RUNTURNKEY_STEPS="hcp_pre_freesurfer"
 # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
 
 
@@ -855,8 +913,9 @@ qunex_container \
 
 # -- Remember that the code below has to be run within qunex using qrun
 
-#export SESSIONS="4F240048TASK, 7E280E50TASK, 8FE71FB4TASK, 9ACD9827TASK, 9C60314ATASK, 74A071C7TASK, 79D18573TASK, 909B4DFCTASK, 322873DBTASK, CF4DF134TASK, D42AAB7FTASK, E0AB0EE6TASK"
-export SESSIONS="79D18573TASK, 7E280E50TASK, 9C60314ATASK"
+export SESSIONS="4F240048TASK, 7E280E50TASK, 8FE71FB4TASK, 9ACD9827TASK, 9C60314ATASK, 74A071C7TASK, 79D18573TASK, 909B4DFCTASK, 322873DBTASK, CF4DF134TASK, D42AAB7FTASK, E0AB0EE6TASK"
+
+export SESSIONS="79D18573TASK, 8FE71FB4TASK, CF4DF134TASK"
 
 
 # Assumed HRF modeling using the Boynton HRF with duration as specified in the fidl file
@@ -867,8 +926,8 @@ qunex preprocess_conc \
   --overwrite="yes" \
   --parsessions=10 \
   --bolds="langmath" \
-  --event_file="langmath_rev" \
-  --glm_name=-"_task_langmath" \
+  --event_file="langmath_UHRF" \
+  --glm_name=-"langmath_UHRF" \
   --bold_actions="s,r,c" \
   --bold_nuisance="e" \
   --mov_bad="none" \
@@ -979,7 +1038,7 @@ export SESSIONS="4F240048TASK 7E280E50TASK 8FE71FB4TASK 9ACD9827TASK 9C60314ATAS
 StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4"
 
 for SESSION in ${SESSIONS}; do 
-cp ${StudyFolder}/sessions/${SESSION}/images/functional/bold_Atlas_conc_langmath_rev_s_res-e-_task_langmath_Bcoeff.dtseries.nii ${StudyFolder}/analysis/bolds2-3_langmath_rev/${SESSION}_bold_Atlas_conc_langmath_rev_s_res-e-_task_langmath_Bcoeff.dtseries.nii; 
+cp ${StudyFolder}/sessions/${SESSION}/images/functional/bold_Atlas_conc_langmath_UHRF_s_res-e-langmath_UHRF_Bcoeff.dtseries.nii ${StudyFolder}/analysis/bolds2-3_langmath_UHRF/${SESSION}_bold_Atlas_conc_langmath_UHRF_s_res-e-_langmath_UHRF_Bcoeff.dtseries.nii; 
 done
 
 for SESSION in ${SESSIONS}; do 
@@ -1001,15 +1060,18 @@ done
 # subject id:S001
 #     glm:/data/studies/Stroop/sessions/S001/images/bold_conc_Stroop_A_s_res-eA_Bcoeff.dtseries.nii  
 
+export SESSIONS="4F240048TASK, 7E280E50TASK, 8FE71FB4TASK, 9ACD9827TASK, 9C60314ATASK, 74A071C7TASK, 79D18573TASK, 909B4DFCTASK, 322873DBTASK, CF4DF134TASK, D42AAB7FTASK, E0AB0EE6TASK"
+
 qunex create_list  \
   --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/fMRI_fNIRS_batch_rerun.txt" \
   --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/sessions" \
+  --sessions="${SESSIONS}"\
   --overwrite="yes" \
-  --bolds="2, 3" \
+  --bolds="2,3" \
   --check="no" \
-  --fidl="langmath_rev.fidl" \
-  --glm="bold_Atlas_conc_langmath_rev_s_res-e-_task_langmath_Bcoeff.dtseries.nii" \
-  --listfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/langmath_rev.list"
+  --fidl="langmath_UHRF.fidl" \
+  --glm="bold_Atlas_conc_langmath_UHRF_s_res-e-langmath_UHRF_Bcoeff.dtseries.nii" \
+  --listfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/langmath_UHRF.list"
 
   
  
@@ -1020,9 +1082,9 @@ qunex create_list  \
 
 # Use this code
 qunex general_extract_glm_volumes \
-     --flist=langmath_rev.list\
-     --effects="lang, math" \
-     --outf='lang-math-by-effect' \
+     --flist=langmath_UHRF.list\
+     --effects="math" \
+     --outf='math-by-effect' \
      --saveoption="by_effect"
 
 
@@ -1042,7 +1104,7 @@ qunex general_extract_glm_volumes \
 qunex create_ws_palm_design \
     --factors='1,1' \
     --nsubjects=12 \
-    --root=lang
+    --root=langmath_b
     
 qunex create_ws_palm_design \
     --factors='1' \
@@ -1078,10 +1140,10 @@ qunex create_ws_palm_design \
 # T2DHEC:2:0.5:26:  As the function allows combined surface/volume processing of cifti files, it is useful to be able to set them separately for 2D and 3D analysis. 
 # run_palm therefore provides two additional optional parameters that are separately expanded to TFCE 2D and 3D settings: --T2DHEC and --T3DHEC.
 qunex run_palm \
-    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/processing/lists/lang-math-by-effect.dtseries.nii" \
-    --design="name:checkerboard" \
+    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/baseline-lang-math-by-effect.dtseries.nii" \
+    --design="name:langmath_b" \
     --args="n:10|T|T2DHEC:2:0.5:26|C:3.1|accel:tail" \
-    --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/analysis/palm/checkerboard_anova"
+    --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/palm/langmath_b"
     
 qunex run_palm \
     --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/processing/lists/sessions_all_effects.dtseries.nii" \
@@ -1102,9 +1164,9 @@ qunex run_palm \
 # and once all three are finished, it will join the volume and two surface results back into a single CIFTI file.
 # The same procedure can be used for any other second level analysis, be it on task activation beta estimates, seed-based functional connectivity results, 
 # global brain connectivity (GBC) maps, or any other results. 
-# Do note that create_ws_palm_design prepares design files, t- and f-contrast files optimized for ANOVA type analysis of within subject design only. Do consult PALM and FSL documentation for construction of other types of designs and contrasts.
+# Do note that create_ws_palm_design prepares design files, t- and f-contrast files optimized for ANOVA type analysis of WITHIN-SUBJECT design only. Do consult PALM and FSL documentation for construction of other types of designs and contrasts.
 qunex run_palm \
-    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/lang-math_math.dtseries.nii" \
+    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/math-by-effect.dtseries.nii" \
 	--overwrite="yes"
 
 qunex run_palm \
@@ -1117,10 +1179,3 @@ qunex run_palm \
     --overwrite="yes" \
     --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/analysis/palm/checkerboard_anova"
         
-    
-# Testing the scheduler
-qunex_container \
-  --container="${QUNEX_CONTAINER}" \
-  --bash_pre='cd; echo Hello world > hello.txt' \
-  --scheduler="SLURM, time=23:59:00, ntasks=1, nodes=1, mem-per-cpu=15000, partition=day, job-name=test"
-
