@@ -454,7 +454,7 @@ export RUNTURNKEY_TYPE="local"
                      #compute_bold_fc_seed compute_bold_fc_gbc run_qc_bold_fc 
 
 
-export RUNTURNKEY_STEPS="hcp_pre_freesurfer"
+export RUNTURNKEY_STEPS="hcp_freesurfer"
 # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
 
 
@@ -518,7 +518,7 @@ qunex_container run_turnkey \
 # 
 # -Go to the main QC folder. There you will find both BOLD and T1/T2 images.
 # -For BOLD, search for png. you will find both GS maps and GS time series. They only differ in how the global signal is represented.  Either as a mena value or per frame. You want to the GS timeseries
-# -The brain images represent global signal and SNR.
+# -The brain images represent global signal and SNR. The GS is the average of the voxel tiime-series within the brain. The signal measured at each voxel across the entire run is called a timeseries.
 # -Here, the key is to look at the segmentation in order to spot any problems and then look at the GS and SNR.
 # -For the T1 images, download the png files. Here, you are looking at the segmentation of pial and white matter surfaces. 
 # -You also have    surface and then  inflate surfaces with FreeSurfer segmentation.
@@ -536,11 +536,14 @@ qunex_container run_turnkey \
 # BOLD QC: Download png files of GS maps and GS time series and also the QC scenes. Visually assess segmentation and then look at GS and SNR.
 # Note that you have to create the folders in the analysis folder where you want to store the data
 # If you need to look at a given subject. Download the scenes from the following folder: sessions/CF4DF134TASK/hcp/CF4DF134TASK/qc
-CASES="2D4F1A3FTASK 4F240048TASK CF4DF134TASK 0CD703D8MOV 2D4F1A3FMOV"
+CASES="4F240048TASK 7E280E50TASK 8FE71FB4TASK 9ACD9827TASK 9C60314ATASK 74A071C7TASK 79D18573TASK 909B4DFCTASK 322873DBTASK CF4DF134TASK D42AAB7FTASK E0AB0EE6TASK"
 BOLDS="1 2 3 4 5"
-StudyFolder="/home/ss2569/project/Studies/fMRI_fNIRS_rerun"
-for CASE in ${CASES}; do for BOLD in ${BOLDS}; do cp ${StudyFolder}/sessions/QC/BOLD/${CASE}.BOLD.${BOLD}.QC.wb.scene.*.GStimeseries.QC.wb.png ${StudyFolder}/analysis/BOLD${BOLD}.QC; done; done
-for CASE in ${CASES}; do for BOLD in ${BOLDS}; do cp ${StudyFolder}/sessions/QC/BOLD/${CASE}.BOLD.${BOLD}.QC.wb.scene.*.GSmap.QC.wb.png ${StudyFolder}/analysis/BOLD${BOLD}.QC; done; done
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4"
+
+# Copy QC
+for CASE in ${CASES}; do for BOLD in ${BOLDS}; do cp ${StudyFolder}/sessions/QC/BOLD/${CASE}.BOLD.${BOLD}.QC.wb.scene.*.GStimeseries.QC.wb.png ${StudyFolder}/analysis/BOLD${BOLD}_${CASE}_GStimeseries_QC.png; done; done
+
+for CASE in ${CASES}; do for BOLD in ${BOLDS}; do cp ${StudyFolder}/sessions/QC/BOLD/${CASE}.BOLD.${BOLD}.QC.wb.scene.*.GSmap.QC.wb.png ${StudyFolder}/analysis/BOLD${BOLD}_${CASE}_GSmap_QC.png; done; done
 
 # Transfer data from cluster to local computer. This is done in your local computer directly.
 tmux
@@ -552,17 +555,17 @@ scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies
 
 
 # T1w QC:
-CASES="2D4F1A3FTASK 4F240048TASK CF4DF134TASK 0CD703D8MOV 2D4F1A3FMOV"
-StudyFolder="/home/ss2569/project/Studies/fMRI_fNIRS_rerun"
-for CASE in ${CASES}; do  cp ${StudyFolder}/sessions/QC/T1w/${CASE}.T1w.QC.wb.scene.*.png ${StudyFolder}/analysis/T1w.QC; done
+CASES="4F240048TASK 7E280E50TASK 8FE71FB4TASK 9ACD9827TASK 9C60314ATASK 74A071C7TASK 79D18573TASK 909B4DFCTASK 322873DBTASK CF4DF134TASK D42AAB7FTASK E0AB0EE6TASK"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4"
+for CASE in ${CASES}; do  cp ${StudyFolder}/sessions/QC/T1w/${CASE}.T1w.QC.wb.scene.*.png ${StudyFolder}/analysis/T1w_${CASE}_QC.png; done
 # Transfer data from cluster to local computer. This is done on your local computer directly
 tmux
 scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/fMRI_fNIRS_rerun/analysis/T1w.QC/ .
 
 # T2w QC
-CASES="2D4F1A3FTASK 4F240048TASK CF4DF134TASK 0CD703D8MOV 2D4F1A3FMOV"
-StudyFolder="/home/ss2569/project/Studies/fMRI_fNIRS_rerun"
-for CASE in ${CASES}; do  cp ${StudyFolder}/sessions/QC/T2w/${CASE}.T2w.QC.wb.scene.*.png ${StudyFolder}/analysis/T2w.QC; done
+CASES="4F240048TASK 7E280E50TASK 8FE71FB4TASK 9ACD9827TASK 9C60314ATASK 74A071C7TASK 79D18573TASK 909B4DFCTASK 322873DBTASK CF4DF134TASK D42AAB7FTASK E0AB0EE6TASK"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4"
+for CASE in ${CASES}; do  cp ${StudyFolder}/sessions/QC/T2w/${CASE}.T2w.QC.wb.scene.*.png ${StudyFolder}/analysis/T2w_${CASE}_QC.png; done
 # Transfer data from cluster to local computer. This is done in your local computer directly. 
 tmux
 scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/fMRI_fNIRS_rerun/analysis/T2w.QC/ .
@@ -913,9 +916,9 @@ qunex_container \
 
 # -- Remember that the code below has to be run within qunex using qrun
 
-export SESSIONS="4F240048TASK, 7E280E50TASK, 8FE71FB4TASK, 9ACD9827TASK, 9C60314ATASK, 74A071C7TASK, 79D18573TASK, 909B4DFCTASK, 322873DBTASK, CF4DF134TASK, D42AAB7FTASK, E0AB0EE6TASK"
+#export SESSIONS="4F240048TASK, 7E280E50TASK, 8FE71FB4TASK, 9ACD9827TASK, 9C60314ATASK, 74A071C7TASK, 79D18573TASK, 909B4DFCTASK, 322873DBTASK, CF4DF134TASK, D42AAB7FTASK, E0AB0EE6TASK"
 
-export SESSIONS="79D18573TASK, 8FE71FB4TASK, CF4DF134TASK"
+export SESSIONS="322873DBTASK"
 
 
 # Assumed HRF modeling using the Boynton HRF with duration as specified in the fidl file
@@ -926,8 +929,8 @@ qunex preprocess_conc \
   --overwrite="yes" \
   --parsessions=10 \
   --bolds="langmath" \
-  --event_file="langmath_UHRF" \
-  --glm_name=-"langmath_UHRF" \
+  --event_file="langmath_corr" \
+  --glm_name=-"UHRF" \
   --bold_actions="s,r,c" \
   --bold_nuisance="e" \
   --mov_bad="none" \

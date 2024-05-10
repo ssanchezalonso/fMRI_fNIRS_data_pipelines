@@ -370,7 +370,8 @@ export INPUT_BATCH_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/lang_loc_batch
 #export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_2D4F1A3FTASK_rerun.txt"
 
 # -- Sessions to run
-export SESSIONS="p003, p004"
+#export SESSIONS="p003, p004"
+export SESSIONS="p002"
 
 
 # -- You will run everything locally
@@ -388,7 +389,7 @@ export RUNTURNKEY_TYPE="local"
                      #compute_bold_fc_seed compute_bold_fc_gbc run_qc_bold_fc 
 
 
-export RUNTURNKEY_STEPS="hcp_pre_freesurfer"
+export RUNTURNKEY_STEPS="hcp_fmri_volume"
 # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
 
 
@@ -432,7 +433,7 @@ qunex_container run_turnkey \
   --sessionsfolder="sessions" \
   --turnkeytype="${RUNTURNKEY_TYPE}" \
   --container="${QUNEX_CONTAINER}" \
-  --bolds="langmath|checkerboard|rest|movieDM|movieTP"\
+  --bolds="AVloc|adultloc"\
   --overwrite="yes" \
   --turnkeysteps="${RUNTURNKEY_STEPS}" \
   --parsessions="1" \
