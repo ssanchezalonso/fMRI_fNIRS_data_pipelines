@@ -389,7 +389,7 @@ export RUNTURNKEY_TYPE="local"
                      #compute_bold_fc_seed compute_bold_fc_gbc run_qc_bold_fc 
 
 
-export RUNTURNKEY_STEPS="hcp_fmri_volume"
+export RUNTURNKEY_STEPS="run_qc_bold"
 # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
 
 
@@ -433,13 +433,108 @@ qunex_container run_turnkey \
   --sessionsfolder="sessions" \
   --turnkeytype="${RUNTURNKEY_TYPE}" \
   --container="${QUNEX_CONTAINER}" \
-  --bolds="AVloc|adultloc"\
-  --overwrite="yes" \
+  --bolds="AVloc|adultloc" \  
+  --overwrite="no" \
   --turnkeysteps="${RUNTURNKEY_STEPS}" \
   --parsessions="1" \
   --scheduler="SLURM,time=23:59:00,ntasks=1,cpus-per-task=1,mem-per-cpu=8000,partition=day"
 
-
+# --bolds="AVloc|adultloc"\
 # compute_bold_stats
 #--bolds="langmath|checkerboard|rest|movieDM|movieTP"\
 #--bolds="movieDM"\
+
+export RUNTURNKEY_STEPS="run_qc_bold"
+qunex_container run_turnkey \
+  --rawdatainput="${RAW_DATA}" \
+  --paramfile="${INPUT_BATCH_FILE}" \
+  --mappingfile="${INPUT_MAPPING_FILE}" \
+  --workingdir="${WORK_DIR}" \
+  --projectname="${STUDY_NAME}" \
+  --path="${WORK_DIR}/${STUDY_NAME}" \
+  --sessions="${SESSIONS}" \
+  --sessionids="${SESSIONS}" \
+  --sessionsfoldername="sessions" \
+  --turnkeytype="${RUNTURNKEY_TYPE}" \
+  --container="${QUNEX_CONTAINER}" \
+  --overwrite="yes" \
+  --turnkeysteps="${RUNTURNKEY_STEPS}" \
+  --parsessions="2 "\
+  --sessionsfolder='${WORK_DIR}/${STUDY_NAME}/sessions' \
+  --modality='bold'
+
+# run_qc_t1w # Qualitative QC of T1
+# run_qc_t2w  # Qualitative QC of T2
+# run_qc_bold  # Qualitative QC of BOLD runs
+
+
+# ------------------------------------
+# ----------- 3. DATA QC -------------
+# ------------------------------------
+
+# Doing QC on MRI data
+# 
+# -Go to the main QC folder. There you will find both BOLD and T1/T2 images.
+# -For BOLD, search for png. you will find both GS maps and GS time series. They only differ in how the global signal is represented.  Either as a mena value or per frame. You want to the GS timeseries
+# -The brain images represent global signal and SNR. The GS is the average of the voxel tiime-series within the brain. The signal measured at each voxel across the entire run is called a timeseries.
+# -Here, the key is to look at the segmentation in order to spot any problems and then look at the GS and SNR.
+# -For the T1 images, download the png files. Here, you are looking at the segmentation of pial and white matter surfaces. 
+# -You also have    surface and then  inflate surfaces with FreeSurfer segmentation.
+# -Here, you are looking for misalignments in the segments, or weird patterns in the surfaces.
+# 
+# -If you spot something that look strange, then go t workbench and look at the data more closely so that you have access to all the slides. There, you can provide pial and white matter surfaces with differen colors and see how they align with the segmentation. 
+# -You can switch on and off pial and white matter, depending on what you are interested in. You can also choose only one view (parietal, axial coronal) and go through the slides (P, C, A). 
+# -You can also look at the TNSR report. The TSNR report is project specific and you will need to compare across subjects to identify any issues.
+# 
+# -Global signal: Mean time course computed over all voxels within the brain. 
+# -SNR: The SNR compares the level of a desired signal to the level of background noise. The determination of the SNR is image-based and can be conceptualized by comparing the mean signal of the MR image to the background noise of the image. 
+# -Pial: surface representing the boundary between grey matter and cerebrospinal fluid. 
+
+# SUMMARY OF QC STEPS:
+# BOLD QC: Download png files of GS maps and GS time series and also the QC scenes. Visually assess segmentation and then look at GS and SNR.
+# Note that you have to create the folders in the analysis folder where you want to store the data
+# If you need to look at a given subject. Download the scenes from the following folder: sessions/CF4DF134TASK/hcp/CF4DF134TASK/qc
+CASES="p002"
+BOLDS="1 2 3 4"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer"
+
+# Copy QC
+for CASE in ${CASES}; do for BOLD in ${BOLDS}; do cp ${StudyFolder}/sessions/QC/BOLD/${CASE}.BOLD.${BOLD}.QC.wb.scene.*.GStimeseries.QC.wb.png ${StudyFolder}/analysis/BOLD${BOLD}_${CASE}_GStimeseries_QC.png; done; done
+
+for CASE in ${CASES}; do for BOLD in ${BOLDS}; do cp ${StudyFolder}/sessions/QC/BOLD/${CASE}.BOLD.${BOLD}.QC.wb.scene.*.GSmap.QC.wb.png ${StudyFolder}/analysis/BOLD${BOLD}_${CASE}_GSmap_QC.png; done; done
+
+# Transfer data from cluster to local computer. This is done in your local computer directly.
+tmux
+scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/fMRI_fNIRS_rerun/analysis/BOLD1.QC/ .
+scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/fMRI_fNIRS_rerun/analysis/BOLD2.QC/ .
+scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/fMRI_fNIRS_rerun/analysis/BOLD3.QC/ .
+scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/fMRI_fNIRS_rerun/analysis/BOLD4.QC/ .
+scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/fMRI_fNIRS_rerun/analysis/BOLD5.QC/ .
+
+
+# T1w QC:
+CASES="p002"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer"
+for CASE in ${CASES}; do  cp ${StudyFolder}/sessions/QC/T1w/${CASE}.T1w.QC.wb.scene.*.png ${StudyFolder}/analysis/T1w_${CASE}_QC.png; done
+# Transfer data from cluster to local computer. This is done on your local computer directly
+tmux
+scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/fMRI_fNIRS_rerun/analysis/T1w.QC/ .
+
+# T2w QC
+CASES="p002"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer"
+for CASE in ${CASES}; do  cp ${StudyFolder}/sessions/QC/T2w/${CASE}.T2w.QC.wb.scene.*.png ${StudyFolder}/analysis/T2w_${CASE}_QC.png; done
+# Transfer data from cluster to local computer. This is done in your local computer directly. 
+tmux
+scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/fMRI_fNIRS_rerun/analysis/T2w.QC/ .
+
+
+# Euler number
+grep “euler # = v-e+f = 2g-2” done_hcp_freesurfer_NDAREM703YFD_2022-03-27_15.41.1648410078.log
+
+
+# T1 and T2 QC: Download png files. Look at the segmentation of pial and white matter surfaces. In the surface and inflated maps, you are looking for misalignments in the segments or strange patterns in the surfaces.
+# For T1 and T2, you can swith on an off pial and white matterr. You can also choose different views and go through the slices if you find something problematic in png files
+# tSNR report: Gather all tSNR reports. tSNR is project specific and you will need to compare across subjects to identify issues.
+
+

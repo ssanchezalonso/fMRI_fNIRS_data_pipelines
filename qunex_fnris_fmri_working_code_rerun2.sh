@@ -454,7 +454,7 @@ export RUNTURNKEY_TYPE="local"
                      #compute_bold_fc_seed compute_bold_fc_gbc run_qc_bold_fc 
 
 
-export RUNTURNKEY_STEPS="hcp_freesurfer"
+export RUNTURNKEY_STEPS="hcp_fmri_surface"
 # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
 
 
@@ -918,7 +918,7 @@ qunex_container \
 
 #export SESSIONS="4F240048TASK, 7E280E50TASK, 8FE71FB4TASK, 9ACD9827TASK, 9C60314ATASK, 74A071C7TASK, 79D18573TASK, 909B4DFCTASK, 322873DBTASK, CF4DF134TASK, D42AAB7FTASK, E0AB0EE6TASK"
 
-export SESSIONS="322873DBTASK"
+export SESSIONS="9C60314ATASK"
 
 
 # Assumed HRF modeling using the Boynton HRF with duration as specified in the fidl file
@@ -1063,18 +1063,21 @@ done
 # subject id:S001
 #     glm:/data/studies/Stroop/sessions/S001/images/bold_conc_Stroop_A_s_res-eA_Bcoeff.dtseries.nii  
 
-export SESSIONS="4F240048TASK, 7E280E50TASK, 8FE71FB4TASK, 9ACD9827TASK, 9C60314ATASK, 74A071C7TASK, 79D18573TASK, 909B4DFCTASK, 322873DBTASK, CF4DF134TASK, D42AAB7FTASK, E0AB0EE6TASK"
+
+export SESSIONS="4F240048TASK, 7E280E50TASK,  9C60314ATASK, 74A071C7TASK, 79D18573TASK, 909B4DFCTASK, CF4DF134TASK, D42AAB7FTASK, E0AB0EE6TASK"
+
+# 8FE71FB4TASK, 9ACD9827TASK, 322873DBTASK, 
 
 qunex create_list  \
   --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/fMRI_fNIRS_batch_rerun.txt" \
   --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/sessions" \
   --sessions="${SESSIONS}"\
   --overwrite="yes" \
-  --bolds="2,3" \
-  --check="no" \
-  --fidl="langmath_UHRF.fidl" \
-  --glm="bold_Atlas_conc_langmath_UHRF_s_res-e-langmath_UHRF_Bcoeff.dtseries.nii" \
-  --listfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/langmath_UHRF.list"
+  --bolds="langmath" \
+  --check="warn" \
+  --fidl="langmath_corr.fidl" \
+  --glm="bold_Atlas_conc_langmath_corr_s_res-e-UHRF_Bcoeff.dtseries.nii" \
+  --listfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/langmath_corr.list"
 
   
  
@@ -1085,10 +1088,10 @@ qunex create_list  \
 
 # Use this code
 qunex general_extract_glm_volumes \
-     --flist=langmath_UHRF.list\
-     --effects="math" \
-     --outf='math-by-effect' \
-     --saveoption="by_effect"
+     --flist=langmath_corr.list\
+     --effects="lang, math" \
+     --outf='lang-math-by-session' \
+     --saveoption="by_session"
 
 
 # With this file you can extract all effects together
@@ -1097,6 +1100,8 @@ qunex general_extract_glm_volumes \
     --saveoption="by_session" 
     
 
+# --saveoption (str, default 'by_session'): Whether to save the extracted estimates in a single file organized 'by_session', 'by_effect', or in separate files for each effect ('effect_files').
+
 # -- Step 3: Create separate specification files with information on the design matrix t-contrasts, f-contrasts and exchangeability blocks for 
 # a single group within-session palm design
 
@@ -1104,10 +1109,12 @@ qunex general_extract_glm_volumes \
 # The command will prepare a checkerboard_d.csv design file coding both factors, their interaction, and subject intercepts. It will also prepare a checkerboard_t.csv t-contrast file coding t-contrasts for both main effects and interaction, and a checkerboard_f.csv f-contrast file coding for f-contrasts related to both main effects and an interaction. 
 # Of note, when you execute this command from the terminal pay attention to the location because the command will save the output files in that specific location where you are executing the command from. 
 # Important! For instance, you may want consider running this command from ~/analysis folder within the QuNex folder hierarchy.
+# Create a folder inside analysis and run the code within that folder
+
 qunex create_ws_palm_design \
-    --factors='1,1' \
-    --nsubjects=12 \
-    --root=langmath_b
+    --factors='2' \
+    --nsubjects=9 \
+    --root=langmath_by_session
     
 qunex create_ws_palm_design \
     --factors='1' \
@@ -1168,6 +1175,13 @@ qunex run_palm \
 # The same procedure can be used for any other second level analysis, be it on task activation beta estimates, seed-based functional connectivity results, 
 # global brain connectivity (GBC) maps, or any other results. 
 # Do note that create_ws_palm_design prepares design files, t- and f-contrast files optimized for ANOVA type analysis of WITHIN-SUBJECT design only. Do consult PALM and FSL documentation for construction of other types of designs and contrasts.
+
+qunex run_palm \
+    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/lang-math-by-session.dtseries.nii" \
+    --design="name:langmath_by_session" \
+    --root=langmath_anova
+    
+    
 qunex run_palm \
     --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/math-by-effect.dtseries.nii" \
 	--overwrite="yes"
