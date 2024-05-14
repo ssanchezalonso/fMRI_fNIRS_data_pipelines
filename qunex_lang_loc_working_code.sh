@@ -370,8 +370,8 @@ export INPUT_BATCH_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/lang_loc_batch
 #export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_2D4F1A3FTASK_rerun.txt"
 
 # -- Sessions to run
-#export SESSIONS="p003, p004"
-export SESSIONS="p002"
+export SESSIONS="p003, p004"
+#export SESSIONS="p002"
 
 
 # -- You will run everything locally
@@ -433,11 +433,12 @@ qunex_container run_turnkey \
   --sessionsfolder="sessions" \
   --turnkeytype="${RUNTURNKEY_TYPE}" \
   --container="${QUNEX_CONTAINER}" \
-  --bolds="AVloc|adultloc" \  
-  --overwrite="no" \
+  --bolds="2"\
+  --overwrite="yes" \
   --turnkeysteps="${RUNTURNKEY_STEPS}" \
   --parsessions="1" \
   --scheduler="SLURM,time=23:59:00,ntasks=1,cpus-per-task=1,mem-per-cpu=8000,partition=day"
+
 
 # --bolds="AVloc|adultloc"\
 # compute_bold_stats
@@ -471,6 +472,17 @@ qunex_container run_turnkey \
 # ------------------------------------
 # ----------- 3. DATA QC -------------
 # ------------------------------------
+
+export SESSIONS="4CC349CETASK, A5132BBBTASK, 911334BCTASK, 2D4F1A3FTASK, 6318F835TASK, 2A780BC0TASK, 77272AFATASK, 66885593TASK, DC485224TASK, 88452458TASK, 0CD703D8TASK, DB5C398BTASK, D17FA3E9TASK, 464A8A6ATASK, E894F81ETASK, 9343ED99TASK, 69A93047TASK, 517B0FF4TASK, 09D5A7DETASK, 3FE06F21TASK, 9F9FEE9DTASK, 66C84E7DTASK, A7320F89TASK, 79E1C3DCTASK, B03B989FTASK"
+
+qunex run_qc \
+  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/fMRI_fNIRS_batch_rerun.txt" \
+  --sessions="${SESSIONS}" \
+  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/sessions" \
+  --modality='BOLD' \
+  --boldsuffix='Atlas' \
+  --overwrite="yes"
+  
 
 # Doing QC on MRI data
 # 

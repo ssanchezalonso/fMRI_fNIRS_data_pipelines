@@ -428,7 +428,7 @@ export RAW_DATA="${WORK_DIR}/${STUDY_NAME}/sessions/inbox/MR"
 
 # -- Batch parameters file         
 # -- This file needs to be added after create_study is executed and after the study_name variable is used in QuNex to generate the folder structure using create_study 
-export INPUT_BATCH_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_batch_rerun.txt"
+export INPUT_BATCH_FILE="${WORK_DIR}/${STUDY_NAME}/processing/fMRI_fNIRS_batch_rerun.txt"
 
 # -- Mapping file  
 # -- This required special attention to ensure that the correct T1w file is referenced from the sessions.txt 
@@ -438,6 +438,7 @@ export INPUT_BATCH_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_bat
 # -- Sessions to run
 export SESSIONS="4CC349CETASK, A5132BBBTASK, 911334BCTASK, 2D4F1A3FTASK, 6318F835TASK, 2A780BC0TASK, 77272AFATASK, 66885593TASK, DC485224TASK, 88452458TASK, 0CD703D8TASK, DB5C398BTASK, D17FA3E9TASK, 464A8A6ATASK, E894F81ETASK, 9343ED99TASK, 69A93047TASK, 517B0FF4TASK, 09D5A7DETASK, 3FE06F21TASK, 9F9FEE9DTASK, 66C84E7DTASK, A7320F89TASK, 79E1C3DCTASK, B03B989FTASK"
 # "7DCC3558TASK, 9C60314ATASK, D42AAB7FTASK, 322873DBTASK, E0AB0EE6TASK, CF4DF134TASK, 79D18573TASK, 4F240048TASK, 8FE71FB4TASK, 7E280E50TASK, 909B4DFCTASK, 74A071C7TASK, 9ACD9827TASK"
+
 
 # -- You will run everything locally
 export RUNTURNKEY_TYPE="local"
@@ -454,7 +455,7 @@ export RUNTURNKEY_TYPE="local"
                      #compute_bold_fc_seed compute_bold_fc_gbc run_qc_bold_fc 
 
 
-export RUNTURNKEY_STEPS="hcp_fmri_surface"
+export RUNTURNKEY_STEPS="run_qc_bold"
 # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
 
 
@@ -498,13 +499,32 @@ qunex_container run_turnkey \
   --sessionsfolder="sessions" \
   --turnkeytype="${RUNTURNKEY_TYPE}" \
   --container="${QUNEX_CONTAINER}" \
-  --bolds="langmath|checkerboard|rest|movieDM|movieTP"\
-  --overwrite="yes" \
+  --bolds="langmath|checkerboard|rest|movieDM|movieTP" \
+  --overwrite="no" \
   --turnkeysteps="${RUNTURNKEY_STEPS}" \
   --parsessions="1" \
   --scheduler="SLURM,time=23:59:00,ntasks=1,cpus-per-task=1,mem-per-cpu=8000,partition=day"
 
+qunex run_qc \
+  --rawdatainput="${RAW_DATA}" \
+  --batchfile="${INPUT_BATCH_FILE}" \
+  --mappingfile="${INPUT_MAPPING_FILE}" \
+  --workingdir="${WORK_DIR}" \
+  --projectname="${STUDY_NAME}" \
+  --path="${WORK_DIR}/${STUDY_NAME}" \
+  --sessions="${SESSIONS}" \
+  --sessionids="${SESSIONS}" \
+  --sessionsfolder="sessions" \
+  --turnkeytype="${RUNTURNKEY_TYPE}" \
+  --container="${QUNEX_CONTAINER}" \
+  --modality='BOLD' \
+  --boldsuffix='Atlas' \
+  --overwrite="yes" \
+  --parsessions="1" \
+  --scheduler="SLURM,time=23:59:00,ntasks=1,cpus-per-task=1,mem-per-cpu=8000,partition=day"
 
+
+  
 # compute_bold_stats
 #--bolds="langmath|checkerboard|rest|movieDM|movieTP"\
 #--bolds="movieDM"\
@@ -513,6 +533,20 @@ qunex_container run_turnkey \
 # ------------------------------------
 # ----------- 3. DATA QC -------------
 # ------------------------------------
+
+export SESSIONS="4CC349CETASK, A5132BBBTASK, 911334BCTASK, 2D4F1A3FTASK, 6318F835TASK, 2A780BC0TASK, 77272AFATASK, 66885593TASK, DC485224TASK, 88452458TASK, 0CD703D8TASK, DB5C398BTASK, D17FA3E9TASK, 464A8A6ATASK, E894F81ETASK, 9343ED99TASK, 69A93047TASK, 517B0FF4TASK, 09D5A7DETASK, 3FE06F21TASK, 9F9FEE9DTASK, 66C84E7DTASK, A7320F89TASK, 79E1C3DCTASK, B03B989FTASK"
+
+qunex run_qc \
+  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/fMRI_fNIRS_batch_rerun.txt" \
+  --sessions="${SESSIONS}" \
+  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/sessions" \
+  --modality='BOLD' \
+  --boldsuffix='Atlas' \
+  --overwrite="yes"
+  
+#   --modality='T2w' \
+#   --modality='T1w' \
+#   --modality='BOLD' \
 
 # Doing QC on MRI data
 # 
@@ -894,7 +928,6 @@ qunex_container \
 # QuNex has the command create_conc that can be used in the generation of conc files
 # Event timing "fidl" files are simple text files that specify the event sequence in a BOLD run. The same time should usually apply across subjects
 
-
 # -- The results are stored in each subject's individual folder, e.g.,: /home/ss2569/project/Studies/fMRI_fNIRS/sessions/4F240048TASK/images/functional
 # The command produces the following outputs:
 # 1. residual image (_res)  <root>_res-<regressors><glm name>.<ext>
@@ -989,53 +1022,7 @@ qunex preprocess_conc \
 # -- pignore: it describes how to deal with bad frames
 
 
-
-# -- older code
-
-# qunex_container  preprocess_conc \
-#   --paramfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/processing/fMRI_fNIRS_batch_rerun.txt" \
-#   --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/sessions" \
-#   --overwrite="yes" \
-#   --bolds="checkerboard" \
-#   --event_file="AR_check" \
-#   --glm_name="_task_ch" \
-#   --bold_actions="s,r,c" \
-#   --bold_nuisance="e" \
-#   --mov_bad="none" \
-#   --image_target="dtseries" \
-#   --event_string="checkerboard:boynton|rest:boynton" \
-#   --glm_matrix="both" \
-#   --glm_residuals="save" \
-#   --nprocess="0" \
-#   --pignore="hipass=keep|regress=keep|lopass=keep" \
-#   --bold_prefix="AR_check" \
-#   --container="$QUNEX_CONTAINER" \
-#   --parsessions="1" \
-#   --sessions="7DCC3558TASK"\
-#   --scheduler="SLURM,time=23:59:00,ntasks=1,cpus-per-task=1,mem-per-cpu=8000,partition=day" 
-#   
-  
-# qunex_container run_turnkey \
-#   --rawdatainput="${RAW_DATA}" \
-#   --paramfile="${INPUT_BATCH_FILE}" \
-#   --mappingfile="${INPUT_MAPPING_FILE}" \
-#   --workingdir="${WORK_DIR}" \
-#   --projectname="${STUDY_NAME}" \
-#   --path="${WORK_DIR}/${STUDY_NAME}" \
-#   --sessions="${SESSIONS}" \
-#   --sessionids="${SESSIONS}" \
-#   --sessionsfolder="sessions" \
-#   --turnkeytype="${RUNTURNKEY_TYPE}" \
-#   --container="${QUNEX_CONTAINER}" \
-#   --overwrite="yes" \
-#   --turnkeysteps="${RUNTURNKEY_STEPS}" \
-#   --parsessions="1" \
-#   --scheduler="SLURM,time=23:59:00,ntasks=1,cpus-per-task=1,mem-per-cpu=8000,partition=day"
-#   
-  
-
 # --- Move Bcoeff.dtseries to a single folder, download them and do qualitative QC
-
 
 export SESSIONS="4F240048TASK 7E280E50TASK 8FE71FB4TASK 9ACD9827TASK 9C60314ATASK 74A071C7TASK 79D18573TASK 909B4DFCTASK 322873DBTASK CF4DF134TASK D42AAB7FTASK E0AB0EE6TASK"
 StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4"
@@ -1053,8 +1040,9 @@ for SESSION in ${SESSIONS}; do
 cp ${StudyFolder}/sessions/${SESSION}/images/functional/bold_Atlas_conc_AR_check_s_res-e-_task_ch_UHRF_Bcoeff.dtseries.nii ${StudyFolder}/analysis/bold5_task_UHRF/${SESSION}_bold_Atlas_conc_AR_check_s_res-e-_task_ch_UHRF_Bcoeff.dtseries.nii; 
 done
 
+
 # --- Running PALM
-# -- Step 1: Create flist file. List files are similar to conc files in that they list the files that are related to a single analysis.
+# -- STEP 1: Create flist file. List files are similar to conc files in that they list the files that are related to a single analysis.
 # QuNex has a create_list command that can be used to generate .list files. List files are created at the path specified in listfile parameter.
 #  If no parameter is provided, the resulting list is saved in <studyfolder>/processing/lists/sessions.list
 # You can run this code from any folder
@@ -1081,7 +1069,7 @@ qunex create_list  \
 
   
  
-# -- Step 2: Extract glm volumes - The function is used to extract GLM estimates for the effects of interest for all the specified sessions and save them in a single file 
+# -- STEP 2: Extract glm volumes - The function is used to extract GLM estimates for the effects of interest for all the specified sessions and save them in a single file 
 # (or one file per effect of interest). This files can then be used for more focused analyses, such as second-level statistical testing using PALM.
 # Important! Make sure that you run the command from the folder that contains the .list file, that is <study>/processing/lists. The result is a dtseries.nii file that is stored in the lists folder
 # -- effects A cell array of strings or a comma separated list of effects of interest. If empty all effects but Baseline and Trend are extracted.
@@ -1089,10 +1077,15 @@ qunex create_list  \
 # Use this code
 qunex general_extract_glm_volumes \
      --flist=langmath_corr.list\
-     --effects="lang, math" \
-     --outf='lang-math-by-session' \
+     --effects="math, lang" \
+     --outf='math-lang-by-session' \
      --saveoption="by_session"
 
+qunex general_extract_glm_volumes \
+     --flist=langmath_corr.list\
+     --effects="math, lang" \
+     --outf='math-lang-effect-files' \
+     --saveoption="effect_files"
 
 # With this file you can extract all effects together
 qunex general_extract_glm_volumes \
@@ -1100,9 +1093,9 @@ qunex general_extract_glm_volumes \
     --saveoption="by_session" 
     
 
-# --saveoption (str, default 'by_session'): Whether to save the extracted estimates in a single file organized 'by_session', 'by_effect', or in separate files for each effect ('effect_files').
+# --saveoption (str, default 'by_session'): Whether to save the extracted estimates in a single file organized 'by_session' (i.e., by subject), 'by_effect', or in separate files for each effect ('effect_files').
 
-# -- Step 3: Create separate specification files with information on the design matrix t-contrasts, f-contrasts and exchangeability blocks for 
+# -- STEP 3: Create separate specification files with information on the design matrix t-contrasts, f-contrasts and exchangeability blocks for 
 # a single group within-session palm design
 
 # The --root flag will specify the name of the output files such that it will start with checkerboard. 
@@ -1112,14 +1105,24 @@ qunex general_extract_glm_volumes \
 # Create a folder inside analysis and run the code within that folder
 
 qunex create_ws_palm_design \
+    --factors='1,1' \
+    --nsubjects=9 \
+    --root=langmath_by_session
+
+    
+qunex create_ws_palm_design \
+  --factors='2' \
+  --nsubjects=9 \
+  --root=effect_files
+      
+qunex create_ws_palm_design \
     --factors='2' \
     --nsubjects=9 \
     --root=langmath_by_session
     
-qunex create_ws_palm_design \
-    --factors='1' \
-    --nsubjects=4    
-    
+
+      
+         
 # The example above would create four .csv files, separately for the design matrix, t-contrasts, f- contrasts and exchangeability blocks, named according to the parameter root. 
 # The example uses two factors to prepare specification files, the first with one level and the second with one level. 
 # The design matrix would then consist of numbers (usually ones and zeros) that code for different main effects of factors and their interactions.
@@ -1131,13 +1134,17 @@ qunex create_ws_palm_design \
 # qunex create_ws_palm_design     --factors='1,2'     --nsubjects=16     --root=checkerboard
 # The example above uses two factors to prepare specification files, the first with one level and the second with two levels. 
 
-# -- Step 4: Second-level statistical analysis using the wrapper command.
+# -- STEP 4: Second-level statistical analysis using the wrapper command.
 # This command will take the check_glm.dtseries.nii with all subject's beta estimates. 
 # It will split it into the i) volume, ii) left surface, and iii) right surface components and then run PALM separately on each of them. 
 # Specifically, it will run PALM with 10 permutations, it will make use of Threshold Free Cluster Enhancement (TFCE) with additional H, E, and C parameters for 2D surface,
 #  it will also perform cluster extent correction of p values with threshold of 3.1, and it will make use of tail acceleration. 
 # The results will be saved in the palm folder and named checkerboard_anova. 
 # It will run the three PALM instances in parallel, and once all three are finished, it will join the volume and two surface results back into a single CIFTI file.
+# Note that name of design refers to the name of the design created by create_ws_palm_design (root argument above)
+# In the code below, args is set to run 10 permutations and the p-values to be estimated by a help of the tail estimation acceleration method. TFCE inference would be used
+# T2DHEC:2:0.5:26:  As the function allows combined surface/volume processing of cifti files, it is useful to be able to set them separately for 2D and 3D analysis. 
+# run_palm therefore provides two additional optional parameters that are separately expanded to TFCE 2D and 3D settings: --T2DHEC and --T3DHEC.
 
 # qunex run_palm \
 #     --image=check_glm.dtseries.nii \
@@ -1145,29 +1152,15 @@ qunex create_ws_palm_design \
 #     --args="n:10|T|T2DHEC:2:0.5:26|C:3.1|accel:tail" \
 #     --root=palm/checkerboard_anova
 
-# Note that name of design refers to the name of the design created by create_ws_palm_design (root argument above)
-# In the code below, args is set to run 10 permutations and the p-values to be estiamted by a help of the tail estimation accelration method. TFCE inference would be used
-# T2DHEC:2:0.5:26:  As the function allows combined surface/volume processing of cifti files, it is useful to be able to set them separately for 2D and 3D analysis. 
-# run_palm therefore provides two additional optional parameters that are separately expanded to TFCE 2D and 3D settings: --T2DHEC and --T3DHEC.
+
 qunex run_palm \
     --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/baseline-lang-math-by-effect.dtseries.nii" \
     --design="name:langmath_b" \
     --args="n:10|T|T2DHEC:2:0.5:26|C:3.1|accel:tail" \
     --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/palm/langmath_b"
     
-qunex run_palm \
-    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/processing/lists/sessions_all_effects.dtseries.nii" \
-    --design="name:checkerboard" \
-    --args="n:10|accel:tail" \
-    --overwrite="yes" \
-    --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/analysis/palm/checkerboard_anova"
-    
-qunex run_palm \
-    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/processing/lists/sessions_checkerboard_effect.dtseries.nii" \
-    --design="name:wspalm" \
-    --overwrite="yes"
 
-# The code below worked!
+
 # This command will take the sessions_checkerboard_effect.dtseries with all subject's beta estimates. 
 # It will split it into the volume, left surface, and right surface components and then run PALM separately on each of them. 
 # The results will be saved in the palm folder and named stroop_anova. It will run the three PALM instances in parallel, 
@@ -1176,23 +1169,140 @@ qunex run_palm \
 # global brain connectivity (GBC) maps, or any other results. 
 # Do note that create_ws_palm_design prepares design files, t- and f-contrast files optimized for ANOVA type analysis of WITHIN-SUBJECT design only. Do consult PALM and FSL documentation for construction of other types of designs and contrasts.
 
+# -- ANALYSIS 1: Conduct a t-test (a t-test against zero is run across all the volumes in the image). No design files are needed
 qunex run_palm \
     --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/lang-math-by-session.dtseries.nii" \
-    --design="name:langmath_by_session" \
-    --root=langmath_anova
-    
-    
-qunex run_palm \
-    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/math-by-effect.dtseries.nii" \
-	--overwrite="yes"
+    --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/final_analyses/t_tests/by_session/langmath_ttest" \
+    --overwrite="yes"
 
 qunex run_palm \
-    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/processing/lists/AR_check_block.dtseries.nii" \
-	--overwrite="yes"
-    
+    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/lang-math-by-effect.dtseries.nii" \
+    --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/final_analyses/t_tests/by_effect/langmath_ttest" \
+    --overwrite="yes"
+
+
+# Conclusion: if doing a t-test against zero, include only volumes associated with the same effect.
 qunex run_palm \
-    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/processing/lists/AR_check.dtseries.nii" \
-    --design="name:checkerboard" \
-    --overwrite="yes" \
-    --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/analysis/palm/checkerboard_anova"
+    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/math-lang-effect-files_lang.dtseries.nii" \
+    --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/final_analyses/t_tests/effect_files/lang_ttest" \
+    --overwrite="yes"
+
+
+qunex run_palm \
+    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/math-lang-effect-files_math.dtseries.nii" \
+    --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/final_analyses/t_tests/effect_files/math_ttest" \
+    --overwrite="yes"
+    
+    
+
+# -- ANALYSIS 2: Conduct an anova within-subject design with a single factor and 2 levels
+# Conclusion: whether by session or by effect image is entered, the results is the same.
+# C1: math > Story, C2: story > math
+# root: Optional root name for the result images, design name is used if the optional parameter is not specified.
+
+
+qunex create_ws_palm_design \
+  --factors='2' \
+  --nsubjects=9 \
+  --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/final_analyses/ws_design_1factor/by_session/1factor_by_session"
+  
+qunex run_palm \
+    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/lang-math-by-session.dtseries.nii" \
+    --design="name:/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/final_analyses/ws_design_1factor/by_session/1factor_by_session" \
+    --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/final_analyses/ws_design_1factor/by_session/1factor_by_session" \
+    --overwrite="yes"
+ 
+  
+qunex create_ws_palm_design \
+  --factors='2' \
+  --nsubjects=9 \
+  --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/final_analyses/ws_design_1factor/by_effect/1factor_by_session"
+  
+qunex run_palm \
+    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/lang-math-by-effect.dtseries.nii" \
+    --design="name:/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/final_analyses/ws_design_1factor/by_effect/1factor_by_session" \
+    --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/final_analyses/ws_design_1factor/by_effect/1factor_by_session" \
+    --overwrite="yes"
+   
+# Conclusion: Single effects cannot be run because the design matrix will be looking for 19 observations instead of 8
+qunex create_ws_palm_design \
+  --factors='2' \
+  --nsubjects=9 \
+  --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/final_analyses/ws_design_1factor/effect_files/1factor_by_session_lang"
+  
+qunex run_palm \
+    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/math-lang-effect-files_lang.dtseries.nii" \
+    --design="name:/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/final_analyses/ws_design_1factor/effect_files/1factor_by_session_lang" \
+    --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/final_analyses/ws_design_1factor/effect_files/1factor_by_session_lang" \
+    --overwrite="yes"
+    
+
+
+
+
+# -- ANALYSIS 3: Conduct an anova within-subject design with two predictors
+qunex create_ws_palm_design \
+  --factors='1,1' \
+  --nsubjects=9 \
+  --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/final_analyses/ws_design_2factors/by_session/2predictors_by_session"
+  
+qunex run_palm \
+    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/lang-math-by-session.dtseries.nii" \
+    --design="name:/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/final_analyses/ws_design_2factors/by_session/2predictors_by_session" \
+    --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/final_analyses/ws_design_2factors/by_session/2predictors_by_session" \
+    --overwrite="yes"
+ 
+ 
+qunex create_ws_palm_design \
+  --factors='1,1' \
+  --nsubjects=9 \
+  --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/final_analyses/ws_design_2factors/by_effect/2predictors_by_effect"
+  
+qunex run_palm \
+    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/lang-math-by-effect.dtseries.nii" \
+    --design="name:2predictors_by_session" \
+    --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/final_analyses/ws_design_2factors/by_effect/2predictors_by_effect" \
+    --overwrite="yes" 
+ 
+ 
+ 
+ 
+ 
+ 
+    
+qunex create_ws_palm_design \
+  --factors='1,1' \
+  --nsubjects=9 \
+  --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/final_analyses/ws_design_1factor/effect_files/1factor_by_session_math"
+  
+qunex run_palm \
+    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/math-lang-effect-files_math.dtseries.nii" \
+    --design="name:langmath_1factor_by_session" \
+    --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/final_analyses/ws_design_1factor/effect_files/1factor_by_session_math" \
+    --overwrite="yes"
         
+    
+
+
+
+qunex run_palm \
+    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/lang-math-by-effect.dtseries.nii" \
+    --root=langmath_anova \
+    --overwrite="yes"
+
+# This code will contrast both effects against baseline
+qunex run_palm \
+--image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/math-lang-effect-files_math.dtseries.nii|/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/math-lang-effect-files_lang.dtseries.nii" \
+    --root=langmath_anova \
+    --overwrite="yes"
+
+math-lang-effect-files_math.dtseries
+
+
+qunex run_palm \
+    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/lang-math-by-session.dtseries.nii" \
+    --root=langmath_anova \
+    --overwrite="yes"
+
+    
+
