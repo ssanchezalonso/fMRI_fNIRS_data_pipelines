@@ -370,7 +370,7 @@ export INPUT_BATCH_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/lang_loc_batch
 #export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_2D4F1A3FTASK_rerun.txt"
 
 # -- Sessions to run
-export SESSIONS="p003, p004"
+export SESSIONS="p002, p003, p004"
 #export SESSIONS="p002"
 
 
@@ -389,7 +389,7 @@ export RUNTURNKEY_TYPE="local"
                      #compute_bold_fc_seed compute_bold_fc_gbc run_qc_bold_fc 
 
 
-export RUNTURNKEY_STEPS="run_qc_bold"
+export RUNTURNKEY_STEPS="extract_nuisance_signal"
 # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
 
 
@@ -445,44 +445,24 @@ qunex_container run_turnkey \
 #--bolds="langmath|checkerboard|rest|movieDM|movieTP"\
 #--bolds="movieDM"\
 
-export RUNTURNKEY_STEPS="run_qc_bold"
-qunex_container run_turnkey \
-  --rawdatainput="${RAW_DATA}" \
-  --paramfile="${INPUT_BATCH_FILE}" \
-  --mappingfile="${INPUT_MAPPING_FILE}" \
-  --workingdir="${WORK_DIR}" \
-  --projectname="${STUDY_NAME}" \
-  --path="${WORK_DIR}/${STUDY_NAME}" \
-  --sessions="${SESSIONS}" \
-  --sessionids="${SESSIONS}" \
-  --sessionsfoldername="sessions" \
-  --turnkeytype="${RUNTURNKEY_TYPE}" \
-  --container="${QUNEX_CONTAINER}" \
-  --overwrite="yes" \
-  --turnkeysteps="${RUNTURNKEY_STEPS}" \
-  --parsessions="2 "\
-  --sessionsfolder='${WORK_DIR}/${STUDY_NAME}/sessions' \
-  --modality='bold'
-
-# run_qc_t1w # Qualitative QC of T1
-# run_qc_t2w  # Qualitative QC of T2
-# run_qc_bold  # Qualitative QC of BOLD runs
-
 
 # ------------------------------------
 # ----------- 3. DATA QC -------------
 # ------------------------------------
 
-export SESSIONS="4CC349CETASK, A5132BBBTASK, 911334BCTASK, 2D4F1A3FTASK, 6318F835TASK, 2A780BC0TASK, 77272AFATASK, 66885593TASK, DC485224TASK, 88452458TASK, 0CD703D8TASK, DB5C398BTASK, D17FA3E9TASK, 464A8A6ATASK, E894F81ETASK, 9343ED99TASK, 69A93047TASK, 517B0FF4TASK, 09D5A7DETASK, 3FE06F21TASK, 9F9FEE9DTASK, 66C84E7DTASK, A7320F89TASK, 79E1C3DCTASK, B03B989FTASK"
+export SESSIONS="p002, p003, p004"
 
 qunex run_qc \
-  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/fMRI_fNIRS_batch_rerun.txt" \
+  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lang_loc_batch.txt" \
   --sessions="${SESSIONS}" \
-  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/sessions" \
-  --modality='BOLD' \
+  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/sessions" \
+  --modality='T1w' \
   --boldsuffix='Atlas' \
   --overwrite="yes"
   
+#   --modality='T2w' \
+#   --modality='T1w' \
+#   --modality='BOLD' \
 
 # Doing QC on MRI data
 # 

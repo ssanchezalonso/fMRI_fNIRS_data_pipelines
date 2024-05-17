@@ -96,12 +96,12 @@ extract_nuisance_signal #  Quantitative QC
 can also specify teh value of additional behavioral (or other) coregressors. Note that it is essential that the sequence of BOLD image fiels in .conc files matches the timing information
 in .fild files. Specifically, the timing information in .fidl files is given as if task BOLD images would represent a single uninterrupted scan'
 # preprocess_bold #  preprocess_bold can be used when task spanned only a single BOLD image. More commonly though, tasks spans a series of BOLD images specified in a .conc file in which case preprocess_conc should be used
-preprocess_conc # Performs spatial smoothing, temporal filtering, removal of nuisance signals and complex modeling of events.
+l # Performs spatial smoothing, temporal filtering, removal of nuisance signals and complex modeling of events.
 parcellate_bold # only needed if parcellating the data
 # Note: you only need to use preprocess_bold or preprocess_con, not both. They perform the same steps (see below)
 '----> Generate list files before proceeding. This file has to be created manually.'
 general_extract_glm_volumes  # Extract whole-brain GLM estimates of the effects of interest, organizes and saves them in the desired manner.
-general_extract_roi_glm_volumes # Extract effects of interest for specific FOI
+general_extract_roi_glm_values # Extract effects of interest for specific FOI
 run_palm  # Perform group level CIFTI or volume-based analyses via PALM
 mask_map, join_maps # Threshold,  combine and prepare maps for visualization
 general_find_peaks  # Identify cluster peaks and get their information
@@ -455,7 +455,7 @@ export RUNTURNKEY_TYPE="local"
                      #compute_bold_fc_seed compute_bold_fc_gbc run_qc_bold_fc 
 
 
-export RUNTURNKEY_STEPS="run_qc_bold"
+export RUNTURNKEY_STEPS="extract_nuisance_signal"
 # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented in lines 33 and 34 above.
 
 
@@ -505,26 +505,7 @@ qunex_container run_turnkey \
   --parsessions="1" \
   --scheduler="SLURM,time=23:59:00,ntasks=1,cpus-per-task=1,mem-per-cpu=8000,partition=day"
 
-qunex run_qc \
-  --rawdatainput="${RAW_DATA}" \
-  --batchfile="${INPUT_BATCH_FILE}" \
-  --mappingfile="${INPUT_MAPPING_FILE}" \
-  --workingdir="${WORK_DIR}" \
-  --projectname="${STUDY_NAME}" \
-  --path="${WORK_DIR}/${STUDY_NAME}" \
-  --sessions="${SESSIONS}" \
-  --sessionids="${SESSIONS}" \
-  --sessionsfolder="sessions" \
-  --turnkeytype="${RUNTURNKEY_TYPE}" \
-  --container="${QUNEX_CONTAINER}" \
-  --modality='BOLD' \
-  --boldsuffix='Atlas' \
-  --overwrite="yes" \
-  --parsessions="1" \
-  --scheduler="SLURM,time=23:59:00,ntasks=1,cpus-per-task=1,mem-per-cpu=8000,partition=day"
 
-
-  
 # compute_bold_stats
 #--bolds="langmath|checkerboard|rest|movieDM|movieTP"\
 #--bolds="movieDM"\
@@ -1181,7 +1162,7 @@ qunex run_palm \
     --overwrite="yes"
 
 
-# Conclusion: if doing a t-test against zero, include only volumes associated with the same effect.
+# Conclusion: if doing a t-test against zero, include only volumes associated with the same effect. This means that GLM volumes need to be saved as "effect files"
 qunex run_palm \
     --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/math-lang-effect-files_lang.dtseries.nii" \
     --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/final_analyses/t_tests/effect_files/lang_ttest" \
@@ -1200,28 +1181,36 @@ qunex run_palm \
 # C1: math > Story, C2: story > math
 # root: Optional root name for the result images, design name is used if the optional parameter is not specified.
 
+# From Grega: The create_ws_palm_design is built to create full factorial ANOVA models, which really make sense if you have factors with more than two levels. In your specification, you define a model with two factors, each with a single level. In terms of an ANOVA matrix, this collapses to a single cell of data, each cell has 9 participants, therefore there is only 9 rows in the prepared design matrix.
+# PALM reports that your data has 18 rows. So in your experiment each participant performed the task in two conditions. What was the difference between these conditions? Based on the data, my assumption would be that you had a single factor with two levels. In this case, specifying --factors='2' should be the correct specification in the call to create_ws_palm_design.
+
+
+# Conclusion: Use this code and organize the data by session
+export WORK_DIR="/gpfs/gibbs/pi/aslin/ss2569/Studies"
+export STUDY_NAME="fMRI_fNIRS_rerun4"
+export ANALYSIS="analysis/final_analyses/ws_design_1factor/by_session"
 
 qunex create_ws_palm_design \
   --factors='2' \
   --nsubjects=9 \
-  --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/final_analyses/ws_design_1factor/by_session/1factor_by_session"
+  --root="${WORK_DIR}/${STUDY_NAME}/${ANALYSIS}/1factor_by_session"
   
 qunex run_palm \
-    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/lang-math-by-session.dtseries.nii" \
-    --design="name:/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/final_analyses/ws_design_1factor/by_session/1factor_by_session" \
-    --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/final_analyses/ws_design_1factor/by_session/1factor_by_session" \
+    --image="${WORK_DIR}/${STUDY_NAME}/processing/lists/lang-math-by-session.dtseries.nii" \
+    --design="name:${WORK_DIR}/${STUDY_NAME}/${ANALYSIS}/1factor_by_session" \
+    --root="${WORK_DIR}/${STUDY_NAME}/${ANALYSIS}/1factor_by_session" \
     --overwrite="yes"
  
-  
+# Conclusion: Do not store the image by effect. For this design, the data needs to be organized by session (i.e., subject). Specifically, the function create_ws_palm_design assumes the data to be organized by subject and the first specified factor to be the slowest varying one. The factors, their interactions and subject intercepts will be specified in the design matrix:
 qunex create_ws_palm_design \
   --factors='2' \
   --nsubjects=9 \
-  --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/final_analyses/ws_design_1factor/by_effect/1factor_by_session"
-  
+  --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/final_analyses/ws_design_1factor/by_effect/1factor_by_effect"
+
 qunex run_palm \
     --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/lang-math-by-effect.dtseries.nii" \
-    --design="name:/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/final_analyses/ws_design_1factor/by_effect/1factor_by_session" \
-    --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/final_analyses/ws_design_1factor/by_effect/1factor_by_session" \
+    --design="name:/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/final_analyses/ws_design_1factor/by_effect/1factor_by_effect" \
+    --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/final_analyses/ws_design_1factor/by_effect/1factor_by_effect" \
     --overwrite="yes"
    
 # Conclusion: Single effects cannot be run because the design matrix will be looking for 19 observations instead of 8
@@ -1237,10 +1226,7 @@ qunex run_palm \
     --overwrite="yes"
     
 
-
-
-
-# -- ANALYSIS 3: Conduct an anova within-subject design with two predictors
+# -- ANALYSIS 3: Conduct an anova within-subject design with two predictors. See note from Grega above.
 qunex create_ws_palm_design \
   --factors='1,1' \
   --nsubjects=9 \
@@ -1253,56 +1239,80 @@ qunex run_palm \
     --overwrite="yes"
  
  
-qunex create_ws_palm_design \
-  --factors='1,1' \
-  --nsubjects=9 \
-  --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/final_analyses/ws_design_2factors/by_effect/2predictors_by_effect"
-  
-qunex run_palm \
-    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/lang-math-by-effect.dtseries.nii" \
-    --design="name:2predictors_by_session" \
-    --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/final_analyses/ws_design_2factors/by_effect/2predictors_by_effect" \
-    --overwrite="yes" 
  
  
- 
- 
- 
- 
-    
-qunex create_ws_palm_design \
-  --factors='1,1' \
-  --nsubjects=9 \
-  --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/final_analyses/ws_design_1factor/effect_files/1factor_by_session_math"
-  
-qunex run_palm \
-    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/math-lang-effect-files_math.dtseries.nii" \
-    --design="name:langmath_1factor_by_session" \
-    --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/final_analyses/ws_design_1factor/effect_files/1factor_by_session_math" \
-    --overwrite="yes"
+ # --- Setting thresholds and combining maps
+export WORK_DIR="/gpfs/gibbs/pi/aslin/ss2569/Studies"
+export STUDY_NAME="fMRI_fNIRS_rerun4"
+export ANALYSIS="analysis/final_analyses/t_tests/effect_files"
+
+ # set the threshold of significance to 0.05 adjusted over three separate brain segments
+#pcrit=0.017
+pcrit=0.05
+# create a masked Z value image for language based on FWEP results
+qunex mask_map \
+    --image="${WORK_DIR}/${STUDY_NAME}/${ANALYSIS}/lang_ttest_reg_ztstat_C1.dscalar.nii" \
+    --masks="${WORK_DIR}/${STUDY_NAME}/${ANALYSIS}/lang_ttest_reg_ztstat_uncp_C1.dscalar.nii" \
+    --output="${WORK_DIR}/${STUDY_NAME}/${ANALYSIS}/langmath_ttest_reg_C1_ztstat_uncp_${pcrit}.dscalar.nii" \
+    --maxv="${pcrit}"
+
+
+#-- Defining ROIs and extracting GLM estimates
+# QuNex provides a set of commands that enable identification of ROI from activation images, and extracting relevant GLM values for specified ROIs. Further analysis can then be done using other statistical and visualization tools, such as R or others suitable for your specific research focus.
+
+# --- Finding and assigning peaks in task-related fMRI analyses. 
+# The input can be thresholded brain maps (set t argument to 0) or un-thresholded brain maps, where the t argument can be set to the desired threshold level. The t value then reflects the variables stored in the brain map (e.g., z-scores, p-values)
+
+qunex general_find_peaks \
+        --fin="lang_ttest_reg_ztstat_C1.dscalar.nii" \
+        --fout="lang_ttest_reg_ztstat_C1_output_peaks_map.dscalar.nii" \
+        --val="b"
         
-    
+qunex general_find_peaks \
+        --fin="lang_ttest_reg_ztstat_C1.dscalar.nii" \
+        --fout="lang_ttest_reg_ztstat_C1_output_peaks_map.dscalar.nii" \
+    	--mins="[72 80]" \
+   		--maxs="[300 350]" \
+        --val="p" \
+        --t=0 \
+        --presmooth="fwhm:1" \
+        --projection="type:midthickness" \
+        --verbose=1
 
 
 
-qunex run_palm \
-    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/lang-math-by-effect.dtseries.nii" \
-    --root=langmath_anova \
-    --overwrite="yes"
+# qunex general_find_peaks \
+#     --fin="<path_to_the_input_file>" \
+#     --fout="<path_to_the_output_file>" \
+#     --mins="<minimum_size_and_area_of_generated_ROIs>" \
+#     --maxs="<maximum_size_and_area_of_generated_ROIs>" \
+#     --val="<thresholding_type>" \
+#     --t="<thresholding_value>" \
+#     --presmooth="<presmoothing_parameters>" \
+#     --projection="<type_of_surface_projection_for_both_hemispheres>" \
+#     --options="<additional_processing_options>" \
+#     --verbose="<whether_the_command_is_verbose>"
+# 
 
-# This code will contrast both effects against baseline
-qunex run_palm \
---image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/math-lang-effect-files_math.dtseries.nii|/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/math-lang-effect-files_lang.dtseries.nii" \
-    --root=langmath_anova \
-    --overwrite="yes"
 
-math-lang-effect-files_math.dtseries
+# -- min When processing CIFTI-2 files, it must be a 1x2 array, where the first element defines the minimum size of volumetric ROIs (voxels) and the second element the minimum area of surface ROIs in square millimeters (mm^2), as shown below. mins = [<minimum size of volumetric ROIs (vox)>, <minimum area of surface ROIs (mm^2)>]
+
+# -- val val (char) Thresholding type. Default: val = 'b' val must be a character indicating whether the thresholding is applied to: positive values (val = 'p'), * negative values (val = 'n') or the absolute value of the data (val = 'b').
 
 
-qunex run_palm \
-    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/lang-math-by-session.dtseries.nii" \
-    --root=langmath_anova \
-    --overwrite="yes"
+# -- Extract per ROI estimates of specified effects from a volume or cifti GLM files as specified in the file list.
+# This command, run either from MATLAB or the command line, is used to extract mean activation (beta) estimates of specified effects for the specified ROIs from volume or cifti GLM files. The resulting mean beta estimates or mean percent signal change values can be saved in simple text files in either long or wide format that can be easily imported for further processing, analysis and visualization.
+# Extracts per ROI estimates of specified effects from a volume or cifti GLM files as specified in the file list.
 
-    
+ qunex general_extract_roi_glm_values \
+               --flist='wm-glm.list' \
+               --roif='CCN.names' \
+               --outf='' \
+               --effects='encoding, delay' \
+               --frames='' \
+               --values='psc' \
+               --tformat='long'
 
+
+ 
+ 
