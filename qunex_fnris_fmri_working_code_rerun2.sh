@@ -1033,27 +1033,28 @@ done
 #     glm:/data/studies/Stroop/sessions/S001/images/bold_conc_Stroop_A_s_res-eA_Bcoeff.dtseries.nii  
 
 
-export SESSIONS="4F240048TASK, 7E280E50TASK,  9C60314ATASK, 74A071C7TASK, 79D18573TASK, 909B4DFCTASK, CF4DF134TASK, D42AAB7FTASK, E0AB0EE6TASK"
-
-# 8FE71FB4TASK, 9ACD9827TASK, 322873DBTASK, 
+export SESSIONS="4F240048TASK 7E280E50TASK  9C60314ATASK 74A071C7TASK 79D18573TASK 909B4DFCTASK CF4DF134TASK D42AAB7FTASK E0AB0EE6TASK"
+for SESSION in ${SESSIONS}; do 
 
 qunex create_list  \
   --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/fMRI_fNIRS_batch_rerun.txt" \
   --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/sessions" \
-  --sessions="${SESSIONS}"\
+  --sessions="${SESSION}"\
   --overwrite="yes" \
   --bolds="langmath" \
   --check="warn" \
-  --fidl="langmath_corr.fidl" \
+  --fidl="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/sessions/inbox/events/${SESSION}_langmath_corr.fidl" \
   --glm="bold_Atlas_conc_langmath_corr_s_res-e-UHRF_Bcoeff.dtseries.nii" \
-  --listfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/langmath_corr.list"
+  --listfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/paired-t-test/${SESSION}_langmath_corr.list"; 
+done
 
   
  
 # -- STEP 2: Extract glm volumes - The function is used to extract GLM estimates for the effects of interest for all the specified sessions and save them in a single file 
 # (or one file per effect of interest). This files can then be used for more focused analyses, such as second-level statistical testing using PALM.
 # Important! Make sure that you run the command from the folder that contains the .list file, that is <study>/processing/lists. The result is a dtseries.nii file that is stored in the lists folder
-# -- effects A cell array of strings or a comma separated list of effects of interest. If empty all effects but Baseline and Trend are extracted.
+# -- effects: A cell array of strings or a comma separated list of effects of interest. If empty all effects but Baseline and Trend are extracted.
+# --saveoption (str, default 'by_session'): Whether to save the extracted estimates in a single file organized 'by_session' (i.e., by subject), 'by_effect', or in separate files for each effect ('effect_files').
 
 # Use this code
 qunex general_extract_glm_volumes \
@@ -1074,9 +1075,94 @@ qunex general_extract_glm_volumes \
     --saveoption="by_session" 
     
 
-# --saveoption (str, default 'by_session'): Whether to save the extracted estimates in a single file organized 'by_session' (i.e., by subject), 'by_effect', or in separate files for each effect ('effect_files').
 
-# -- STEP 3: Create separate specification files with information on the design matrix t-contrasts, f-contrasts and exchangeability blocks for 
+# -- STEP 4. Run second-level analyses
+# -- OPTION 1: If you want a directed comparison between two conditions, then you are better off running a t-test. We do not have a support function for generating design matrices for dependent t-test. The easiest way to run a dependent t-test is to compute the difference images (this would result in 9 images) and then run PALM on those. In this case no design matrix is needed.
+# Perform a one-sample t-test on the contrast of each pair for each subject. This would mean taking the contrast (difference) between each pair of beta weights to get a single contrast image per pair, and then doing a one-sample paired-t-test on those contrast estimates. 
+
+# -- Create fidl files for each subject
+export SESSIONS="4F240048TASK 7E280E50TASK  9C60314ATASK 74A071C7TASK 79D18573TASK 909B4DFCTASK CF4DF134TASK D42AAB7FTASK E0AB0EE6TASK"
+for SESSION in ${SESSIONS}; do 
+
+qunex create_list  \
+  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/fMRI_fNIRS_batch_rerun.txt" \
+  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/sessions" \
+  --sessions="${SESSION}"\
+  --overwrite="yes" \
+  --bolds="langmath" \
+  --check="warn" \
+  --fidl="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/sessions/inbox/events/${SESSION}_langmath_corr.fidl" \
+  --glm="bold_Atlas_conc_langmath_corr_s_res-e-UHRF_Bcoeff.dtseries.nii" \
+  --listfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/paired-t-test/${SESSION}_langmath_corr.list"; 
+done
+
+  
+
+# Extract subject-specific images for each of the effects
+export SESSIONS="4F240048TASK 7E280E50TASK  9C60314ATASK 74A071C7TASK 79D18573TASK 909B4DFCTASK CF4DF134TASK D42AAB7FTASK E0AB0EE6TASK"
+for SESSION in ${SESSIONS}; do 
+
+qunex general_extract_glm_volumes \
+     --flist="${SESSION}_langmath_corr.list"\
+     --effects="lang" \
+     --outf="${SESSION}_lang-effect" \
+     --saveoption="effect_files"; 
+done
+
+
+export SESSIONS="4F240048TASK 7E280E50TASK  9C60314ATASK 74A071C7TASK 79D18573TASK 909B4DFCTASK CF4DF134TASK D42AAB7FTASK E0AB0EE6TASK"
+for SESSION in ${SESSIONS}; do
+ 
+qunex general_extract_glm_volumes \
+     --flist="${SESSION}_langmath_corr.list"\
+     --effects="math" \
+     --outf="${SESSION}_math-effect" \
+     --saveoption="effect_files"; 
+done
+
+# convert to nifti
+export SESSIONS="4F240048TASK 7E280E50TASK  9C60314ATASK 74A071C7TASK 79D18573TASK 909B4DFCTASK CF4DF134TASK D42AAB7FTASK E0AB0EE6TASK"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/paired-t-test"
+for SESSION in ${SESSIONS}; do wb_command -cifti-convert -to-nifti ${StudyFolder}/${SESSION}_lang-effect_lang.dtseries.nii ${StudyFolder}/${SESSION}_lang-effect_lang.nii; done
+
+export SESSIONS="4F240048TASK 7E280E50TASK  9C60314ATASK 74A071C7TASK 79D18573TASK 909B4DFCTASK CF4DF134TASK D42AAB7FTASK E0AB0EE6TASK"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/paired-t-test"
+for SESSION in ${SESSIONS}; do wb_command -cifti-convert -to-nifti ${StudyFolder}/${SESSION}_math-effect_math.dtseries.nii ${StudyFolder}/${SESSION}_math-effect_lang.nii; done
+
+
+# compute differences per subject
+export SESSIONS="4F240048TASK 7E280E50TASK  9C60314ATASK 74A071C7TASK 79D18573TASK 909B4DFCTASK CF4DF134TASK D42AAB7FTASK E0AB0EE6TASK"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/paired-t-test"
+for SESSION in ${SESSIONS}; do fslmaths ${SESSION}_lang-effect_lang -sub ${SESSION}_math-effect_lang ${SESSION}_lang-math-effect_diff; done
+
+# convert back to cifti
+export SESSIONS="4F240048TASK 7E280E50TASK  9C60314ATASK 74A071C7TASK 79D18573TASK 909B4DFCTASK CF4DF134TASK D42AAB7FTASK E0AB0EE6TASK"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/paired-t-test"
+for SESSION in ${SESSIONS}; do wb_command -cifti-convert -from-nifti ${SESSION}_lang-math-effect_diff.nii.gz D42AAB7FTASK_lang-effect_lang.dtseries.nii ${SESSION}_lang-math-effect_diff.dtseries.nii; done
+
+# concatenate difference images for input to PALM
+wb_shortcuts -cifti-concatenate  lang-math-effect_diff.dtseries.nii 4F240048TASK_lang-math-effect_diff.dtseries.nii 7E280E50TASK_lang-math-effect_diff.dtseries.nii 9C60314ATASK_lang-math-effect_diff.dtseries.nii 74A071C7TASK_lang-math-effect_diff.dtseries.nii 79D18573TASK_lang-math-effect_diff.dtseries.nii 909B4DFCTASK_lang-math-effect_diff.dtseries.nii CF4DF134TASK_lang-math-effect_diff.dtseries.nii D42AAB7FTASK_lang-math-effect_diff.dtseries.nii E0AB0EE6TASK_lang-math-effect_diff.dtseries.nii  
+
+
+# Second, run PALM on concantenated file (difference images)
+# The --root flag will specify the name of the output files.
+# Briefly, threshold- free cluster enhancement was applied (Smith and Nichols, 2009) and the data were randomly permuted 5,000 times to obtain a null distribution. All contrasts were corrected for family-wise error.
+
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/paired-t-test"
+
+qunex run_palm \
+    --image="${StudyFolder}/lang-math-effect_diff.dtseries.nii" \
+    --root="${StudyFolder}/lang-math_diff_ttest" \
+    --palm_args="n:5000|accel:tail|T" \
+    --overwrite="yes"
+
+
+
+
+
+#-- OPTION 2: Run PALM using a full factorial design. This is not needed if you are only interested in looking at the contrast between two conditions (see above). 
+
+# -- First, create separate specification files with information on the design matrix t-contrasts, f-contrasts and exchangeability blocks for 
 # a single group within-session palm design
 
 # The --root flag will specify the name of the output files such that it will start with checkerboard. 
@@ -1084,6 +1170,7 @@ qunex general_extract_glm_volumes \
 # Of note, when you execute this command from the terminal pay attention to the location because the command will save the output files in that specific location where you are executing the command from. 
 # Important! For instance, you may want consider running this command from ~/analysis folder within the QuNex folder hierarchy.
 # Create a folder inside analysis and run the code within that folder
+# The create_ws_palm_design is built to create full factorial ANOVA models, which really make sense if you have factors with more than two levels. If you are running an ANOVA-type analysis, then the results will be “undirected” and will only show you a presence of differences. This is what create_ws_palm_design is used for, creating contrasts for full factorial classical ANOVA analyses with estimation of main effects and interactions. 
 
 qunex create_ws_palm_design \
     --factors='1,1' \
@@ -1100,10 +1187,7 @@ qunex create_ws_palm_design \
     --factors='2' \
     --nsubjects=9 \
     --root=langmath_by_session
-    
-
-      
-         
+     
 # The example above would create four .csv files, separately for the design matrix, t-contrasts, f- contrasts and exchangeability blocks, named according to the parameter root. 
 # The example uses two factors to prepare specification files, the first with one level and the second with one level. 
 # The design matrix would then consist of numbers (usually ones and zeros) that code for different main effects of factors and their interactions.
@@ -1111,36 +1195,10 @@ qunex create_ws_palm_design \
 # t- contrasts and f-contrasts would be prepared in the order: main effect of the first factor, main effect of the second factor, interaction between factors, subject effects. 
 # Exchangeability blocks file in the case above would contain one column with sequential numbers (starting from 1), where each number would code for one specific subject.
 
-    
-# qunex create_ws_palm_design     --factors='1,2'     --nsubjects=16     --root=checkerboard
-# The example above uses two factors to prepare specification files, the first with one level and the second with two levels. 
-
-# -- STEP 4: Second-level statistical analysis using the wrapper command.
-# This command will take the check_glm.dtseries.nii with all subject's beta estimates. 
-# It will split it into the i) volume, ii) left surface, and iii) right surface components and then run PALM separately on each of them. 
-# Specifically, it will run PALM with 10 permutations, it will make use of Threshold Free Cluster Enhancement (TFCE) with additional H, E, and C parameters for 2D surface,
-#  it will also perform cluster extent correction of p values with threshold of 3.1, and it will make use of tail acceleration. 
-# The results will be saved in the palm folder and named checkerboard_anova. 
-# It will run the three PALM instances in parallel, and once all three are finished, it will join the volume and two surface results back into a single CIFTI file.
-# Note that name of design refers to the name of the design created by create_ws_palm_design (root argument above)
-# In the code below, args is set to run 10 permutations and the p-values to be estimated by a help of the tail estimation acceleration method. TFCE inference would be used
-# T2DHEC:2:0.5:26:  As the function allows combined surface/volume processing of cifti files, it is useful to be able to set them separately for 2D and 3D analysis. 
-# run_palm therefore provides two additional optional parameters that are separately expanded to TFCE 2D and 3D settings: --T2DHEC and --T3DHEC.
-
-# qunex run_palm \
-#     --image=check_glm.dtseries.nii \
-#     --design="name:checkerboard" \
-#     --args="n:10|T|T2DHEC:2:0.5:26|C:3.1|accel:tail" \
-#     --root=palm/checkerboard_anova
 
 
-qunex run_palm \
-    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/baseline-lang-math-by-effect.dtseries.nii" \
-    --design="name:langmath_b" \
-    --args="n:10|T|T2DHEC:2:0.5:26|C:3.1|accel:tail" \
-    --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/palm/langmath_b"
-    
 
+# Second, run PALM
 
 # This command will take the sessions_checkerboard_effect.dtseries with all subject's beta estimates. 
 # It will split it into the volume, left surface, and right surface components and then run PALM separately on each of them. 
@@ -1239,7 +1297,7 @@ qunex run_palm \
     --overwrite="yes"
  
  
- 
+# -- STEP 5: Additional steps for thresholding maps and defining ROIs 
  
  # --- Setting thresholds and combining maps
 export WORK_DIR="/gpfs/gibbs/pi/aslin/ss2569/Studies"
