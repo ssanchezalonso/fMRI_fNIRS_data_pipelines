@@ -608,6 +608,15 @@ grep “euler # = v-e+f = 2g-2” done_hcp_freesurfer_NDAREM703YFD_2022-03-27_15
 # QuNex has the command create_conc that can be used in the generation of conc files
 # Event timing "fidl" files are simple text files that specify the event sequence in a BOLD run. The same time should usually apply across subjects
 
+# -- Create conc files
+export SESSIONS="7DCC3558TASK, 9C60314ATASK, D42AAB7FTASK, 322873DBTASK"
+
+qunex create_conc \
+  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/processing/fMRI_fNIRS_batch_rerun.txt" \
+  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/sessions" \
+  --sessions="${SESSIONS}"\
+  --concfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/sessions/inbox/events/" \
+  --bolds="1,2"
 
 # -- The results are stored in each each subject's individual folder, e.g.,: /home/ss2569/project/Studies/fMRI_fNIRS/sessions/4F240048TASK/images/functional
 # The command produces the following outputs:
@@ -887,13 +896,6 @@ qunex run_palm \
     --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/analysis/palm/checkerboard_anova"
         
     
-# Testing the scheduler
-qunex_container \
-  --container="${QUNEX_CONTAINER}" \
-  --bash_pre='cd; echo Hello world > hello.txt' \
-  --scheduler="SLURM, time=23:59:00, ntasks=1, nodes=1, mem-per-cpu=15000, partition=day, job-name=test"
-  
-  
 
 
 
@@ -1076,7 +1078,9 @@ qunex general_extract_glm_volumes \
     
 
 
-# -- STEP 4. Run second-level analyses
+# -- STEP 4. Run second-level analyses. See two options below
+
+
 # -- OPTION 1: If you want a directed comparison between two conditions, then you are better off running a t-test. We do not have a support function for generating design matrices for dependent t-test. The easiest way to run a dependent t-test is to compute the difference images (this would result in 9 images) and then run PALM on those. In this case no design matrix is needed.
 # Perform a one-sample t-test on the contrast of each pair for each subject. This would mean taking the contrast (difference) between each pair of beta weights to get a single contrast image per pair, and then doing a one-sample paired-t-test on those contrast estimates. 
 
@@ -1194,8 +1198,6 @@ qunex create_ws_palm_design \
 # It would also contain coding for subjects as random effects, in the case above 1 subject would be added in the design matrix. 
 # t- contrasts and f-contrasts would be prepared in the order: main effect of the first factor, main effect of the second factor, interaction between factors, subject effects. 
 # Exchangeability blocks file in the case above would contain one column with sequential numbers (starting from 1), where each number would code for one specific subject.
-
-
 
 
 # Second, run PALM

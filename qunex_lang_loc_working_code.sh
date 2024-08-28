@@ -467,33 +467,39 @@ qunex run_qc \
 # Doing QC on MRI data
 # 
 # -Go to the main QC folder. There you will find both BOLD and T1/T2 images.
-# -For BOLD, search for png. you will find both GS maps and GS time series. They only differ in how the global signal is represented.  Either as a mena value or per frame. You want to the GS timeseries
-# -The brain images represent global signal and SNR. The GS is the average of the voxel tiime-series within the brain. The signal measured at each voxel across the entire run is called a timeseries.
+# -For BOLD, search for png. you will find both GS maps and GS time series. They only differ in how the global signal is represented.  Either as a mean value or per frame. You want to look at the GS timeseries
+# -The brain images represent global signal and SNR. The GS is the average of the voxel time-series within the brain. The signal measured at each voxel across the entire run is called a timeseries.
 # -Here, the key is to look at the segmentation in order to spot any problems and then look at the GS and SNR.
-# -For the T1 images, download the png files. Here, you are looking at the segmentation of pial and white matter surfaces. 
-# -You also have    surface and then  inflate surfaces with FreeSurfer segmentation.
-# -Here, you are looking for misalignments in the segments, or weird patterns in the surfaces.
-# 
-# -If you spot something that look strange, then go t workbench and look at the data more closely so that you have access to all the slides. There, you can provide pial and white matter surfaces with differen colors and see how they align with the segmentation. 
-# -You can switch on and off pial and white matter, depending on what you are interested in. You can also choose only one view (parietal, axial coronal) and go through the slides (P, C, A). 
 # -You can also look at the TNSR report. The TSNR report is project specific and you will need to compare across subjects to identify any issues.
-# 
+# tSNR report: Gather all tSNR reports. tSNR is project specific and you will need to compare across subjects to identify issues.
+
+
 # -Global signal: Mean time course computed over all voxels within the brain. 
 # -SNR: The SNR compares the level of a desired signal to the level of background noise. The determination of the SNR is image-based and can be conceptualized by comparing the mean signal of the MR image to the background noise of the image. 
 # -Pial: surface representing the boundary between grey matter and cerebrospinal fluid. 
+
+# -For the T1 images, download the png files. Here, you are looking at the segmentation of pial and white matter surfaces. 
+# -You also have    surface and then  inflate surfaces with FreeSurfer segmentation.
+# -Here, you are looking for misalignments in the segments, or weird patterns in the surfaces.
+# T1 and T2 QC: Download png files. Look at the segmentation of pial and white matter surfaces. In the surface and inflated maps, you are looking for misalignments in the segments or strange patterns in the surfaces.
+# For T1 and T2, you can swith on an off pial and white matterr. You can also choose different views and go through the slices if you find something problematic in png files
+# -If you spot something that look strange, then go t workbench and look at the data more closely so that you have access to all the slides. There, you can provide pial and white matter surfaces with differen colors and see how they align with the segmentation. 
+# -You can switch on and off pial and white matter, depending on what you are interested in. You can also choose only one view (parietal, axial coronal) and go through the slides (P, C, A). 
+
 
 # SUMMARY OF QC STEPS:
 # BOLD QC: Download png files of GS maps and GS time series and also the QC scenes. Visually assess segmentation and then look at GS and SNR.
 # Note that you have to create the folders in the analysis folder where you want to store the data
 # If you need to look at a given subject. Download the scenes from the following folder: sessions/CF4DF134TASK/hcp/CF4DF134TASK/qc
-CASES="p002"
+
+CASES="p002 p003 p004"
 BOLDS="1 2 3 4"
 StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer"
 
 # Copy QC
-for CASE in ${CASES}; do for BOLD in ${BOLDS}; do cp ${StudyFolder}/sessions/QC/BOLD/${CASE}.BOLD.${BOLD}.QC.wb.scene.*.GStimeseries.QC.wb.png ${StudyFolder}/analysis/BOLD${BOLD}_${CASE}_GStimeseries_QC.png; done; done
+for CASE in ${CASES}; do for BOLD in ${BOLDS}; do cp ${StudyFolder}/sessions/QC/BOLD/${CASE}.BOLD.${BOLD}.QC.wb.scene.*.GStimeseries.QC.wb.png ${StudyFolder}/analysis/QC/BOLD${BOLD}_${CASE}_GStimeseries_QC.png; done; done
 
-for CASE in ${CASES}; do for BOLD in ${BOLDS}; do cp ${StudyFolder}/sessions/QC/BOLD/${CASE}.BOLD.${BOLD}.QC.wb.scene.*.GSmap.QC.wb.png ${StudyFolder}/analysis/BOLD${BOLD}_${CASE}_GSmap_QC.png; done; done
+for CASE in ${CASES}; do for BOLD in ${BOLDS}; do cp ${StudyFolder}/sessions/QC/BOLD/${CASE}.BOLD.${BOLD}.QC.wb.scene.*.GSmap.QC.wb.png ${StudyFolder}/analysis/QC/BOLD${BOLD}_${CASE}_GSmap_QC.png; done; done
 
 # Transfer data from cluster to local computer. This is done in your local computer directly.
 tmux
@@ -504,29 +510,493 @@ scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies
 scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/fMRI_fNIRS_rerun/analysis/BOLD5.QC/ .
 
 
-# T1w QC:
-CASES="p002"
+# TSNR report
+CASES="p002 p003 p004"
+BOLDS="1 2 3 4"
 StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer"
-for CASE in ${CASES}; do  cp ${StudyFolder}/sessions/QC/T1w/${CASE}.T1w.QC.wb.scene.*.png ${StudyFolder}/analysis/T1w_${CASE}_QC.png; done
-# Transfer data from cluster to local computer. This is done on your local computer directly
-tmux
-scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/fMRI_fNIRS_rerun/analysis/T1w.QC/ .
 
-# T2w QC
-CASES="p002"
-StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer"
-for CASE in ${CASES}; do  cp ${StudyFolder}/sessions/QC/T2w/${CASE}.T2w.QC.wb.scene.*.png ${StudyFolder}/analysis/T2w_${CASE}_QC.png; done
+for CASE in ${CASES}; do for BOLD in ${BOLDS}; do cp ${StudyFolder}/sessions/QC/BOLD/${CASE}_${BOLD}_TSNR_Report*.txt ${StudyFolder}/analysis/QC/; done; done
 # Transfer data from cluster to local computer. This is done in your local computer directly. 
 tmux
-scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/fMRI_fNIRS_rerun/analysis/T2w.QC/ .
+scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/fMRI_fNIRS_rerun/analysis/QC/T2w.QC/ .
+
+
+
+# T1w QC:
+CASES="p002 p003 p004"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer"
+for CASE in ${CASES}; do  cp ${StudyFolder}/sessions/QC/T1w/${CASE}.T1w.QC.wb.scene.*.png ${StudyFolder}/analysis/QC/T1w_${CASE}_QC.png; done
+# Transfer data from cluster to local computer. This is done on your local computer directly
+tmux
+scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/fMRI_fNIRS_rerun/analysis/QC/T1w.QC/ .
+
+# T2w QC
+CASES="p002 p003 p004"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer"
+for CASE in ${CASES}; do  cp ${StudyFolder}/sessions/QC/T2w/${CASE}.T2w.QC.wb.scene.*.png ${StudyFolder}/analysis/QC/T2w_${CASE}_QC.png; done
+# Transfer data from cluster to local computer. This is done in your local computer directly. 
+tmux
+scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/fMRI_fNIRS_rerun/analysis/QC/T2w.QC/ .
+
 
 
 # Euler number
 grep “euler # = v-e+f = 2g-2” done_hcp_freesurfer_NDAREM703YFD_2022-03-27_15.41.1648410078.log
 
 
-# T1 and T2 QC: Download png files. Look at the segmentation of pial and white matter surfaces. In the surface and inflated maps, you are looking for misalignments in the segments or strange patterns in the surfaces.
-# For T1 and T2, you can swith on an off pial and white matterr. You can also choose different views and go through the slices if you find something problematic in png files
-# tSNR report: Gather all tSNR reports. tSNR is project specific and you will need to compare across subjects to identify issues.
+
+# ------------------------------------------------------------------
+# ----------- 4. TASK ACTIVATION ANALYSES: CHLID AV LOCALIZER ------
+# ------------------------------------------------------------------
+
+# -- Preprocess conc performs spatial smoothing, temporal filtering, removal of nuisance signals and complex modeling of events
+# preprocess_bold #  preprocess_bold can be used when task spanned only a single BOLD image. 
+# More commonly though, tasks span a series of BOLD images specified in a .conc file in which case preprocess_conc should be used
+
+# -- Make sure fidl and conc files are ready. They should be stored in <study>/sessions/inbox/events
+# QuNex has the command create_conc that can be used in the generation of conc files
+# Event timing "fidl" files are simple text files that specify the event sequence in a BOLD run. The same time should usually apply across subjects
+
+# -- Create conc files
+export SESSIONS="p002, p003, p004"
+
+qunex create_conc \
+  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lang_loc_batch.txt" \
+  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/sessions" \
+  --sessions="${SESSIONS}" \
+  --concname="_child_AV_loc" \
+  --concfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/sessions/inbox/events/" \
+  --bolds="1,2"
+
+
+# -- The results are stored in each subject's individual folder, e.g.,: /home/ss2569/project/Studies/fMRI_fNIRS/sessions/4F240048TASK/images/functional
+# The command produces the following outputs:
+# 1. residual image (_res)  <root>_res-<regressors><glm name>.<ext>
+# 2. GLM image (these are the beta coefficients): <bold name><bold tail>_conc_<event root>_res-<regressors><glm name>_Bcoeff.<ext>
+# 3. text GLM regressor matrix: glm/<bold name><bold tail>_GLM-X_<event root>_res-<regressors><glm name>.txt
+# 4. image of a regressor matrix: ``glm/<bold name><bold tail>_GLM-X_<event root>_res-<regressors><glm name>.png``
+# Note that residual and GLM images are stored in <study folder>/sessions/sessionid/images/functional
+# text files and images of a GLM regressor matrix can be found in <study folder>/sessions/sessionid/images/functional/glm
+
+# -- Add to path. The following lines add the qunex_container (a self-contained python3 compatible command) to the PATH variable. 
+# The PATH is an environment variable that stores the directories path containing the executable files
+# PATH=/gpfs/gibbs/pi/aslin/ss2569/software/qunex/qunex:${PATH}
+
+# -- Make executable
+# chmod a+x /gpfs/gibbs/pi/aslin/ss2569/software/qunex/qunex_container
+# 
+# # -- For Singularity define an absolute path to the image
+# export QUNEX_CONTAINER=/gpfs/gibbs/pi/aslin/ss2569/software/Singularity/qunex_suite-0.94.9.sif
+
+# -- Remember that the code below has to be run within qunex using qrun
+
+#export SESSIONS="4F240048TASK, 7E280E50TASK, 8FE71FB4TASK, 9ACD9827TASK, 9C60314ATASK, 74A071C7TASK, 79D18573TASK, 909B4DFCTASK, 322873DBTASK, CF4DF134TASK, D42AAB7FTASK, E0AB0EE6TASK"
+
+export SESSIONS="p002, p003, p004"
+
+
+# Assumed HRF modeling using the Boynton HRF with duration as specified in the fidl file
+qunex preprocess_conc \
+  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lang_loc_batch.txt" \
+  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/sessions" \
+  --sessions="${SESSIONS}"\
+  --overwrite="yes" \
+  --parsessions=10 \
+  --bolds="child_AV_loc" \
+  --event_file="child_AV_loc" \
+  --glm_name=-"UHRF" \
+  --bold_actions="s,r,c" \
+  --bold_nuisance="e" \
+  --mov_bad="none" \
+  --event_string="english:boynton|spanish:boynton" \
+  --glm_matrix="both" \
+  --glm_residuals="save" \
+  --glm_results="all" \
+  --nprocess="0" \
+  --pignore="hipass=keep|regress=keep|lopass=keep"
+  
+#  --event_string="checkerboard:boynton" \ # Note that you do not model the rest, the rest is an implicit baseline
+# -- bolds  refer to the conc name to process. That is, this is the name of the conc file
+# -- event_file refers to the fidl name to process. that is, this is the name of the fild file stored in <study>/sessions/inbox/events
+# -- bold_nuisance= "e" "e" refers to the regressot to be included in the GLM, in this case the events listed in the provided fidl files
+# -- bold_actions: indicates the actions that will be executed, in this case: s - spatial smoothing, r - regression (nuisance and/or task) is estimated and regressed out, 
+# -- pignore: it describes how to deal with bad frames
+
+
+# Block modeling
+qunex preprocess_conc \
+  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/fMRI_fNIRS_batch_rerun.txt" \
+  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/sessions" \
+  --sessions="${SESSIONS}"\
+  --overwrite="yes" \
+  --parsessions=10 \
+  --bolds="checkerboard" \
+  --event_file="AR_check" \
+  --glm_name=-"_task_ch_block" \
+  --bold_actions="s,r,c" \
+  --bold_nuisance="e" \
+  --mov_bad="none" \
+  --event_string="checkerboard::1:25" \
+  --glm_matrix="both" \
+  --glm_residuals="save" \
+  --nprocess="0" \
+  --pignore="hipass=keep|regress=keep|lopass=keep"
+  
+# Unassumed HRF modeling
+qunex preprocess_conc \
+  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/fMRI_fNIRS_batch_rerun.txt" \
+  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/sessions" \
+  --sessions="${SESSIONS}"\
+  --overwrite="yes" \
+  --parsessions=10 \
+  --bolds="checkerboard" \
+  --event_file="AR_check" \
+  --glm_name=-"_task_ch_UHRF" \
+  --bold_actions="s,r,c" \
+  --bold_nuisance="e" \
+  --mov_bad="none" \
+  --event_string="checkerboard:u:25" \
+  --glm_matrix="both" \
+  --glm_residuals="save" \
+  --nprocess="0" \
+  --pignore="hipass=keep|regress=keep|lopass=keep"
+  
+  
+
+
+# --- Move Bcoeff.dtseries to a single folder, download them and do qualitative QC
+
+export SESSIONS="p002 p003 p004"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer"
+
+for SESSION in ${SESSIONS}; do 
+cp ${StudyFolder}/sessions/${SESSION}/images/functional/bold_Atlas_conc_child_AV_loc_s_res-e-UHRF_Bcoeff.dtseries.nii ${StudyFolder}/analysis/bolds1-2_pilot/${SESSION}_bold_Atlas_conc_child_AV_loc_s_res-e-UHRF_Bcoeff.dtseries.nii; 
+done
+
+
+
+
+# -- STEP 4. Run second-level analyses. 
+
+# -- If you want a directed comparison between two conditions, then you are better off running a t-test. We do not have a support function for generating design matrices for dependent t-test. The easiest way to run a dependent t-test is to compute the difference images (this would result in 9 images) and then run PALM on those. In this case no design matrix is needed.
+# Perform a one-sample t-test on the contrast of each pair for each subject. This would mean taking the contrast (difference) between each pair of beta weights to get a single contrast image per pair, and then doing a one-sample paired-t-test on those contrast estimates. 
+
+# -- Create fidl files for each subject
+export SESSIONS="p002 p003 p004"
+for SESSION in ${SESSIONS}; do 
+
+qunex create_list  \
+  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lang_loc_batch.txt" \
+  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/sessions" \
+  --sessions="${SESSION}"\
+  --overwrite="yes" \
+  --bolds="child_AV_loc" \
+  --check="warn" \
+  --fidl="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/sessions/inbox/events/${SESSION}_child_AV_loc.fidl" \
+  --glm="bold_Atlas_conc_child_AV_loc_s_res-e-UHRF_Bcoeff.dtseries.nii" \
+  --listfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lists/${SESSION}_child_AV_loc.list"; 
+done
+
+  
+
+# Extract subject-specific images for each of the effects. Run this from the list folder
+export SESSIONS="p002 p003 p004"
+for SESSION in ${SESSIONS}; do 
+
+qunex general_extract_glm_volumes \
+     --flist="${SESSION}_child_AV_loc.list"\
+     --effects="english, spanish" \
+     --outf="${SESSION}_effect" \
+     --saveoption="effect_files"; 
+done
+
+
+# convert to nifti
+export SESSIONS="p002 p003 p004"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lists"
+for SESSION in ${SESSIONS}; do wb_command -cifti-convert -to-nifti ${StudyFolder}/${SESSION}_english-effect_english.dtseries.nii ${StudyFolder}/${SESSION}_english-effect.nii; done
+
+export SESSIONS="p002 p003 p004"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lists"
+for SESSION in ${SESSIONS}; do wb_command -cifti-convert -to-nifti ${StudyFolder}/${SESSION}_spanish-effect_spanish.dtseries.nii ${StudyFolder}/${SESSION}_spanish-effect.nii; done
+
+
+# compute differences per subject for english - spanish
+export SESSIONS="p002 p003 p004"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lists"
+for SESSION in ${SESSIONS}; do fslmaths ${SESSION}_english-effect -sub ${SESSION}_spanish-effect ${SESSION}_eng-span-effect_diff; done
+
+# convert back to cifti
+export SESSIONS="p002 p003 p004"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lists"
+for SESSION in ${SESSIONS}; do wb_command -cifti-convert -from-nifti ${SESSION}_eng-span-effect_diff.nii.gz p004_spanish-effect_spanish.dtseries.nii ${SESSION}_eng-span-effect_diff.dtseries.nii; done
+
+# concatenate difference images for input to PALM
+wb_shortcuts -cifti-concatenate  eng-span-effect_diff.dtseries.nii p002_eng-span-effect_diff.dtseries.nii p003_eng-span-effect_diff.dtseries.nii 
+
+
+
+# compute differences per subject for spanish - english
+export SESSIONS="p002 p003 p004"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lists"
+for SESSION in ${SESSIONS}; do fslmaths ${SESSION}_spanish-effect -sub ${SESSION}_english-effect ${SESSION}_span-eng-effect_diff; done
+
+# convert back to cifti
+export SESSIONS="p002 p003 p004"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lists"
+for SESSION in ${SESSIONS}; do wb_command -cifti-convert -from-nifti ${SESSION}_span-eng-effect_diff.nii.gz p004_spanish-effect_spanish.dtseries.nii ${SESSION}_span-eng-effect_diff.dtseries.nii; done
+
+
+# Second, run PALM on concantenated file (difference images)
+# The --root flag will specify the name of the output files.
+# Briefly, threshold- free cluster enhancement was applied (Smith and Nichols, 2009) and the data were randomly permuted 5,000 times to obtain a null distribution. All contrasts were corrected for family-wise error.
+
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lists"
+
+qunex run_palm \
+    --image="${StudyFolder}/eng-span-effect_diff.dtseries.nii" \
+    --root="${StudyFolder}/eng-span_diff_ttest" \
+    --overwrite="yes"
+
+
+
+
+
+# -- ANALYSIS 2: Conduct a t-test (a t-test against zero is run across all the volumes in the image). No design files are needed.
+
+qunex create_list \
+  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/sessions" \
+  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lang_loc_batch.txt" \
+  --bolds="1,2" \
+  --listfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lists/child_AV_loc.list" \
+  --glm="bold_Atlas_conc_child_AV_loc_s_res-e-UHRF_Bcoeff.dtseries.nii"
+
+
+# Important! Make sure that you run the command from the folder that contains the .list file, that is <study>/processing/lists
+qunex general_extract_glm_volumes \
+     --flist=child_AV_loc.list\
+     --effects="english, spanish" \
+     --outf='effect-files' \
+     --saveoption="effect_files"
+
+# When only a t-test against zero is run across all the volumes in the image, no design files are needed, in all other cases some or all of the design files need to be prepared.
+qunex run_palm \
+    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lists/effect-files_english.dtseries.nii" \
+    --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/analysis/english_ttest" \
+    --overwrite="yes"
+
+qunex run_palm \
+    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lists/effect-files_spanish.dtseries.nii" \
+    --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/analysis/spanish_ttest" \
+    --overwrite="yes"
+    
+    
+# -- STEP 5: Additional steps for thresholding maps and defining ROIs 
+ 
+ # --- Setting thresholds and combining maps
+export WORK_DIR="/gpfs/gibbs/pi/aslin/ss2569/Studies"
+export STUDY_NAME="wti_lang_localizer"
+export ANALYSIS="analysis"
+
+ # set the threshold of significance to 0.05 adjusted over three separate brain segments
+#pcrit=0.017
+#pcrit=0.05
+pcrit=0.2
+# create a masked Z value image for language based on FWEP results
+qunex mask_map \
+    --image="${WORK_DIR}/${STUDY_NAME}/${ANALYSIS}/english_ttest_reg_ztstat_C1.dscalar.nii" \
+    --masks="${WORK_DIR}/${STUDY_NAME}/${ANALYSIS}/english_ttest_reg_ztstat_uncp_C1.dscalar.nii" \
+    --output="${WORK_DIR}/${STUDY_NAME}/${ANALYSIS}/english_ttest_reg_ztstat_uncp_${pcrit}.dscalar.nii" \
+    --maxv="${pcrit}"
+
+
+
+#-- Defining ROIs and extracting GLM estimates
+# QuNex provides a set of commands that enable identification of ROI from activation images, and extracting relevant GLM values for specified ROIs. Further analysis can then be done using other statistical and visualization tools, such as R or others suitable for your specific research focus.
+
+# --- Finding and assigning peaks in task-related fMRI analyses. 
+# The input can be thresholded brain maps (set t argument to 0) or un-thresholded brain maps, where the t argument can be set to the desired threshold level. The t value then reflects the variables stored in the brain map (e.g., z-scores, p-values)
+export WORK_DIR="/gpfs/gibbs/pi/aslin/ss2569/Studies"
+export STUDY_NAME="wti_lang_localizer"
+export ANALYSIS="analysis"
+
+qunex general_find_peaks \
+        --fin="${WORK_DIR}/${STUDY_NAME}/${ANALYSIS}/english_ttest_reg_ztstat_C1.dscalar.nii" \
+        --fout="${WORK_DIR}/${STUDY_NAME}/${ANALYSIS}/english_ttest_reg_ztstat_C1_output_peaks_map.dscalar.nii" \
+        --val="b"
+        
+qunex general_find_peaks \
+        --fin="${WORK_DIR}/${STUDY_NAME}/${ANALYSIS}/english_ttest_reg_ztstat_C1.dscalar.nii" \
+        --fout="${WORK_DIR}/${STUDY_NAME}/${ANALYSIS}/nglish_ttest_reg_ztstat_C1_output_peaks_map.dscalar.nii" \
+    	--mins="[72 80]" \
+   		--maxs="[300 350]" \
+        --val="p" \
+        --t=0 \
+        --presmooth="fwhm:1" \
+        --projection="type:midthickness" \
+        --verbose=1
+
+
+
+
+# ------------------------------------------------------------------
+# ----------- 5. TASK ACTIVATION ANALYSES: CHLID AV LOCALIZER ------
+# ------------------------------------------------------------------
+
+# -- Preprocess conc performs spatial smoothing, temporal filtering, removal of nuisance signals and complex modeling of events
+# preprocess_bold #  preprocess_bold can be used when task spanned only a single BOLD image. 
+# More commonly though, tasks span a series of BOLD images specified in a .conc file in which case preprocess_conc should be used
+
+# -- Make sure fidl and conc files are ready. They should be stored in <study>/sessions/inbox/events
+# QuNex has the command create_conc that can be used in the generation of conc files
+# Event timing "fidl" files are simple text files that specify the event sequence in a BOLD run. The same time should usually apply across subjects
+
+# -- Create conc files
+# The conc file will be stored in the events folder
+export SESSIONS="p002, p003, p004"
+
+qunex create_conc \
+  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lang_loc_batch.txt" \
+  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/sessions" \
+  --sessions="${SESSIONS}" \
+  --concname="_adult_loc" \
+  --concfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/sessions/inbox/events/" \
+  --bolds="3,4"
+
+
+# -- The results are stored in each subject's individual folder, e.g.,: /home/ss2569/project/Studies/fMRI_fNIRS/sessions/4F240048TASK/images/functional
+# The command produces the following outputs:
+# 1. residual image (_res)  <root>_res-<regressors><glm name>.<ext>
+# 2. GLM image (these are the beta coefficients): <bold name><bold tail>_conc_<event root>_res-<regressors><glm name>_Bcoeff.<ext>
+# 3. text GLM regressor matrix: glm/<bold name><bold tail>_GLM-X_<event root>_res-<regressors><glm name>.txt
+# 4. image of a regressor matrix: ``glm/<bold name><bold tail>_GLM-X_<event root>_res-<regressors><glm name>.png``
+# Note that residual and GLM images are stored in <study folder>/sessions/sessionid/images/functional
+# text files and images of a GLM regressor matrix can be found in <study folder>/sessions/sessionid/images/functional/glm
+
+# -- Add to path. The following lines add the qunex_container (a self-contained python3 compatible command) to the PATH variable. 
+# The PATH is an environment variable that stores the directories path containing the executable files
+# PATH=/gpfs/gibbs/pi/aslin/ss2569/software/qunex/qunex:${PATH}
+
+# -- Make executable
+# chmod a+x /gpfs/gibbs/pi/aslin/ss2569/software/qunex/qunex_container
+# 
+# # -- For Singularity define an absolute path to the image
+# export QUNEX_CONTAINER=/gpfs/gibbs/pi/aslin/ss2569/software/Singularity/qunex_suite-0.94.9.sif
+
+# -- Remember that the code below has to be run within qunex using qrun
+
+#export SESSIONS="4F240048TASK, 7E280E50TASK, 8FE71FB4TASK, 9ACD9827TASK, 9C60314ATASK, 74A071C7TASK, 79D18573TASK, 909B4DFCTASK, 322873DBTASK, CF4DF134TASK, D42AAB7FTASK, E0AB0EE6TASK"
+
+export SESSIONS="p002, p003, p004"
+
+
+# Assumed HRF modeling using the Boynton HRF with duration as specified in the fidl file
+qunex preprocess_conc \
+  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lang_loc_batch.txt" \
+  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/sessions" \
+  --sessions="${SESSIONS}"\
+  --overwrite="yes" \
+  --parsessions=10 \
+  --bolds="adult_loc" \
+  --event_file="adult_loc" \
+  --glm_name=-"UHRF" \
+  --bold_actions="s,r,c" \
+  --bold_nuisance="e" \
+  --mov_bad="none" \
+  --event_string="intact:boynton|degraded:boynton" \
+  --glm_matrix="both" \
+  --glm_residuals="save" \
+  --glm_results="all" \
+  --nprocess="0" \
+  --pignore="hipass=keep|regress=keep|lopass=keep"
+  
+#  --event_string="checkerboard:boynton" \ # Note that you do not model the rest, the rest is an implicit baseline
+# -- bolds  refer to the conc name to process. That is, this is the name of the conc file
+# -- event_file refers to the fidl name to process. that is, this is the name of the fild file stored in <study>/sessions/inbox/events
+# -- bold_nuisance= "e" "e" refers to the regressot to be included in the GLM, in this case the events listed in the provided fidl files
+# -- bold_actions: indicates the actions that will be executed, in this case: s - spatial smoothing, r - regression (nuisance and/or task) is estimated and regressed out, 
+# -- pignore: it describes how to deal with bad frames
+
+# -- STEP 4. Run second-level analyses. 
+
+# -- If you want a directed comparison between two conditions, then you are better off running a t-test. We do not have a support function for generating design matrices for dependent t-test. The easiest way to run a dependent t-test is to compute the difference images (this would result in 9 images) and then run PALM on those. In this case no design matrix is needed.
+# Perform a one-sample t-test on the contrast of each pair for each subject. This would mean taking the contrast (difference) between each pair of beta weights to get a single contrast image per pair, and then doing a one-sample paired-t-test on those contrast estimates. 
+
+# -- Create fidl files for each subject. Check the name of the glm file in the subjects' image/functional folder
+export SESSIONS="p002 p003 p004"
+for SESSION in ${SESSIONS}; do 
+
+qunex create_list  \
+  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lang_loc_batch.txt" \
+  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/sessions" \
+  --sessions="${SESSION}"\
+  --overwrite="yes" \
+  --bolds="adult_loc" \
+  --check="warn" \
+  --fidl="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/sessions/inbox/events/${SESSION}_adult_loc.fidl" \
+  --glm="bold_Atlas_conc_adult_loc_s_res-e-UHRF_Bcoeff.dtseries.nii" \
+  --listfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lists/${SESSION}_adult_loc.list"; 
+done
+
+
+# Extract subject-specific images for each of the effects. Run this from the list folder
+export SESSIONS="p002 p003 p004"
+for SESSION in ${SESSIONS}; do 
+
+qunex general_extract_glm_volumes \
+     --flist="${SESSION}_adult_loc.list"\
+     --effects="intact, degraded" \
+     --outf="${SESSION}_effect" \
+     --saveoption="effect_files"; 
+done
+
+
+
+# convert to nifti
+export SESSIONS="p002 p003 p004"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lists"
+for SESSION in ${SESSIONS}; do wb_command -cifti-convert -to-nifti ${StudyFolder}/${SESSION}_effect_intact.dtseries.nii ${StudyFolder}/${SESSION}_intact-effect.nii; done
+
+export SESSIONS="p002 p003 p004"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lists"
+for SESSION in ${SESSIONS}; do wb_command -cifti-convert -to-nifti ${StudyFolder}/${SESSION}_effect_degraded.dtseries.nii ${StudyFolder}/${SESSION}_degraded-effect.nii; done
+
+
+# compute differences per subject for intact - degraded
+export SESSIONS="p002 p003 p004"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lists"
+for SESSION in ${SESSIONS}; do fslmaths ${SESSION}_intact-effect -sub ${SESSION}_degraded-effect ${SESSION}_int-deg-effect_diff; done
+
+# convert back to cifti
+export SESSIONS="p002 p003 p004"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lists"
+for SESSION in ${SESSIONS}; do wb_command -cifti-convert -from-nifti ${SESSION}_int-deg-effect_diff.nii.gz p004_effect_degraded.dtseries.nii ${SESSION}_int-deg-effect_diff.dtseries.nii; done
+
+# concatenate difference images for input to PALM
+wb_shortcuts -cifti-concatenate  int-deg-effect_diff.dtseries.nii p002_int-deg-effect_diff.dtseries.nii p003_int-deg-effect_diff.dtseries.nii p004_int-deg-effect_diff.dtseries.nii
+
+
+
+# compute differences per subject for spanish - english
+export SESSIONS="p002 p003 p004"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lists"
+for SESSION in ${SESSIONS}; do fslmaths ${SESSION}_degraded-effect -sub ${SESSION}_intact-effect ${SESSION}_deg-int-effect_diff; done
+
+# convert back to cifti
+export SESSIONS="p002 p003 p004"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lists"
+for SESSION in ${SESSIONS}; do wb_command -cifti-convert -from-nifti ${SESSION}_deg-int-effect_diff.nii.gz p003_int-deg-effect_diff.dtseries.nii ${SESSION}_deg-int-effect_diff.dtseries.nii; done
+
+
+# Second, run PALM on concantenated file (difference images)
+# The --root flag will specify the name of the output files.
+# Briefly, threshold- free cluster enhancement was applied (Smith and Nichols, 2009) and the data were randomly permuted 5,000 times to obtain a null distribution. All contrasts were corrected for family-wise error.
+
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lists"
+
+qunex run_palm \
+    --image="${StudyFolder}/eng-span-effect_diff.dtseries.nii" \
+    --root="${StudyFolder}/eng-span_diff_ttest" \
+    --overwrite="yes"
 
 
