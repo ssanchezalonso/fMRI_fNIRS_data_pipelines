@@ -90,13 +90,13 @@ compute_bold_stats  # Quantitative QC
 create_stats_report #  Quantitative QC
 extract_nuisance_signal #  Quantitative QC
 '----> Perform visual QC of structural and functional images before proceeding'
-'----> Generate event (fidl) and summary (conc) files before proceeding. They are stored in sessions/inbox. These files are created manually. Check code.'
-'----> conc files should contain a list of BOLD image files that are to be included in the analysis in the order in which tehy are to be concatenated'
-'----> fidl files start with the information on TR with which the BOLD images were acquitred and the list of events that are to be modeled. Following eent duration, one
-can also specify teh value of additional behavioral (or other) coregressors. Note that it is essential that the sequence of BOLD image fiels in .conc files matches the timing information
+'----> Generate event (fidl) and summary (conc) files before proceeding. They are stored in sessions/inbox. conc files can be created manually or using the creace_conc function. fidl files need to be created manually.'
+'----> conc files should contain a list of BOLD image files that are to be included in the analysis in the order in which they are to be concatenated'
+'----> fidl files start with the information on TR with which the BOLD images were acquitred and the list of events that are to be modeled. Following event duration, one
+can also specify the value of additional behavioral (or other) coregressors. Note that it is essential that the sequence of BOLD image fiels in .conc files matches the timing information
 in .fild files. Specifically, the timing information in .fidl files is given as if task BOLD images would represent a single uninterrupted scan'
 # preprocess_bold #  preprocess_bold can be used when task spanned only a single BOLD image. More commonly though, tasks spans a series of BOLD images specified in a .conc file in which case preprocess_conc should be used
-l # Performs spatial smoothing, temporal filtering, removal of nuisance signals and complex modeling of events.
+# Performs spatial smoothing, temporal filtering, removal of nuisance signals and complex modeling of events.
 parcellate_bold # only needed if parcellating the data
 # Note: you only need to use preprocess_bold or preprocess_con, not both. They perform the same steps (see below)
 '----> Generate list files before proceeding. This file has to be created manually.'
@@ -539,7 +539,7 @@ qunex run_qc \
 # -You also have    surface and then  inflate surfaces with FreeSurfer segmentation.
 # -Here, you are looking for misalignments in the segments, or weird patterns in the surfaces.
 # 
-# -If you spot something that look strange, then go t workbench and look at the data more closely so that you have access to all the slides. There, you can provide pial and white matter surfaces with differen colors and see how they align with the segmentation. 
+# -If you spot something that look strange, then go to workbench and look at the data more closely so that you have access to all the slides. There, you can provide pial and white matter surfaces with differen colors and see how they align with the segmentation. 
 # -You can switch on and off pial and white matter, depending on what you are interested in. You can also choose only one view (parietal, axial coronal) and go through the slides (P, C, A). 
 # -You can also look at the TNSR report. The TSNR report is project specific and you will need to compare across subjects to identify any issues.
 # 
@@ -551,39 +551,67 @@ qunex run_qc \
 # BOLD QC: Download png files of GS maps and GS time series and also the QC scenes. Visually assess segmentation and then look at GS and SNR.
 # Note that you have to create the folders in the analysis folder where you want to store the data
 # If you need to look at a given subject. Download the scenes from the following folder: sessions/CF4DF134TASK/hcp/CF4DF134TASK/qc
-CASES="4F240048TASK 7E280E50TASK 8FE71FB4TASK 9ACD9827TASK 9C60314ATASK 74A071C7TASK 79D18573TASK 909B4DFCTASK 322873DBTASK CF4DF134TASK D42AAB7FTASK E0AB0EE6TASK"
+
+
+#CASES="4F240048TASK 7E280E50TASK 8FE71FB4TASK 9ACD9827TASK 9C60314ATASK 74A071C7TASK 79D18573TASK 909B4DFCTASK 322873DBTASK CF4DF134TASK D42AAB7FTASK E0AB0EE6TASK"
+CASES="A7320F89TASK 79E1C3DCTASK B03B989FTASK E894F81ETASK 6318F835TASK 2A780BC0TASK 911334BCTASK 09D5A7DETASK 2D4F1A3FTASK 9343ED99TASK DC485224TASK A5132BBBTASK 66885593TASK 517B0FF4TASK 0CD703D8TASK 4CC349CETASK DB5C398BTASK 66C84E7DTASK 77272AFATASK 69A93047TASK 88452458TASK 9F9FEE9DTASK D17FA3E9TASK 464A8A6ATASK 3FE06F21TASK 7DCC3558TASK D42AAB7FTASK 322873DBTASK E0AB0EE6TASK 9C60314ATASK 9ACD9827TASK 74A071C7TASK 909B4DFCTASK 8FE71FB4TASK 7E280E50TASK CF4DF134TASK 79D18573TASK 4F240048TASK"
 BOLDS="1 2 3 4 5"
 StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4"
 
-# Copy QC
-for CASE in ${CASES}; do for BOLD in ${BOLDS}; do cp ${StudyFolder}/sessions/QC/BOLD/${CASE}.BOLD.${BOLD}.QC.wb.scene.*.GStimeseries.QC.wb.png ${StudyFolder}/analysis/BOLD${BOLD}_${CASE}_GStimeseries_QC.png; done; done
+# BOLD QC: GS timeseries, GS map, wb.scene
+for CASE in ${CASES}; do for BOLD in ${BOLDS}; do cp ${StudyFolder}/sessions/QC/BOLD/${CASE}.BOLD.${BOLD}.QC.wb.scene.*.GStimeseries.QC.wb.png ${StudyFolder}/analysis/QC_BOLD/BOLD${BOLD}_${CASE}_GStimeseries_QC.png; done; done
 
-for CASE in ${CASES}; do for BOLD in ${BOLDS}; do cp ${StudyFolder}/sessions/QC/BOLD/${CASE}.BOLD.${BOLD}.QC.wb.scene.*.GSmap.QC.wb.png ${StudyFolder}/analysis/BOLD${BOLD}_${CASE}_GSmap_QC.png; done; done
+for CASE in ${CASES}; do for BOLD in ${BOLDS}; do cp ${StudyFolder}/sessions/QC/BOLD/${CASE}.BOLD.${BOLD}.QC.wb.scene.*.GSmap.QC.wb.png ${StudyFolder}/analysis/QC_BOLD/BOLD${BOLD}_${CASE}_GSmap_QC.png; done; done
+
+for CASE in ${CASES}; do for BOLD in ${BOLDS}; do cp ${StudyFolder}/sessions/QC/BOLD/${CASE}.BOLD.${BOLD}.QC.wb.scene ${StudyFolder}/analysis/QC_BOLD_wb/BOLD${BOLD}_${CASE}_QC.wb.scene; done; done
 
 # Transfer data from cluster to local computer. This is done in your local computer directly.
 tmux
+scp -r ss2569@transfer-grace.hpc.yale.edu:/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/QC_BOLD/ .
 scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/fMRI_fNIRS_rerun/analysis/BOLD1.QC/ .
-scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/fMRI_fNIRS_rerun/analysis/BOLD2.QC/ .
-scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/fMRI_fNIRS_rerun/analysis/BOLD3.QC/ .
-scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/fMRI_fNIRS_rerun/analysis/BOLD4.QC/ .
-scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/fMRI_fNIRS_rerun/analysis/BOLD5.QC/ .
 
 
 # T1w QC:
-CASES="4F240048TASK 7E280E50TASK 8FE71FB4TASK 9ACD9827TASK 9C60314ATASK 74A071C7TASK 79D18573TASK 909B4DFCTASK 322873DBTASK CF4DF134TASK D42AAB7FTASK E0AB0EE6TASK"
+CASES="4CC349CETASK A5132BBBTASK 911334BCTASK 2D4F1A3FTASK 6318F835TASK 2A780BC0TASK 77272AFATASK 66885593TASK DC485224TASK 88452458TASK 0CD703D8TASK DB5C398BTASK D17FA3E9TASK 464A8A6ATASK E894F81ETASK 9343ED99TASK 69A93047TASK 517B0FF4TASK 09D5A7DETASK 3FE06F21TASK 9F9FEE9DTASK 66C84E7DTASK A7320F89TASK 79E1C3DCTASK B03B989FTASK"
 StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4"
-for CASE in ${CASES}; do  cp ${StudyFolder}/sessions/QC/T1w/${CASE}.T1w.QC.wb.scene.*.png ${StudyFolder}/analysis/T1w_${CASE}_QC.png; done
+for CASE in ${CASES}; do  cp ${StudyFolder}/sessions/QC/T1w/${CASE}.T1w.QC.wb.scene.*.png ${StudyFolder}/analysis/QC_T1w/T1w_${CASE}_QC.png; done
 # Transfer data from cluster to local computer. This is done on your local computer directly
 tmux
-scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/fMRI_fNIRS_rerun/analysis/T1w.QC/ .
+scp -r ss2569@transfer-grace.hpc.yale.edu:/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/QC_T1w .
 
 # T2w QC
-CASES="4F240048TASK 7E280E50TASK 8FE71FB4TASK 9ACD9827TASK 9C60314ATASK 74A071C7TASK 79D18573TASK 909B4DFCTASK 322873DBTASK CF4DF134TASK D42AAB7FTASK E0AB0EE6TASK"
+CASES="4CC349CETASK A5132BBBTASK 911334BCTASK 2D4F1A3FTASK 6318F835TASK 2A780BC0TASK 77272AFATASK 66885593TASK DC485224TASK 88452458TASK 0CD703D8TASK DB5C398BTASK D17FA3E9TASK 464A8A6ATASK E894F81ETASK 9343ED99TASK 69A93047TASK 517B0FF4TASK 09D5A7DETASK 3FE06F21TASK 9F9FEE9DTASK 66C84E7DTASK A7320F89TASK 79E1C3DCTASK B03B989FTASK"
 StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4"
-for CASE in ${CASES}; do  cp ${StudyFolder}/sessions/QC/T2w/${CASE}.T2w.QC.wb.scene.*.png ${StudyFolder}/analysis/T2w_${CASE}_QC.png; done
+for CASE in ${CASES}; do  cp ${StudyFolder}/sessions/QC/T2w/${CASE}.T2w.QC.wb.scene.*.png ${StudyFolder}/analysis/QC_T2w/T2w_${CASE}_QC.png; done
 # Transfer data from cluster to local computer. This is done in your local computer directly. 
 tmux
-scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/fMRI_fNIRS_rerun/analysis/T2w.QC/ .
+scp -r ss2569@transfer-grace.hpc.yale.edu:/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/QC_T2w .
+
+# tSNR reports
+CASES="A7320F89TASK 79E1C3DCTASK B03B989FTASK E894F81ETASK 6318F835TASK 2A780BC0TASK 911334BCTASK 09D5A7DETASK 2D4F1A3FTASK 9343ED99TASK DC485224TASK A5132BBBTASK 66885593TASK 517B0FF4TASK 0CD703D8TASK 4CC349CETASK DB5C398BTASK 66C84E7DTASK 77272AFATASK 69A93047TASK 88452458TASK 9F9FEE9DTASK D17FA3E9TASK 464A8A6ATASK 3FE06F21TASK 7DCC3558TASK D42AAB7FTASK 322873DBTASK E0AB0EE6TASK 9C60314ATASK 9ACD9827TASK 74A071C7TASK 909B4DFCTASK 8FE71FB4TASK 7E280E50TASK CF4DF134TASK 79D18573TASK 4F240048TASK"
+BOLDS="1 2 3 4 5"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4"
+
+for CASE in ${CASES}; do for BOLD in ${BOLDS}; do cp ${StudyFolder}/sessions/QC/BOLD/${CASE}_${BOLD}_TSNR_Report_*.txt ${StudyFolder}/analysis/TSNR/${CASE}_${BOLD}_TSNR_Report.txt; done; done
+
+
+# Transfer data from cluster to local computer. This is done in your local computer directly. 
+tmux
+scp -r ss2569@transfer-grace.hpc.yale.edu:/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/TSNR .
+
+
+# movement
+CASES="4CC349CETASK A5132BBBTASK 911334BCTASK 2D4F1A3FTASK 6318F835TASK 2A780BC0TASK 77272AFATASK 66885593TASK DC485224TASK 88452458TASK 0CD703D8TASK DB5C398BTASK D17FA3E9TASK 464A8A6ATASK E894F81ETASK 9343ED99TASK 69A93047TASK 517B0FF4TASK 09D5A7DETASK 3FE06F21TASK 9F9FEE9DTASK 66C84E7DTASK A7320F89TASK 79E1C3DCTASK B03B989FTASK"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4"
+for CASE in ${CASES}; do  cp ${StudyFolder}/sessions/QC/movement/movement_plots/dvarsme/${CASE}-bold_mov_report_dvarsme.pdf ${StudyFolder}/analysis/dvarsme/${CASE}-bold_mov_report_dvarsme.pdf; done
+for CASE in ${CASES}; do  cp ${StudyFolder}/sessions/QC/movement/movement_plots/dvars/${CASE}-bold_mov_report_dvars.pdf ${StudyFolder}/analysis/dvars/${CASE}-bold_mov_report_dvars.pdf; done
+for CASE in ${CASES}; do  cp ${StudyFolder}/sessions/QC/movement/movement_plots/cor/${CASE}-bold_mov_report_cor.pdf ${StudyFolder}/analysis/cor/${CASE}-bold_mov_report_cor.pdf; done
+
+# Transfer data from cluster to local computer. This is done in your local computer directly. 
+tmux
+scp -r ss2569@transfer-grace.hpc.yale.edu:/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/dvarsme .
+scp -r ss2569@transfer-grace.hpc.yale.edu:/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/dvars .
+scp -r ss2569@transfer-grace.hpc.yale.edu:/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/analysis/cor .
 
 
 # Euler number
@@ -591,7 +619,7 @@ grep “euler # = v-e+f = 2g-2” done_hcp_freesurfer_NDAREM703YFD_2022-03-27_15
 
 
 # T1 and T2 QC: Download png files. Look at the segmentation of pial and white matter surfaces. In the surface and inflated maps, you are looking for misalignments in the segments or strange patterns in the surfaces.
-# For T1 and T2, you can swith on an off pial and white matterr. You can also choose different views and go through the slices if you find something problematic in png files
+# For T1 and T2, you can swith on an off pial and white matter. You can also choose different views and go through the slices if you find something problematic in png files
 # tSNR report: Gather all tSNR reports. tSNR is project specific and you will need to compare across subjects to identify issues.
 
 
@@ -609,14 +637,24 @@ grep “euler # = v-e+f = 2g-2” done_hcp_freesurfer_NDAREM703YFD_2022-03-27_15
 # Event timing "fidl" files are simple text files that specify the event sequence in a BOLD run. The same time should usually apply across subjects
 
 # -- Create conc files
-export SESSIONS="7DCC3558TASK, 9C60314ATASK, D42AAB7FTASK, 322873DBTASK"
+export SESSIONS="A7320F89TASK 79E1C3DCTASK B03B989FTASK E894F81ETASK 6318F835TASK 2A780BC0TASK 911334BCTASK 09D5A7DETASK 2D4F1A3FTASK 9343ED99TASK DC485224TASK A5132BBBTASK 66885593TASK 517B0FF4TASK 0CD703D8TASK 4CC349CETASK DB5C398BTASK 66C84E7DTASK 77272AFATASK 69A93047TASK 88452458TASK 9F9FEE9DTASK D17FA3E9TASK 464A8A6ATASK 3FE06F21TASK 7DCC3558TASK D42AAB7FTASK 322873DBTASK E0AB0EE6TASK 9C60314ATASK 9ACD9827TASK 74A071C7TASK 909B4DFCTASK 8FE71FB4TASK 7E280E50TASK CF4DF134TASK 79D18573TASK 4F240048TASK"
 
 qunex create_conc \
-  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/processing/fMRI_fNIRS_batch_rerun.txt" \
-  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/sessions" \
+  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/fMRI_fNIRS_batch_rerun.txt" \
+  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/sessions" \
   --sessions="${SESSIONS}"\
-  --concfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/sessions/inbox/events/" \
-  --bolds="1,2"
+  --concname="_check" \
+  --concfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/sessions/inbox/events/" \
+  --bolds="5"
+  
+ #  --bolds="1, 2"
+ 
+ 
+ # -- Create fidl files using a template if all files follow the same timing structure
+CASES="A7320F89TASK 79E1C3DCTASK B03B989FTASK E894F81ETASK 6318F835TASK 2A780BC0TASK 911334BCTASK 09D5A7DETASK 2D4F1A3FTASK 9343ED99TASK DC485224TASK A5132BBBTASK 66885593TASK 517B0FF4TASK 0CD703D8TASK 4CC349CETASK DB5C398BTASK 66C84E7DTASK 77272AFATASK 69A93047TASK 88452458TASK 9F9FEE9DTASK D17FA3E9TASK 464A8A6ATASK 3FE06F21TASK 7DCC3558TASK D42AAB7FTASK 322873DBTASK E0AB0EE6TASK 9C60314ATASK 9ACD9827TASK 74A071C7TASK 909B4DFCTASK 8FE71FB4TASK 7E280E50TASK CF4DF134TASK 79D18573TASK 4F240048TASK"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/sessions/inbox/events/"
+for CASE in ${CASES}; do  cp ${StudyFolder}/fidl_check_template.fidl ${StudyFolder}/${CASE}_check.fidl; done
+
 
 # -- The results are stored in each each subject's individual folder, e.g.,: /home/ss2569/project/Studies/fMRI_fNIRS/sessions/4F240048TASK/images/functional
 # The command produces the following outputs:
@@ -637,24 +675,34 @@ qunex create_conc \
 # # -- For Singularity define an absolute path to the image
 # export QUNEX_CONTAINER=/gpfs/gibbs/pi/aslin/ss2569/software/Singularity/qunex_suite-0.94.9.sif
 
-#export SESSIONS="2D4F1A3FTASK 322873DBTASK 4CC349CETASK 4F240048TASK 6318F835TASK 74A071C7TASK 79D18573TASK 7DCC3558TASK 7E280E50TASK s8FE71FB4TASK 909B4DFCTASK 911334BCTASK 9ACD9827TASK A1D54FA7TASK A5132BBBTASK CF4DF134TASK D42AAB7FTASK E0AB0EE6TASK"
-export SESSIONS="7DCC3558TASK, 9C60314ATASK, D42AAB7FTASK, 322873DBTASK"
-export SESSIONS="7DCC3558TASK"
+export SESSIONS="A7320F89TASK 79E1C3DCTASK B03B989FTASK E894F81ETASK 6318F835TASK 2A780BC0TASK 911334BCTASK 09D5A7DETASK 2D4F1A3FTASK 9343ED99TASK DC485224TASK A5132BBBTASK 66885593TASK 517B0FF4TASK 0CD703D8TASK 4CC349CETASK DB5C398BTASK 66C84E7DTASK 77272AFATASK 69A93047TASK 88452458TASK 9F9FEE9DTASK D17FA3E9TASK 464A8A6ATASK 3FE06F21TASK 7DCC3558TASK D42AAB7FTASK 322873DBTASK E0AB0EE6TASK 9C60314ATASK 9ACD9827TASK 74A071C7TASK 909B4DFCTASK 8FE71FB4TASK 7E280E50TASK CF4DF134TASK 79D18573TASK 4F240048TASK"
 
 # Assumed HRF modeling using the Boynton HRF with duration as specified in the fidl file
+  
+#  --event_string="checkerboard:boynton" \ # Note that you do not model the rest, the rest is an implicit baseline
+# -- bolds  refer to the conc name to process. That is, this is the name of the conc file
+# -- event_file refers to the fidl name to process. that is, this is the name of the fild file stored in <study>/sessions/inbox/events
+# -- bold_nuisance= "e" "e" refers to the regressot to be included in the GLM, in this case the events listed in the provided fidl files
+# -- bold_actions: indicates the actions that will be executed, in this case: s - spatial smoothing, r - regression (nuisance and/or task) is estimated and regressed out, 
+# -- pignore: it describes how to deal with bad frames
+         
+# Assumed HRF modeling         
+# baseline, trend, checkerboard, gmean, sd   
+# trend corrects for slow periodic variations and drift either inherent to the scanning procedure or connected to
+# nonparadigm correlated periodic variations     
 qunex preprocess_conc \
-  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/processing/fMRI_fNIRS_batch_rerun.txt" \
-  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/sessions" \
+  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/fMRI_fNIRS_batch_rerun.txt" \
+  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/sessions" \
   --sessions="${SESSIONS}"\
   --overwrite="yes" \
   --parsessions=10 \
-  --bolds="checkerboard" \
-  --event_file="AR_check" \
+  --bolds="check" \
+  --event_file="check" \
   --glm_name=-"_task_ch" \
   --bold_actions="s,r,c" \
   --bold_nuisance="e" \
   --mov_bad="none" \
-  --event_string="checkerboard::1:25" \
+  --event_string="checkerboard:boynton" \
   --glm_matrix="both" \
   --glm_residuals="save" \
   --glm_results="all" \
@@ -674,7 +722,7 @@ qunex preprocess_conc \
   --bold_actions="s,r,c" \
   --bold_nuisance="e" \
   --mov_bad="none" \
-  --event_string="checkerboard::1:25" \
+  --event_string="checkerboard::1:2" \
   --glm_matrix="both" \
   --glm_residuals="save" \
   --nprocess="0" \
@@ -699,15 +747,23 @@ qunex preprocess_conc \
   --nprocess="0" \
   --pignore="hipass=keep|regress=keep|lopass=keep"
   
-  
-  
 
-#  --event_string="checkerboard:boynton" \ # Note that you do not model the rest, the rest is an implicit baseline
-# -- bolds  refer to the conc name to process. That is, this is the name of the conc file
-# -- event_file refers to the fidl name to process. that is, this is the name of the fild file stored in <study>/sessions/inbox/events
-# -- bold_nuisance= "e" "e" refers to the regressot to be included in the GLM, in this case the events listed in the provided fidl files
-# -- bold_actions: indicates the actions that will be executed, in this case: s - spatial smoothing, r - regression (nuisance and/or task) is estimated and regressed out, 
-# -- pignore: it describes how to deal with bad frames
+# -- Notes on different types of first-level GLM:
+# Assumed HRF modeling: It models all target events using the Boynton HRF with duration as specified in teh fidl file. 
+# Another option is to model evens using SPM SPM double gaussian HRF with an assumed event duration (irrespective of what is specified in the file)
+# For each specified event in the string a single regressor will be created by creating a time vector of zeros, placing 1 for all the timepoints of
+# the duration of the event and convolving it with the specified HRF function.
+
+# Block modeling: Blocked modeling is specified by fidl event code followed by key word block and two numbers that specify block onset and offset as 
+# duration in frames from the event onset and offset as specified in the fidl file. For example:
+# movement:block:1:2 ... would create a block regressor with onset 1 frame after the start of the movement event as recorded in fidl file and offset 2 
+# frames after the end of the event according to the information in the fidl file
+
+# Unassumed HRF modeling: In comparison to assumed and blocked modeling in which a single regressor is created for the specific event type of interest, 
+# unassumed HRF modeling enables one to estimate the response time course across the specified number of frames. Specifically, for each event type, 
+# N regressors are created (N equals the number of frames over which to model the event). All the regressors are set initially to zero, 
+# then the first regressor is set to 1 for all first frames of the specified event of interest, the second regressor is set to 1 for all the second frames 
+# of the specified event of interest, and so on. 
 
 
 
@@ -757,11 +813,11 @@ qunex preprocess_conc \
 
 # --- Move Bcoeff.dtseries to a single folder, download them and do qualitative QC
 
-SESSIONS="7DCC3558TASK 9C60314ATASK D42AAB7FTASK 322873DBTASK"
-StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2"
+SESSIONS="A7320F89TASK 79E1C3DCTASK B03B989FTASK E894F81ETASK 6318F835TASK 2A780BC0TASK 911334BCTASK 09D5A7DETASK 2D4F1A3FTASK 9343ED99TASK DC485224TASK A5132BBBTASK 66885593TASK 517B0FF4TASK 0CD703D8TASK 4CC349CETASK DB5C398BTASK 66C84E7DTASK 77272AFATASK 69A93047TASK 88452458TASK 9F9FEE9DTASK D17FA3E9TASK 464A8A6ATASK 3FE06F21TASK 7DCC3558TASK D42AAB7FTASK 322873DBTASK E0AB0EE6TASK 9C60314ATASK 9ACD9827TASK 74A071C7TASK 909B4DFCTASK 8FE71FB4TASK 7E280E50TASK CF4DF134TASK 79D18573TASK 4F240048TASK"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4"
 
 for SESSION in ${SESSIONS}; do 
-cp ${StudyFolder}/sessions/${SESSION}/images/functional/bold_Atlas_conc_AR_check_s_res-e-_task_ch_Bcoeff.dtseries.nii ${StudyFolder}/analysis/bold5_task/${SESSION}_bold5_task_Atlas_conc_AR_checkAR_check_s_res-e_task_ch_Bcoeff.dtseries.nii; 
+cp ${StudyFolder}/sessions/${SESSION}/images/functional/bold_Atlas_conc_check_s_res-e-_task_ch_Bcoeff.dtseries.nii ${StudyFolder}/analysis/checkerboard/${SESSION}_bold_Atlas_conc_check_s_res-e-_task_ch_Bcoeff.dtseries.nii; 
 done
 
 for SESSION in ${SESSIONS}; do 
@@ -772,7 +828,15 @@ for SESSION in ${SESSIONS}; do
 cp ${StudyFolder}/sessions/${SESSION}/images/functional/bold_Atlas_conc_AR_check_s_res-e-_task_ch_UHRF_Bcoeff.dtseries.nii ${StudyFolder}/analysis/bold5_task_UHRF/${SESSION}_bold_Atlas_conc_AR_check_s_res-e-_task_ch_UHRF_Bcoeff.dtseries.nii; 
 done
 
-# --- Running PALM
+# Transfer data from cluster to local computer. This is done in your local computer directly. 
+tmux
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4"
+scp -r ss2569@transfer-grace.hpc.yale.edu:${StudyFolder}/analysis/checkerboard .
+
+
+
+
+# --- Running PALM for second-level GLM analyses
 # -- Step 1: Create flist file. List files are similar to conc files in that they list the files that are related to a single analysis.
 # QuNex has a create_list command that can be used to generate .list files. List files are created at the path specified in listfile parameter.
 #  If no parameter is provided, the resulting list is saved in <studyfolder>/processing/lists/sessions.list
@@ -782,17 +846,26 @@ done
 # subject id:S001
 #     glm:/data/studies/Stroop/sessions/S001/images/bold_conc_Stroop_A_s_res-eA_Bcoeff.dtseries.nii  
 
-qunex create_list  \
-  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/processing/fMRI_fNIRS_batch_rerun.txt" \
-  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/sessions" \
-  --overwrite="yes" \
-  --bolds="5" \
-  --fidl="AR_check.fidl" \
-  --glm="bold_Atlas_conc_AR_check_s_res-e-_task_ch_UHRF_Bcoeff.dtseries.nii" \
-  --listfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/processing/lists/AR_check_UHRF.list"
+# IMPORTANT: Subject CF4DF134TASK has been removed because wrong fold has been used
+export SESSIONS="A7320F89TASK 79E1C3DCTASK B03B989FTASK E894F81ETASK 6318F835TASK 2A780BC0TASK 911334BCTASK 09D5A7DETASK 2D4F1A3FTASK 9343ED99TASK DC485224TASK A5132BBBTASK 66885593TASK 517B0FF4TASK 0CD703D8TASK 4CC349CETASK DB5C398BTASK 66C84E7DTASK 77272AFATASK 69A93047TASK 88452458TASK 9F9FEE9DTASK D17FA3E9TASK 464A8A6ATASK 3FE06F21TASK 7DCC3558TASK D42AAB7FTASK 322873DBTASK E0AB0EE6TASK 9C60314ATASK 9ACD9827TASK 74A071C7TASK 909B4DFCTASK 8FE71FB4TASK 7E280E50TASK 79D18573TASK 4F240048TASK"
+for SESSION in ${SESSIONS}; do 
 
-  
- 
+qunex create_list  \
+  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/fMRI_fNIRS_batch_rerun.txt" \
+  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/sessions" \
+  --sessions="${SESSION}"\
+  --overwrite="yes" \
+  --bolds="checkerboard" \
+  --check="warn" \
+  --fidl="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/sessions/inbox/events/${SESSION}_check.fidl" \
+  --glm="bold_Atlas_conc_check_s_res-e-_task_ch_Bcoeff.dtseries.nii" \
+  --listfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/processing/lists/${SESSION}_check.list"; 
+done
+
+# Append all output list to a single list file. I am doing it this way because this cole allows for differnt fidl (event) files. 
+cat *_check.list >> all_check.list
+
+
 # -- Step 2: Extract glm volumes - this step extracts GLM estimates of the effects of interest, organize and save them in the desired manner.
 # Important! Make sure that you run the command from the folder that contains the .list file, that is <study>/processing/lists
 # The result is a dtseries.nii file that is stored in the lists folder
@@ -800,7 +873,7 @@ qunex create_list  \
 
 # Use this code
 qunex general_extract_glm_volumes \
-     --flist=AR_check_UHRF.list\
+     --flist=all_check.list\
      --effects="checkerboard" \
      --saveoption="by_session"
 
@@ -895,7 +968,14 @@ qunex run_palm \
     --overwrite="yes" \
     --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun2/analysis/palm/checkerboard_anova"
         
-    
+
+# The code below is a copy of the one used for the language. It is testing the difference against zero.
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/fMRI_fNIRS_rerun4/"
+qunex run_palm \
+    --image="${StudyFolder}/processing/lists/all_check.dtseries.nii" \
+    --root="${StudyFolder}/analysis/palm/checkerboard_t-test"
+    --palm_args="n:5000|accel:tail|T" \
+    --overwrite="yes"
 
 
 
@@ -1081,8 +1161,10 @@ qunex general_extract_glm_volumes \
 # -- STEP 4. Run second-level analyses. See two options below
 
 
-# -- OPTION 1: If you want a directed comparison between two conditions, then you are better off running a t-test. We do not have a support function for generating design matrices for dependent t-test. The easiest way to run a dependent t-test is to compute the difference images (this would result in 9 images) and then run PALM on those. In this case no design matrix is needed.
-# Perform a one-sample t-test on the contrast of each pair for each subject. This would mean taking the contrast (difference) between each pair of beta weights to get a single contrast image per pair, and then doing a one-sample paired-t-test on those contrast estimates. 
+# -- OPTION 1: If you want a directed comparison between two conditions, then you are better off running a t-test. We do not have a support function for generating design matrices 
+# for dependent t-test. The easiest way to run a dependent t-test is to compute the difference images (this would result in 9 images) and then run PALM on those. 
+# In this case no design matrix is needed. Perform a one-sample t-test on the contrast of each pair for each subject. This would mean taking the contrast (difference) 
+# between each pair of beta weights to get a single contrast image per pair, and then doing a one-sample paired-t-test on those contrast estimates. 
 
 # -- Create fidl files for each subject
 export SESSIONS="4F240048TASK 7E280E50TASK  9C60314ATASK 74A071C7TASK 79D18573TASK 909B4DFCTASK CF4DF134TASK D42AAB7FTASK E0AB0EE6TASK"
@@ -1159,9 +1241,6 @@ qunex run_palm \
     --root="${StudyFolder}/lang-math_diff_ttest" \
     --palm_args="n:5000|accel:tail|T" \
     --overwrite="yes"
-
-
-
 
 
 #-- OPTION 2: Run PALM using a full factorial design. This is not needed if you are only interested in looking at the contrast between two conditions (see above). 
@@ -1241,8 +1320,11 @@ qunex run_palm \
 # C1: math > Story, C2: story > math
 # root: Optional root name for the result images, design name is used if the optional parameter is not specified.
 
-# From Grega: The create_ws_palm_design is built to create full factorial ANOVA models, which really make sense if you have factors with more than two levels. In your specification, you define a model with two factors, each with a single level. In terms of an ANOVA matrix, this collapses to a single cell of data, each cell has 9 participants, therefore there is only 9 rows in the prepared design matrix.
-# PALM reports that your data has 18 rows. So in your experiment each participant performed the task in two conditions. What was the difference between these conditions? Based on the data, my assumption would be that you had a single factor with two levels. In this case, specifying --factors='2' should be the correct specification in the call to create_ws_palm_design.
+# From Grega: The create_ws_palm_design is built to create full factorial ANOVA models, which really make sense if you have factors with more than two levels. 
+# In your specification, you define a model with two factors, each with a single level. In terms of an ANOVA matrix, this collapses to a single cell of data, each cell has 9 participants, 
+# therefore there is only 9 rows in the prepared design matrix.PALM reports that your data has 18 rows. So in your experiment each participant performed the task in two conditions. 
+# What was the difference between these conditions? Based on the data, my assumption would be that you had a single factor with two levels. 
+# In this case, specifying --factors='2' should be the correct specification in the call to create_ws_palm_design.
 
 
 # Conclusion: Use this code and organize the data by session

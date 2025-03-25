@@ -105,7 +105,7 @@ extract_nuisance_signal #  Quantitative QC
 '----> conc files should contain a list of BOLD image files that are to be included in the analysis in the order in which tehy are to be concatenated'
 '----> fidl files start with the information on TR with which the BOLD images were acquitred and the list of events that are to be modeled. Following eent duration, one
 can also specify teh value of additional behavioral (or other) coregressors. Note that it is essential that the sequence of BOLD image fiels in .conc files matches the timing information
-in .fild files. Specifically,t he timing information in .fidl files is given as if task BOLD images would represent a single uninterrupted scan'
+in .fild files. Specifically,the timing information in .fidl files is given as if task BOLD images should represent a single uninterrupted scan'
 # preprocess_bold #  preprocess_bold can be used when task spanned only a single BOLD image. More commonly though, tasks spans a series of BOLD images specified in a .conc file in which case preprocess_conc should be used
 preprocess_conc # Performs spatial smoothing, temporal filtering, removal of nuisance signals and complex modeling of events.
 parcellate_bold # only needed if parcellating the data
@@ -219,8 +219,9 @@ docker login gitlab.qunex.yale.edu:5002 -u sara.sanchez.alonso@yale.edu
 # -- Step 1: Create Study
 # This is how you would manually create a new study off the singularity shell (not to be confused with the singularity container that can be scheduled through the scheduler flag)
 
+sshcpuday
 qrun
-export STUDY_NAME="wti_lang_localizer" 
+export STUDY_NAME="wti_lang_localizer_child" 
 export WORK_DIR="/gpfs/gibbs/pi/aslin/ss2569/Studies"
 cd $WORK_DIR
 ls
@@ -231,13 +232,19 @@ qunex create_study \
 tmux
 #ssh transfer
 ssh transfer-grace.ycrc.yale.edu
-cd /gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/sessions/inbox/MR
-# IMPORTANT!! Please make sure you have the correctAccession # from XNAT
+cd /gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer_child/sessions/inbox/MR
+# IMPORTANT!! Please make sure you have the correct Accession # from XNAT. You need the Accession # stored within MR Session. 
 
 # Batch 1
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E04425/scans/ALL/files\?format=zip --output p002.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E04434/scans/ALL/files\?format=zip --output p003.zip
-curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E04442/scans/ALL/files\?format=zip --output p004.zip
+curl -u ss2569:Yale2018. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E04425/scans/ALL/files\?format=zip --output p002.zip
+curl -u ss2569:Yale2018. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E04434/scans/ALL/files\?format=zip --output p003.zip
+curl -u ss2569:Yale2018. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E04442/scans/ALL/files\?format=zip --output p004.zip
+
+# Batch 2 - child data
+curl -u ss2569:Yale2018. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E04606/scans/ALL/files\?format=zip --output 9A5528EDMOV.zip
+curl -u ss2569:Yale2018. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E04607/scans/ALL/files\?format=zip --output 07FDBFDFMOV.zip
+curl -u ss2569:Yale2018. -X GET https://xnat-milgram.hpc.yale.edu/data/experiments/XNAT_E04639/scans/ALL/files\?format=zip --output A95D7792SES.zip
+
 
 
 # -- Step 3: Create mapping files and batch files
@@ -256,13 +263,15 @@ curl -u ss2569:Yale2020. -X GET https://xnat-milgram.hpc.yale.edu/data/experimen
 # --------- 1. FOLDER STRUCTURE SETUP --------
 # --------------------------------------------
 # The batch and mapping files need to be referenced when running the functions below
-# You can run map_raw_data, import_dicom, and create_session_info with this for loop. Before running this function, check that the mapping file is correct by confirming with he sessions.txt file inside each session's folder
+# You can run map_raw_data, import_dicom, and create_session_info with this for loop. Before running create_session_info function, check that the mapping file is correct by confirming with he sessions.txt file inside each session's folder
 # Note that you need to have a batch file in the specs folder that specifies the parameters that will be used for data processing. 
-CASES="p003 p004"
+#CASES="p002"
+CASES="9A5528EDMOV 07FDBFDFMOV A95D7792SES"
+
 
 for CASE in ${CASES}; do
 # -- Set the name of the study
-export STUDY_NAME="wti_lang_localizer" 
+export STUDY_NAME="wti_lang_localizer_child" 
 
 
 # -- Set your working directory
@@ -282,8 +291,8 @@ export INPUT_BATCH_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/lang_loc_batch
 # -- Mapping file  
 # -- This required special attention to ensure that the correct T1w file is referenced from the sessions.txt 
 # -- This file needs to be added after create_study is executed and after the study_name variable is used in QuNex to generate the folder structure using create_study
-#export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/lang_loc_mapping_"$CASE".txt"
 export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/lang_loc_mapping_"$CASE".txt"
+#export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/lang_loc_mapping.txt"
 
 # -- Sessions to run
 export SESSIONS=$CASE
@@ -308,7 +317,7 @@ export RUNTURNKEY_TYPE="local"
 #export RUNTURNKEY_STEPS="create_study"   # This is the first run_turnkey step that needs to be executed prior to continuing. After this step is done, the XNAT raw data needs to be populated and the mapping file and the batch file need to be prepared prior to continuing with map_raw_data
 
 #export RUNTURNKEY_STEPS="create_session_info,setup_hcp,create_batch" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually as commented above.
-export RUNTURNKEY_STEPS="create_session_info" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually.
+export RUNTURNKEY_STEPS="create_batch" # This step can be executed after create_study has been run, data has been transferred from XNAT into the appropriate raw data location and the input batch and mapping files were staged. In  other words, map_raw_data cannot be executed if there is no data inside the study folder location. This step has to be completed manually.
 
 #echo $INPUT_MAPPING_FILE
 #echo $SESSIONS
@@ -334,7 +343,7 @@ qunex_container run_turnkey \
   --sessionsfolder="sessions" \
   --turnkeytype="${RUNTURNKEY_TYPE}" \
   --container="${QUNEX_CONTAINER}" \
-  --overwrite="yes" \
+  --overwrite="append" \
   --turnkeysteps="${RUNTURNKEY_STEPS}" \
   --parsessions="1" \
   --scheduler="SLURM,time=23:59:00,ntasks=1,cpus-per-task=1,mem-per-cpu=8000,partition=day"; done
@@ -347,9 +356,9 @@ qunex_container run_turnkey \
 # -------------------------------------
 # ----------- 2. HCP PIPELINES --------
 # -------------------------------------
-# Code to run all HCP functions
+# Code to run all HCP functions starting with pre-fressurfer
 # -- Set the name of the study
-export STUDY_NAME="wti_lang_localizer"
+export STUDY_NAME="wti_lang_localizer_child"
 #export STUDY_NAME="HBN_BBRF_rerun"
 
 # -- Set your working directory
@@ -370,8 +379,8 @@ export INPUT_BATCH_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/lang_loc_batch
 #export INPUT_MAPPING_FILE="${WORK_DIR}/${STUDY_NAME}/sessions/specs/fMRI_fNIRS_mapping_2D4F1A3FTASK_rerun.txt"
 
 # -- Sessions to run
-export SESSIONS="p002, p003, p004"
 #export SESSIONS="p002"
+export SESSIONS="9A5528EDMOV, 07FDBFDFMOV, A95D7792SES"
 
 
 # -- You will run everything locally
@@ -418,7 +427,8 @@ qunex_container run_turnkey \
   --scheduler="SLURM,time=23:59:00,ntasks=1,cpus-per-task=1,mem-per-cpu=8000,partition=day"
   
   
-# IMPORTANT!!! Remember to set overwrite to "append" when running "create_batch"
+# IMPORTANT!!! Remember to set overwrite to "append" when running "create_batch".
+# This new batch file will be created under 'processing'.
 
 # -- specific code for functions that require bold names: hcp_fmri_volume
 qunex_container run_turnkey \
@@ -433,14 +443,15 @@ qunex_container run_turnkey \
   --sessionsfolder="sessions" \
   --turnkeytype="${RUNTURNKEY_TYPE}" \
   --container="${QUNEX_CONTAINER}" \
-  --bolds="2"\
+  --bolds="AVloc|adultloc"\
   --overwrite="yes" \
   --turnkeysteps="${RUNTURNKEY_STEPS}" \
   --parsessions="1" \
   --scheduler="SLURM,time=23:59:00,ntasks=1,cpus-per-task=1,mem-per-cpu=8000,partition=day"
 
-
+# --bolds="2"\
 # --bolds="AVloc|adultloc"\
+
 # compute_bold_stats
 #--bolds="langmath|checkerboard|rest|movieDM|movieTP"\
 #--bolds="movieDM"\
@@ -450,13 +461,15 @@ qunex_container run_turnkey \
 # ----------- 3. DATA QC -------------
 # ------------------------------------
 
-export SESSIONS="p002, p003, p004"
+#export SESSIONS="p002, p003, p004"
+export SESSIONS="9A5528EDMOV, 07FDBFDFMOV, A95D7792SES"
+
 
 qunex run_qc \
-  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lang_loc_batch.txt" \
+  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer_child/processing/lang_loc_batch.txt" \
   --sessions="${SESSIONS}" \
-  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/sessions" \
-  --modality='T1w' \
+  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer_child/sessions" \
+  --modality='BOLD' \
   --boldsuffix='Atlas' \
   --overwrite="yes"
   
@@ -492,30 +505,33 @@ qunex run_qc \
 # Note that you have to create the folders in the analysis folder where you want to store the data
 # If you need to look at a given subject. Download the scenes from the following folder: sessions/CF4DF134TASK/hcp/CF4DF134TASK/qc
 
-CASES="p002 p003 p004"
-BOLDS="1 2 3 4"
-StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer"
+# CASES="p002 p003 p004"
+# BOLDS="1 2 3 4"
+
+CASES="9A5528EDMOV 07FDBFDFMOV A95D7792SES"
+BOLDS="1"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer_child"
 
 # Copy QC
 for CASE in ${CASES}; do for BOLD in ${BOLDS}; do cp ${StudyFolder}/sessions/QC/BOLD/${CASE}.BOLD.${BOLD}.QC.wb.scene.*.GStimeseries.QC.wb.png ${StudyFolder}/analysis/QC/BOLD${BOLD}_${CASE}_GStimeseries_QC.png; done; done
-
 for CASE in ${CASES}; do for BOLD in ${BOLDS}; do cp ${StudyFolder}/sessions/QC/BOLD/${CASE}.BOLD.${BOLD}.QC.wb.scene.*.GSmap.QC.wb.png ${StudyFolder}/analysis/QC/BOLD${BOLD}_${CASE}_GSmap_QC.png; done; done
 
 # Transfer data from cluster to local computer. This is done in your local computer directly.
 tmux
-scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/fMRI_fNIRS_rerun/analysis/BOLD1.QC/ .
-scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/fMRI_fNIRS_rerun/analysis/BOLD2.QC/ .
-scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/fMRI_fNIRS_rerun/analysis/BOLD3.QC/ .
-scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/fMRI_fNIRS_rerun/analysis/BOLD4.QC/ .
-scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/fMRI_fNIRS_rerun/analysis/BOLD5.QC/ .
+scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/wti_lang_localizer_child/analysis/BOLD1.QC/ .
+scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/wti_lang_localizer_child/analysis/BOLD2.QC/ .
+scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/wti_lang_localizer_child/analysis/BOLD3.QC/ .
+scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/wti_lang_localizer_child/analysis/BOLD4.QC/ .
+scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/wti_lang_localizer_child/analysis/BOLD5.QC/ .
 
 
 # TSNR report
-CASES="p002 p003 p004"
-BOLDS="1 2 3 4"
-StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer"
+CASES="9A5528EDMOV 07FDBFDFMOV A95D7792SES"
+BOLDS="1"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer_child"
 
 for CASE in ${CASES}; do for BOLD in ${BOLDS}; do cp ${StudyFolder}/sessions/QC/BOLD/${CASE}_${BOLD}_TSNR_Report*.txt ${StudyFolder}/analysis/QC/; done; done
+
 # Transfer data from cluster to local computer. This is done in your local computer directly. 
 tmux
 scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/fMRI_fNIRS_rerun/analysis/QC/T2w.QC/ .
@@ -523,21 +539,22 @@ scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies
 
 
 # T1w QC:
-CASES="p002 p003 p004"
-StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer"
+CASES="9A5528EDMOV 07FDBFDFMOV A95D7792SES"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer_child"
 for CASE in ${CASES}; do  cp ${StudyFolder}/sessions/QC/T1w/${CASE}.T1w.QC.wb.scene.*.png ${StudyFolder}/analysis/QC/T1w_${CASE}_QC.png; done
+
 # Transfer data from cluster to local computer. This is done on your local computer directly
 tmux
 scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/fMRI_fNIRS_rerun/analysis/QC/T1w.QC/ .
 
+
 # T2w QC
 CASES="p002 p003 p004"
-StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer_child"
 for CASE in ${CASES}; do  cp ${StudyFolder}/sessions/QC/T2w/${CASE}.T2w.QC.wb.scene.*.png ${StudyFolder}/analysis/QC/T2w_${CASE}_QC.png; done
 # Transfer data from cluster to local computer. This is done in your local computer directly. 
 tmux
 scp -r ss2569@transfer-grace.hpc.yale.edu:/home/fas/aslin/ss2569/project/Studies/fMRI_fNIRS_rerun/analysis/QC/T2w.QC/ .
-
 
 
 # Euler number
@@ -558,15 +575,17 @@ grep “euler # = v-e+f = 2g-2” done_hcp_freesurfer_NDAREM703YFD_2022-03-27_15
 # Event timing "fidl" files are simple text files that specify the event sequence in a BOLD run. The same time should usually apply across subjects
 
 # -- Create conc files
-export SESSIONS="p002, p003, p004"
+export SESSIONS="9A5528EDMOV ,07FDBFDFMOV, A95D7792SES"
 
 qunex create_conc \
-  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lang_loc_batch.txt" \
-  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/sessions" \
+  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer_child/processing/lang_loc_batch.txt" \
+  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer_child/sessions" \
   --sessions="${SESSIONS}" \
   --concname="_child_AV_loc" \
-  --concfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/sessions/inbox/events/" \
-  --bolds="1,2"
+  --concfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer_child/sessions/inbox/events/" \
+  --bolds="1"
+  
+  #   --bolds="1,2"
 
 
 # -- The results are stored in each subject's individual folder, e.g.,: /home/ss2569/project/Studies/fMRI_fNIRS/sessions/4F240048TASK/images/functional
@@ -592,13 +611,34 @@ qunex create_conc \
 
 #export SESSIONS="4F240048TASK, 7E280E50TASK, 8FE71FB4TASK, 9ACD9827TASK, 9C60314ATASK, 74A071C7TASK, 79D18573TASK, 909B4DFCTASK, 322873DBTASK, CF4DF134TASK, D42AAB7FTASK, E0AB0EE6TASK"
 
-export SESSIONS="p002, p003, p004"
+#export SESSIONS="p002, p003, p004"
+export SESSIONS="9A5528EDMOV ,07FDBFDFMOV, A95D7792SES"
 
 
 # Assumed HRF modeling using the Boynton HRF with duration as specified in the fidl file
 qunex preprocess_conc \
-  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lang_loc_batch.txt" \
-  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/sessions" \
+  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer_child/processing/lang_loc_batch.txt" \
+  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer_child/sessions" \
+  --sessions="${SESSIONS}"\
+  --overwrite="yes" \
+  --parsessions=10 \
+  --bolds="child_AV_loc" \
+  --event_file="child_AV_loc" \
+  --glm_name=-"UHRF" \
+  --bold_actions="s,r,c" \
+  --bold_nuisance="e" \
+  --mov_bad="none" \
+  --event_string="english:boynton|spanish:boynton" \
+  --glm_matrix="both" \
+  --glm_residuals="save" \
+  --glm_results="all" \
+  --nprocess="0" \
+  --pignore="hipass=keep|regress=keep|lopass=keep"
+
+# Assumed HRF modeling using the Boynton HRF with duration as specified in the fidl file
+qunex preprocess_conc \
+  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer_child/processing/lang_loc_batch.txt" \
+  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer_child/sessions" \
   --sessions="${SESSIONS}"\
   --overwrite="yes" \
   --parsessions=10 \
@@ -666,11 +706,12 @@ qunex preprocess_conc \
 
 # --- Move Bcoeff.dtseries to a single folder, download them and do qualitative QC
 
-export SESSIONS="p002 p003 p004"
-StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer"
+#export SESSIONS="p002 p003 p004"
+export SESSIONS="9A5528EDMOV 07FDBFDFMOV A95D7792SES"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer_child"
 
 for SESSION in ${SESSIONS}; do 
-cp ${StudyFolder}/sessions/${SESSION}/images/functional/bold_Atlas_conc_child_AV_loc_s_res-e-UHRF_Bcoeff.dtseries.nii ${StudyFolder}/analysis/bolds1-2_pilot/${SESSION}_bold_Atlas_conc_child_AV_loc_s_res-e-UHRF_Bcoeff.dtseries.nii; 
+cp ${StudyFolder}/sessions/${SESSION}/images/functional/bold_Atlas_conc_child_AV_loc_s_res-e-UHRF_Bcoeff.dtseries.nii ${StudyFolder}/analysis/bold1/${SESSION}_bold_Atlas_conc_child_AV_loc_s_res-e-UHRF_Bcoeff.dtseries.nii; 
 done
 
 
@@ -678,29 +719,31 @@ done
 
 # -- STEP 4. Run second-level analyses. 
 
-# -- If you want a directed comparison between two conditions, then you are better off running a t-test. We do not have a support function for generating design matrices for dependent t-test. The easiest way to run a dependent t-test is to compute the difference images (this would result in 9 images) and then run PALM on those. In this case no design matrix is needed.
-# Perform a one-sample t-test on the contrast of each pair for each subject. This would mean taking the contrast (difference) between each pair of beta weights to get a single contrast image per pair, and then doing a one-sample paired-t-test on those contrast estimates. 
+# -- If you want a directed comparison between two conditions, then you are better off running a t-test. We do not have a support function for generating design matrices for dependent t-test. 
+# The easiest way to run a dependent t-test is to compute the difference images (this would result in 9 images) and then run PALM on those. In this case no design matrix is needed.
+# Perform a one-sample t-test on the contrast of each pair for each subject. This would mean taking the contrast (difference) between each pair of beta weights to get a single contrast image per pair, 
+# and then doing a one-sample paired-t-test on those contrast estimates. 
 
-# -- Create fidl files for each subject
-export SESSIONS="p002 p003 p004"
+# -- Create list files for each subject
+export SESSIONS="9A5528EDMOV 07FDBFDFMOV A95D7792SES"
 for SESSION in ${SESSIONS}; do 
 
 qunex create_list  \
-  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lang_loc_batch.txt" \
-  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/sessions" \
+  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer_child/processing/lang_loc_batch.txt" \
+  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer_child/sessions" \
   --sessions="${SESSION}"\
   --overwrite="yes" \
   --bolds="child_AV_loc" \
   --check="warn" \
-  --fidl="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/sessions/inbox/events/${SESSION}_child_AV_loc.fidl" \
+  --fidl="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer_child/sessions/inbox/events/${SESSION}_child_AV_loc.fidl" \
   --glm="bold_Atlas_conc_child_AV_loc_s_res-e-UHRF_Bcoeff.dtseries.nii" \
-  --listfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lists/${SESSION}_child_AV_loc.list"; 
+  --listfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer_child/processing/lists/${SESSION}_child_AV_loc.list"; 
 done
 
   
 
-# Extract subject-specific images for each of the effects. Run this from the list folder
-export SESSIONS="p002 p003 p004"
+# Extract subject-specific images for each of the effects. IMPORTANT!: Run this from the list folder
+export SESSIONS="9A5528EDMOV 07FDBFDFMOV A95D7792SES"
 for SESSION in ${SESSIONS}; do 
 
 qunex general_extract_glm_volumes \
@@ -712,46 +755,46 @@ done
 
 
 # convert to nifti
-export SESSIONS="p002 p003 p004"
-StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lists"
-for SESSION in ${SESSIONS}; do wb_command -cifti-convert -to-nifti ${StudyFolder}/${SESSION}_english-effect_english.dtseries.nii ${StudyFolder}/${SESSION}_english-effect.nii; done
+export SESSIONS="9A5528EDMOV 07FDBFDFMOV A95D7792SES"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer_child/processing/lists"
+for SESSION in ${SESSIONS}; do wb_command -cifti-convert -to-nifti ${StudyFolder}/${SESSION}_effect_english.dtseries.nii ${StudyFolder}/${SESSION}_english_effect.nii; done
 
-export SESSIONS="p002 p003 p004"
-StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lists"
-for SESSION in ${SESSIONS}; do wb_command -cifti-convert -to-nifti ${StudyFolder}/${SESSION}_spanish-effect_spanish.dtseries.nii ${StudyFolder}/${SESSION}_spanish-effect.nii; done
+export SESSIONS="9A5528EDMOV 07FDBFDFMOV A95D7792SES"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer_child/processing/lists"
+for SESSION in ${SESSIONS}; do wb_command -cifti-convert -to-nifti ${StudyFolder}/${SESSION}_effect_spanish.dtseries.nii ${StudyFolder}/${SESSION}_spanish_effect.nii; done
 
 
 # compute differences per subject for english - spanish
-export SESSIONS="p002 p003 p004"
-StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lists"
-for SESSION in ${SESSIONS}; do fslmaths ${SESSION}_english-effect -sub ${SESSION}_spanish-effect ${SESSION}_eng-span-effect_diff; done
+export SESSIONS="9A5528EDMOV 07FDBFDFMOV A95D7792SES"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer_child/processing/lists"
+for SESSION in ${SESSIONS}; do fslmaths ${SESSION}_english_effect -sub ${SESSION}_spanish_effect ${SESSION}_eng-span_effect_diff; done
 
 # convert back to cifti
-export SESSIONS="p002 p003 p004"
-StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lists"
-for SESSION in ${SESSIONS}; do wb_command -cifti-convert -from-nifti ${SESSION}_eng-span-effect_diff.nii.gz p004_spanish-effect_spanish.dtseries.nii ${SESSION}_eng-span-effect_diff.dtseries.nii; done
+export SESSIONS="9A5528EDMOV 07FDBFDFMOV A95D7792SES"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer_child/processing/lists"
+for SESSION in ${SESSIONS}; do wb_command -cifti-convert -from-nifti ${SESSION}_eng-span_effect_diff.nii.gz A95D7792SES_effect_spanish.dtseries.nii ${SESSION}_eng-span_effect_diff.dtseries.nii; done
 
 # concatenate difference images for input to PALM
-wb_shortcuts -cifti-concatenate  eng-span-effect_diff.dtseries.nii p002_eng-span-effect_diff.dtseries.nii p003_eng-span-effect_diff.dtseries.nii 
+wb_shortcuts -cifti-concatenate  eng-span-effect_diff.dtseries.nii 9A5528EDMOV_eng-span_effect_diff.dtseries.nii 07FDBFDFMOV_eng-span_effect_diff.dtseries.nii A95D7792SES_eng-span_effect_diff.dtseries.nii 
 
 
 
 # compute differences per subject for spanish - english
-export SESSIONS="p002 p003 p004"
-StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lists"
-for SESSION in ${SESSIONS}; do fslmaths ${SESSION}_spanish-effect -sub ${SESSION}_english-effect ${SESSION}_span-eng-effect_diff; done
+export SESSIONS="9A5528EDMOV 07FDBFDFMOV A95D7792SES"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer_child/processing/lists"
+for SESSION in ${SESSIONS}; do fslmaths ${SESSION}_spanish_effect -sub ${SESSION}_english_effect ${SESSION}_span-eng_effect_diff; done
 
 # convert back to cifti
-export SESSIONS="p002 p003 p004"
-StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lists"
-for SESSION in ${SESSIONS}; do wb_command -cifti-convert -from-nifti ${SESSION}_span-eng-effect_diff.nii.gz p004_spanish-effect_spanish.dtseries.nii ${SESSION}_span-eng-effect_diff.dtseries.nii; done
+export SESSIONS="9A5528EDMOV 07FDBFDFMOV A95D7792SES"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer_child/processing/lists"
+for SESSION in ${SESSIONS}; do wb_command -cifti-convert -from-nifti ${SESSION}_span-eng_effect_diff.nii.gz A95D7792SES_effect_spanish.dtseries.nii ${SESSION}_span-eng_effect_diff.dtseries.nii; done
 
 
 # Second, run PALM on concantenated file (difference images)
 # The --root flag will specify the name of the output files.
 # Briefly, threshold- free cluster enhancement was applied (Smith and Nichols, 2009) and the data were randomly permuted 5,000 times to obtain a null distribution. All contrasts were corrected for family-wise error.
 
-StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lists"
+StudyFolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer_child/processing/lists"
 
 qunex run_palm \
     --image="${StudyFolder}/eng-span-effect_diff.dtseries.nii" \
@@ -765,12 +808,13 @@ qunex run_palm \
 # -- ANALYSIS 2: Conduct a t-test (a t-test against zero is run across all the volumes in the image). No design files are needed.
 
 qunex create_list \
-  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/sessions" \
-  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lang_loc_batch.txt" \
-  --bolds="1,2" \
-  --listfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lists/child_AV_loc.list" \
+  --sessionsfolder="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer_child/sessions" \
+  --batchfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer_child/processing/lang_loc_batch.txt" \
+  --bolds="1" \
+  --listfile="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer_child/processing/lists/child_AV_loc.list" \
   --glm="bold_Atlas_conc_child_AV_loc_s_res-e-UHRF_Bcoeff.dtseries.nii"
 
+ # --bolds="1,2" \
 
 # Important! Make sure that you run the command from the folder that contains the .list file, that is <study>/processing/lists
 qunex general_extract_glm_volumes \
@@ -781,13 +825,13 @@ qunex general_extract_glm_volumes \
 
 # When only a t-test against zero is run across all the volumes in the image, no design files are needed, in all other cases some or all of the design files need to be prepared.
 qunex run_palm \
-    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lists/effect-files_english.dtseries.nii" \
-    --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/analysis/english_ttest" \
+    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer_child/processing/lists/effect-files_english.dtseries.nii" \
+    --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer_child/analysis/english_ttest" \
     --overwrite="yes"
 
 qunex run_palm \
-    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/processing/lists/effect-files_spanish.dtseries.nii" \
-    --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer/analysis/spanish_ttest" \
+    --image="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer_child/processing/lists/effect-files_spanish.dtseries.nii" \
+    --root="/gpfs/gibbs/pi/aslin/ss2569/Studies/wti_lang_localizer_child/analysis/spanish_ttest" \
     --overwrite="yes"
     
     
@@ -795,7 +839,7 @@ qunex run_palm \
  
  # --- Setting thresholds and combining maps
 export WORK_DIR="/gpfs/gibbs/pi/aslin/ss2569/Studies"
-export STUDY_NAME="wti_lang_localizer"
+export STUDY_NAME="wti_lang_localizer_child"
 export ANALYSIS="analysis"
 
  # set the threshold of significance to 0.05 adjusted over three separate brain segments
